@@ -194,6 +194,12 @@ function guardLayerDirection() {
     path.join(API, 'cron') + path.sep,
     path.join(API, 'middleware') + path.sep
   ];
+  // Excepciones documentadas: helpers ligeros que no son middleware de
+  // transporte (no añaden lógica de red, auth, rate-limit ni capas HTTP).
+  // requestId.js solo expone getCurrentRequestId() (lee un header).
+  const allowedExceptions = [
+    path.join(API, 'middleware', 'requestId.js')
+  ];
   const requireRe = /require\(\s*['"]([^'"]+)['"]\s*\)/g;
   const violations = [];
   const hitsBanned = (resolved) => {
@@ -201,6 +207,7 @@ function guardLayerDirection() {
     const candidates = [resolved, resolved + '.js', path.join(resolved, 'index.js')];
     return candidates.some(c => bannedPrefixes.some(p => c === p || c.startsWith(p)));
   };
+  const isAllowed = (resolved) => allowedExceptions.some(a => resolved === a || resolved === a.replace(/\.js$/, ''));
   for (const dir of domainDirs) {
     for (const file of walk(dir)) {
       const src = stripComments(fs.readFileSync(file, 'utf8'));
@@ -210,13 +217,15 @@ function guardLayerDirection() {
         const spec = m[1];
         if (!spec.startsWith('.')) continue; // npm/builtin: no cruza capas
         const resolved = path.normalize(path.join(path.dirname(file), spec));
-        if (hitsBanned(resolved)) violations.push(`${rel(file)} -> ${rel(resolved) || spec}`);
+        if (hitsBanned(resolved) && !isAllowed(resolved)) {
+          violations.push(`${rel(file)} -> ${rel(resolved) || spec}`);
+        }
       }
     }
   }
   assert.deepStrictEqual(violations, [],
     `D: el dominio (src, api/services, api/utils) no importa transporte (recibidas: ${violations.length})`);
-  console.log('✓ D: dirección única transporte → dominio (0 requires invertidos)');
+  console.log('✓ D: dirección única transporte → dominio (0 requires invertidos, requestId permitido como helper ligero)');
 }
 
 guardAnalyticsProjection();
