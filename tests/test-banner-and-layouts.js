@@ -146,12 +146,12 @@ async function runTests() {
   }
   console.log('✓ Los 14 temas clásicos artesanales se conservan 100% intactos');
 
-  // 3e. Temas de heladería: coloridos/entretenidos + formales
-  const iceCreamThemes = ['helado-fiesta', 'helado-menta', 'helado-tropical', 'helado-pastel', 'gelateria', 'cioccolato'];
+  // 3e. Temas de heladería: coloridos/entretenidos + formales + nuevos con textura de fondo
+  const iceCreamThemes = ['helado-fiesta', 'helado-menta', 'helado-tropical', 'helado-pastel', 'gelateria', 'cioccolato', 'helado-cono-waffle', 'helado-neon-sunset', 'helado-fruta-viva', 'helado-retro-50s'];
   for (const theme of iceCreamThemes) {
     assert.ok(menuCss.includes(`body.theme-${theme}`), `menu.css debe incluir el tema de heladería ${theme}`);
   }
-  console.log('✓ Los 6 temas de heladería (3 coloridos + 3 formales) presentes en menu.css');
+  console.log('✓ Los 10 temas de heladería (6 originales + 4 con textura de fondo) presentes en menu.css');
   // 3e2. Gelato Crema (bottega artesanal): paleta crema/menta/rosa/chocolate + lluvia de dots.
   assert.ok(menuCss.includes('body.theme-helado-crema'), 'menu.css debe incluir el tema helado-crema');
   assert.ok(menuCss.includes('--chalk-gold: #D9777F;') || menuCss.includes('--chalk-gold:#D9777F'), 'helado-crema tiñe el acento al rosa quemado de la bottega');
@@ -189,7 +189,7 @@ async function runTests() {
   assert.ok(studioJs.includes('const hide = isHeladeria ? !isHela : (isPerfumery ? !isPerfu : (isHela || isPerfu));'), 'el filtro de temas es simétrico por rubro (3 vías: heladería ↔ perfumería ↔ clásicos)');
   assert.ok(studioJs.includes("restaurant.theme = 'emerald'"), 'restaurante con theme de heladería se corrige a emerald');
   assert.ok(studioJs.includes("restaurant.theme = 'perfu-farmacia'"), 'perfumería con theme ajeno se corrige a botica');
-  assert.ok(studioJs.includes("const PERFUMERY_THEMES = ['perfu-farmacia', 'perfu-noir'];"), 'Studio declara el bucket de perfumería (gating frontend)');
+  assert.ok(studioJs.includes("const PERFUMERY_THEMES = ['perfu-farmacia', 'perfu-noir', 'perfu-oud'];"), 'Studio declara el bucket de perfumería (gating frontend)');
   assert.ok(studioHtml.includes('value="perfu-farmacia"') && studioHtml.includes('value="perfu-noir"'), 'studio.html ofrece las paletas de perfumería en el selector');
   const { sanitizeRestaurantPayload } = require('../api/utils/sanitizeRestaurant');
   assert.strictEqual(
@@ -264,7 +264,7 @@ async function runTests() {
   assert.ok(storiesMod.includes('focusDishId'), 'stories debe enlazar "Ver en carta" (sale + enfoca el plato)');
   const trackingSrc = fs.readFileSync(path.join(__dirname, '../public/js/menu/orderTracking.js'), 'utf8');
   assert.ok(trackingSrc.includes('st-flash') && trackingSrc.includes('function flashDishCard'), 'flashDishCard canónica vive en orderTracking.js (stories la importa, antes duplicada)');
-  assert.ok(storiesMod.includes('st-share') && storiesMod.includes('shareRestaurantUrl'), 'cada historia debe poder compartirse');
+  assert.ok(storiesMod.includes('st-share') && (storiesMod.includes('shareRestaurantUrl') || storiesMod.includes('shareUrl(')), 'cada historia debe poder compartirse');
   assert.ok(storiesMod.includes('emptyPhoto') && storiesMod.includes("addEventListener('error'"), 'foto rota del dueño debe caer a placeholder, nunca ícono roto');
   assert.ok(storiesMod.includes('st-logo'), 'la cabecera debe mostrar el logo real del local');
   assert.ok(storiesMod.includes('st-hint'), 'la primera historia debe enseñar los gestos (pista que se desvanece)');

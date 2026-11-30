@@ -48,11 +48,11 @@ async function runTests() {
     assert.ok(layout.menuSizing.includes('uniform'), `${layout.id}: siempre soporta uniform (estado histórico)`);
     assert.ok(layout.menuSizing.every((s) => manifest.MENU_SIZING_MODES.includes(s)), `${layout.id}: menuSizing ⊆ MENU_SIZING_MODES`);
   }
-  assert.strictEqual(manifest.CLASSIC_THEME_IDS.length, 21, '21 paletas clásicas (con fuego/burger/veggie, oct-2026)');
-  assert.strictEqual(manifest.HELADERIA_THEME_IDS.length, 12, '12 paletas de heladería');
-  assert.strictEqual(manifest.PERFUMERY_THEME_IDS.length, 2, '2 paletas de perfumería (Botica Dermato + Parfum Noir)');
-  assert.strictEqual(manifest.THEME_IDS.length, 35, '35 temas en total');
-  assert.strictEqual(new Set(manifest.THEME_IDS).size, 35, 'ids de tema únicos (ningún id repetido)');
+  assert.strictEqual(manifest.CLASSIC_THEME_IDS.length, 25, '25 paletas clásicas (con fuego/burger/veggie + classic-blanco/mar-acero/selva-oscura/neon-tokyo, oct-2026)');
+  assert.strictEqual(manifest.HELADERIA_THEME_IDS.length, 17, '17 paletas de heladería (con helado-alpino + 4 temas con textura de fondo, oct-2026)');
+  assert.strictEqual(manifest.PERFUMERY_THEME_IDS.length, 3, '3 paletas de perfumería (Botica Dermato + Parfum Noir + Perfu Oud, oct-2026)');
+  assert.strictEqual(manifest.THEME_IDS.length, 45, '45 temas en total');
+  assert.strictEqual(new Set(manifest.THEME_IDS).size, 45, 'ids de tema únicos (ningún id repetido)');
   // Los 3 buckets son DISJUNTOS: un id nunca vive en dos rubros.
   for (const t of manifest.PERFUMERY_THEME_IDS) {
     assert.ok(!manifest.HELADERIA_THEME_IDS.includes(t) && !manifest.CLASSIC_THEME_IDS.includes(t), `${t}: exclusivo de perfumería`);
@@ -62,9 +62,15 @@ async function runTests() {
   }
   assert.ok(manifest.isValidTheme('classic') && manifest.isValidTheme('cioccolato'), 'isValidTheme acepta temas reales');
   assert.ok(manifest.isValidTheme('fuego') && manifest.isValidTheme('burger') && manifest.isValidTheme('veggie'), 'isValidTheme acepta los clásicos de vertical (oct-2026)');
-  assert.ok(manifest.isValidTheme('perfu-farmacia') && manifest.isValidTheme('perfu-noir'), 'isValidTheme acepta las paletas de perfumería');
+  assert.ok(manifest.isValidTheme('classic-blanco') && manifest.isValidTheme('mar-acero') && manifest.isValidTheme('selva-oscura') && manifest.isValidTheme('neon-tokyo'), 'isValidTheme acepta los 4 nuevos temas clásicos (oct-2026)');
+  assert.ok(manifest.isValidTheme('perfu-farmacia') && manifest.isValidTheme('perfu-noir') && manifest.isValidTheme('perfu-oud'), 'isValidTheme acepta las 3 paletas de perfumería (oct-2026)');
+  assert.ok(manifest.isValidTheme('helado-alpino'), 'isValidTheme acepta helado-alpino (nuevo tema de heladería, oct-2026)');
+  assert.ok(manifest.isValidTheme('helado-cono-waffle'), 'isValidTheme acepta helado-cono-waffle (textura de fondo, oct-2026)');
+  assert.ok(manifest.isValidTheme('helado-neon-sunset'), 'isValidTheme acepta helado-neon-sunset (textura de fondo, oct-2026)');
+  assert.ok(manifest.isValidTheme('helado-fruta-viva'), 'isValidTheme acepta helado-fruta-viva (textura de fondo, oct-2026)');
+  assert.ok(manifest.isValidTheme('helado-retro-50s'), 'isValidTheme acepta helado-retro-50s (textura de fondo, oct-2026)');
   assert.ok(!manifest.isValidTheme('no-existe') && !manifest.isValidTheme('terracotta') && !manifest.isValidTheme('__proto__'), 'isValidTheme rechaza fantasma, el id roto viejo y proto');
-  console.log('✓ Manifest canónico: 10 morfologías × capacidades coherentes + 35 temas (21 clásicas + 12 heladería + 2 perfumería)');
+  console.log('✓ Manifest canónico: 10 morfologías × capacidades coherentes + 45 temas (25 clásicas + 17 heladería + 3 perfumería)');
 
   // ── 2) Resolución: los combos no soportados caen al default ───────────────
   assert.strictEqual(manifest.resolveImageMode('classic', 'auto'), 'grid', 'classic auto → grid');

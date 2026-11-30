@@ -1175,6 +1175,18 @@ window.addEventListener('DOMContentLoaded', async () => {
   initLandingMotion(); // vida de la landing (reveal + contadores + header), respeta reduced-motion
   updateSimUI(); // pinta el estado vacío honesto (sin $0) desde la primera carga
 
+  // ── Campos de heladería en el registro: se muestran solo con rubro Heladería ──
+  const regBizType = document.getElementById('regBusinessType');
+  const regHelFields = document.getElementById('regHeladeriaFields');
+  function toggleHeladeriaFields() {
+    if (!regBizType || !regHelFields) return;
+    regHelFields.style.display = regBizType.value === 'heladeria' ? 'block' : 'none';
+  }
+  if (regBizType) {
+    regBizType.addEventListener('change', toggleHeladeriaFields);
+    toggleHeladeriaFields(); // estado inicial
+  }
+
   // Landings /soluciones: el CTA enlaza con ?registro=1 para llevar directo al
   // alta (sin que el visitante tenga que buscar el botón).
   const urlParamsLanding = new URLSearchParams(window.location.search);
@@ -1389,12 +1401,53 @@ async function handleRegister(e) {
   const password = document.getElementById('regPassword').value;
   const ageConfirmed = document.getElementById('regAgeConfirm')?.checked === true;
 
+  // Campos específicos de heladería (se envían solo si el rubro es heladería)
+  const heladeriaData = {};
+  if (businessType === 'heladeria') {
+    const contenedoresRaw = document.getElementById('regHeladoContenedores')?.value.trim() || '';
+    const saboresRaw = document.getElementById('regHeladoSabores')?.value.trim() || '';
+    const toppingsRaw = document.getElementById('regHeladoToppings')?.value.trim() || '';
+    const wizardEnabled = document.getElementById('regHeladoWizard')?.checked !== false;
+
+    const contenedores = contenedoresRaw.split(',').map(s => s.trim()).filter(Boolean);
+    const saboresPorContenedor = saboresRaw.split(',').map(s => parseInt(s.trim(), 10) || 2).filter(n => n > 0);
+    const toppings = toppingsRaw.split(',').map(s => s.trim()).filter(Boolean);
+
+    // Construir iceCreamContainers a partir de los contenedores ingresados
+    const iceCreamContainers = contenedores.map((nombre, i) => ({
+      id: `cont_${i}`,
+      name: nombre,
+      capacityLabel: '',
+      maxFlavors: saboresPorContenedor[i] || 2,
+      price: 0,
+      icon: '🍦',
+      badge: ''
+    })).filter(c => c.name);
+
+    // Construir iceCreamToppings a partir de los toppings ingresados
+    const iceCreamToppings = toppings.map((nombre, i) => ({
+      id: `top_${i}`,
+      name: nombre,
+      price: 0,
+      icon: '✨',
+      kind: 'topping'
+    })).filter(t => t.name);
+
+    heladeriaData.allowIceCreamWizard = wizardEnabled;
+    heladeriaData.iceCreamContainers = iceCreamContainers.length ? iceCreamContainers : undefined;
+    heladeriaData.iceCreamToppings = iceCreamToppings.length ? iceCreamToppings : undefined;
+    heladeriaData.iceCreamBuilderLabel = 'Armá tu helado a medida';
+    heladeriaData.iceCreamButtonStyle = 'fiesta';
+    heladeriaData.theme = 'helado-fiesta';
+  }
+
   try {
     const res = await fetch('/api/auth/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         name, restaurantName, businessType, email, password, ageConfirmed,
+        ...heladeriaData,
         ...(referralRef ? { ref: referralRef } : {})
       })
     });

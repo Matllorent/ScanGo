@@ -226,9 +226,15 @@ async function runTests() {
     const r3 = await postJson('/api/studio/save', { data: { name: 'Hardening Bistro v2', updatedAt: conflict.currentUpdatedAt } }, authJson);
     assert.strictEqual(r3.status, 200, 'el dueño acepta sobrescribir (reintento con la versión vigente) → 200');
 
+    // Segundo conflicto con la misma versión vieja: tras el overwrite el server
+    // tiene un updatedAt más nuevo, así que seguir enviando la versión vieja
+    // sigue chocando (el cliente habría agotado sus 3 reintentos y hecho rollback).
+    const r5 = await postJson('/api/studio/save', { data: { name: 'Hardening Bistro v4', updatedAt: stale } }, authJson);
+    assert.strictEqual(r5.status, 409, 'versión vieja tras overwrite → 409 (cliente agota reintentos y hace rollback)');
+
     const r4 = await postJson('/api/studio/save', { data: { name: 'Hardening Bistro v3' } }, authJson);
     assert.strictEqual(r4.status, 200, 'cliente sin versión (legacy) nunca choca');
-    console.log('✓ C: 409 MENU_CONCURRENCY_CONFLICT + overwrite con la versión vigente');
+    console.log('✓ C: 409 MENU_CONCURRENCY_CONFLICT + overwrite con la versión vigente + límite de reintentos');
 
     // ── D) Heatmap en hora local del dueño (offset) ────────────────────────
     // Helpers puros: el desplazamiento es determinista.
