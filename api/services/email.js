@@ -4,6 +4,9 @@ const { fetchWithTimeout } = require('../utils/fetchWithTimeout');
 const { buildEmailFooterHtml, signUnsubscribeToken } = require('../utils/emailFooter');
 const fs = require('fs');
 const path = require('path');
+const { isEmailSentRecently, recordEmailSent, dedupKey } = require('../utils/emailDedup');
+const { classifyBounce, isSuppressed, recordBounce, bounceKey } = require('../utils/emailBounces');
+const { getCurrentRequestId } = require('../middleware/requestId');
 
 /**
  * Templates de marca ScanGo (puros, sin I/O de Resend).
@@ -26,7 +29,8 @@ const {
   reservationStatus,
   reviewRequest,
   winbackCoupon,
-  promotional
+  promotional,
+  retentionWarning
 } = emailTemplates;
 
 /**
@@ -35,7 +39,11 @@ const {
  */
 const OPTOUTS_FILE = path.join(process.env.DATA_DIR || path.join(process.cwd(), 'data'), 'email_optouts.json');
 const optedOut = new Set((() => {
-  try { return JSON.parse(fs.readFileSync(OPTOUTS_FILE, 'utf8')); } catch { return []; }
+  try {
+    const parsed = JSON.parse(fs.readFileSync(OPTOUTS_FILE, 'utf8'));
+    const arr = Array.isArray(parsed) ? parsed : Object.values(parsed || {});
+    return arr;
+  } catch { return []; }
 })());
 
 function persistOptOuts() {
@@ -122,34 +130,54 @@ const emailService = {
       throw new AppError('El destinatario (to) y asunto (subject) son requeridos', 400, 'MISSING_EMAIL_FIELDS');
     }
 
+    const normalizedTo = Array.isArray(to) ? to : [to];
+    const primaryTo = String(normalizedTo[0] || '').toLowerCase().trim();
+
+    // ── Deduplicación: mismo email + mismo tipo dentro del TTL ──
+    // Solo aplica cuando hay proveedor real (Resend) para evitar reenvíos
+    // que consuman créditos. En modo fallback local (sin RESEND_API_KEY) no
+    // hay costo de envío, así que no hace falta dedup.
+    const resendApiKey = process.env.RESEND_API_KEY;
+    const dedupKind = subject ? `subject:${String(subject).slice(0, 40)}` : 'generic';
+    if (resendApiKey && primaryTo && isEmailSentRecently(primaryTo, dedupKind)) {
+      console.log(`[Email] Dedup skipped: ${maskEmailList(normalizedTo)} (${dedupKind})`);
+      return { provider: 'dedup', success: true, skipped: true, reason: 'EMAIL_ALREADY_SENT' };
+    }
+
+    // ── Suppression por bounce previo (hard bounce o suprimido tras N soft) ──
+    if (primaryTo && isSuppressed(primaryTo)) {
+      console.log(`[Email] Suppressed (bounce): ${maskEmailList(normalizedTo)}`);
+      return { provider: 'suppressed', success: true, skipped: true, reason: 'SUPPRESSED_BOUNCE' };
+    }
+
     // CAN-SPAM §5: dirección postal física + motivo + enlace de baja en TODO email.
-    // (La baja se procesa a nivel comercial: los transaccionales puntuales —recibo
-    // de un pago— siguen saliendo, como permite la ley; el bloqueo duro es en promos.)
     if (typeof html === 'string' && !html.includes('ScanGo &middot;')) {
       html += Array.isArray(to)
         ? buildEmailFooterHtml()
         : buildEmailFooterHtml({ unsubscribeToken: signUnsubscribeToken(to) });
     }
 
-    const resendApiKey = process.env.RESEND_API_KEY;
     const fromEmail = from || process.env.EMAIL_FROM || process.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev';
 
     if (!resendApiKey) {
       // PII redactada: nunca el email crudo en logs (solo el Local-Part parcial).
-      console.log(`✉️ [Local Email Service Fallback] [${new Date().toISOString()}] To: ${maskEmailList(to)} | Subject: ${subject}`);
+      console.log(`✉️ [Local Email Service Fallback] [${new Date().toISOString()}] To: ${maskEmailList(normalizedTo)} | Subject: ${subject}`);
       return { provider: 'local_mock', success: true, timestamp: new Date().toISOString() };
     }
 
+    let sentOk = false;
+    let bounceClassification = null;
     try {
       const response = await fetchWithTimeout('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${resendApiKey}`,
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'X-Request-ID': getCurrentRequestId() || ''
         },
         body: JSON.stringify({
           from: fromEmail,
-          to: Array.isArray(to) ? to : [to],
+          to: normalizedTo,
           subject,
           html: html || text || '<p>ScanGo</p>',
           text
@@ -160,15 +188,32 @@ const emailService = {
 
       if (response.ok) {
         // PII redactada: id del mensaje + destinatario enmascarado.
-        console.log(`✉️ [Resend Email Sent] To: ${maskEmailList(to)} | ID: ${responseData.id}`);
+        console.log(`✉️ [Resend Email Sent] To: ${maskEmailList(normalizedTo)} | ID: ${responseData.id}`);
+        sentOk = true;
+        if (primaryTo) recordEmailSent(primaryTo, dedupKind);
         return { provider: 'resend', id: responseData.id, success: true, responseData };
       } else {
         console.warn(`⚠️ [Resend Email Warning] Status ${response.status}:`, responseData);
+        bounceClassification = classifyBounce(new Error(responseData.message || responseData || `HTTP ${response.status}`));
+        bounceClassification.statusCode = response.status;
         return { provider: 'resend', success: false, error: responseData.message || responseData, statusCode: response.status };
       }
     } catch (e) {
       console.error('❌ [Resend Email Exception]', e.message);
+      bounceClassification = classifyBounce(e);
       return { provider: 'resend', success: false, error: e.message };
+    } finally {
+      // Registrar bounce si el envío falló y es clasificable
+      if (!sentOk && primaryTo && bounceClassification) {
+        try {
+          const { suppressed } = recordBounce(primaryTo, bounceClassification.type);
+          if (suppressed) {
+            console.log(`[Email] Bounce suppressed address: ${maskEmail(primaryTo)} (${bounceClassification.type})`);
+          }
+        } catch (be) {
+          console.warn('[EmailBounces] record fail:', be.message);
+        }
+      }
     }
   },
 
@@ -297,6 +342,46 @@ const emailService = {
       return { provider: 'local_mock', success: true, skipped: true, reason: 'OPT_OUT' };
     }
     const t = promotional({ to, subject, body, restaurantName, promoCode, promoLink });
+    return this.sendEmail({ to, subject: t.subject, html: t.html, text: t.text, from: t.from });
+  },
+
+  /** Aviso de retención: cuenta por borrarse si no renueva (día 90 post-downgrade). */
+  async sendRetentionWarningEmail({ to, userName, restaurantName, studioUrl, daysUntilDelete }) {
+    if (isOptedOut(to)) {
+      console.log(`[Email] Retention warning skipped (opt-out): ${maskEmailList(to)}`);
+      return { provider: 'local_mock', success: true, skipped: true, reason: 'OPT_OUT' };
+    }
+    const t = retentionWarning({ to, userName, restaurantName, studioUrl, daysUntilDelete });
+    return this.sendEmail({ to, subject: t.subject, html: t.html, text: t.text, from: t.from });
+  },
+
+  /** Día 1 del drip de onboarding: completar perfil (logo, portada, WhatsApp). */
+  async sendOnboardingDay1Email({ to, restaurantName, studioUrl }) {
+    if (isOptedOut(to)) {
+      console.log(`[Email] Onboarding day1 skipped (opt-out): ${maskEmailList(to)}`);
+      return { provider: 'local_mock', success: true, skipped: true, reason: 'OPT_OUT' };
+    }
+    const t = onboardingDay1({ to, restaurantName, studioUrl });
+    return this.sendEmail({ to, subject: t.subject, html: t.html, text: t.text, from: t.from });
+  },
+
+  /** Día 3 del drip de onboarding: cargar primeros platos. */
+  async sendOnboardingDay3Email({ to, restaurantName, studioUrl }) {
+    if (isOptedOut(to)) {
+      console.log(`[Email] Onboarding day3 skipped (opt-out): ${maskEmailList(to)}`);
+      return { provider: 'local_mock', success: true, skipped: true, reason: 'OPT_OUT' };
+    }
+    const t = onboardingDay3({ to, restaurantName, studioUrl });
+    return this.sendEmail({ to, subject: t.subject, html: t.html, text: t.text, from: t.from });
+  },
+
+  /** Día 7 del drip de onboarding: publicar carta y empezar a recibir pedidos. */
+  async sendOnboardingDay7Email({ to, restaurantName, studioUrl, menuUrl }) {
+    if (isOptedOut(to)) {
+      console.log(`[Email] Onboarding day7 skipped (opt-out): ${maskEmailList(to)}`);
+      return { provider: 'local_mock', success: true, skipped: true, reason: 'OPT_OUT' };
+    }
+    const t = onboardingDay7({ to, restaurantName, studioUrl, menuUrl });
     return this.sendEmail({ to, subject: t.subject, html: t.html, text: t.text, from: t.from });
   },
 };

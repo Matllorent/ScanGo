@@ -81,7 +81,8 @@ async function runTests() {
   // ── 2) Email de reseña neutral + opt-out ────────────────────────────────
   const emailSrc = fs.readFileSync(path.join(__dirname, '..', 'api', 'services', 'email.js'), 'utf8');
   assert.ok(emailSrc.includes("async sendReviewRequestEmail"), 'sendReviewRequestEmail vive en email.js');
-  assert.ok(emailSrc.includes('Contar mi experiencia'), 'CTA del email apunta al embudo');
+  const templateSrc = fs.readFileSync(path.join(__dirname, '..', 'api', 'services', 'emailTemplates.js'), 'utf8');
+  assert.ok(templateSrc.includes("'Contar mi experiencia'"), 'CTA del email apunta al embudo');
   const methodSrc = emailSrc.slice(emailSrc.indexOf('async sendReviewRequestEmail'), emailSrc.indexOf('async sendPromotionalEmail'));
   assert.ok(methodSrc.length > 200, 'sendReviewRequestEmail encontrada en email.js');
   assert.ok(!/estrellas|rating five|five stars/i.test(methodSrc), 'NUNCA pide estrellas (embudo neutral pro-política)');

@@ -65,6 +65,7 @@ const FROM_BY_TYPE = {
   reservation:    'reservas@scango.uy',  // alta, recordatorio, cambio de estado
   review:         'soporte@scango.uy',   // nudge de reseña (comensal)
   marketing:      'hola@scango.uy',      // promociones, winback, recuperación
+  onboarding:     'hola@scango.uy',      // drips de puesta en marcha del dueño
   night:          'reportes@scango.uy',  // cierre nocturno (Z-report)
   new_client:     'hola@scango.uy',      // aviso al dueño de alta nueva
   system:         'noreply@scango.uy'    // sistema, sin respuesta esperada
@@ -612,6 +613,101 @@ function promotional({ to, subject, body, restaurantName, promoCode, promoLink, 
   };
 }
 
+/** Aviso de retención: cuenta por borrarse si no renueva (día 90 post-downgrade). */
+function retentionWarning({ to, userName, restaurantName, studioUrl, daysUntilDelete }) {
+  const restaurant = escapeHtmlText(restaurantName || 'Tu restaurante');
+  const name = escapeHtmlText(userName || 'Responsable');
+  const link = safeEmailHref(studioUrl) || safeEmailHref('https://scango.uy/studio');
+  const days = Number(daysUntilDelete) || 7;
+  const plural = days === 1 ? '' : 's';
+  const subject = `⚠️ Tu cuenta de ScanGo se borrará en ${days} día${plural} si no renuevas — ${restaurant}`;
+  const body = `
+    <h2 style="margin-top:0;color:${C.danger};">Tu cuenta está por eliminarse</h2>
+    <p>Hola <strong>${name}</strong>,</p>
+    <p>El plan del restaurante <strong>${restaurant}</strong> venció hace 90 días y el menú quedó pausado.</p>
+    <p>Si no renovás tu plan en los próximos <strong>${days} día${plural}</strong>, borraremos permanentemente:</p>
+    <ul style="margin:12px 0;padding-left:18px;color:${C.ink};">
+      <li>Tu local, menú, platos, categorías y precios</li>
+      <li>Pedidos, reseñas y feedback asociados</li>
+      <li>Datos de fidelidad y cupones del Club</li>
+      <li>Imágenes y archivos del tenant</li>
+    </ul>
+    <p>Esta acción <strong>no se puede deshacer</strong>. Los registros contables (webhooks y auditoría) se conservan por obligación fiscal.</p>
+    ${ctaButton({ label: 'Renovar y reactivar mi menú', href: link, accentColor: C.success })}
+    <p style="font-size:12px;color:${C.muted};">Si ya renovaste, ignorá este correo. Tu menú volverá a estar online al instante.</p>
+  `;
+  return {
+    subject,
+    html: brandWrap({ title: subject, bodyHtml: body, accentColor: C.danger }),
+    text: `Tu cuenta de ScanGo se borrará en ${days} día${plural} si no renuevas. Restaurante: ${restaurant}. Renová en ${studioUrl}`,
+    from: FROM_BY_TYPE.dunning
+  };
+}
+
+/** Día 1 del drip de onboarding: completar perfil (logo, portada, WhatsApp). */
+function onboardingDay1({ to, restaurantName, studioUrl, unsubscribeToken }) {
+  const place = escapeHtmlText(restaurantName || 'Tu restaurante');
+  const link = safeEmailHref(studioUrl) || safeEmailHref('https://scango.uy/studio');
+  const subject = `Día 1: completá el perfil de ${place}`;
+  const body = `
+    <h2 style="margin-top:0;color:${C.dark};font-size:20px;">¡Un paso más para publicar tu carta!</h2>
+    <p>Hola. Tu restaurante <strong>${place}</strong> ya tiene cuenta en ScanGo. Para que tu menú se vea profesional, te faltan dos cosas:</p>
+    <ul style="margin:12px 0;color:${C.ink};">
+      <li><strong>Logo o portada:</strong> le da identidad a tu carta y a la vista previa al compartir.</li>
+      <li><strong>WhatsApp de pedidos:</strong> ahí te llegan los pedidos y las reservas.</li>
+    </ul>
+    ${ctaButton({ label: 'Completar perfil en Studio', href: link, accentColor: C.success })}
+    <p style="font-size:12px;color:${C.muted};">Los locales que completan su perfil convierten hasta 3× más a suscripción paga.</p>
+  `;
+  return {
+    subject,
+    html: brandWrap({ title: subject, bodyHtml: body, accentColor: C.success }),
+    text: `Día 1: completá el perfil de ${place}. Agregá tu logo y tu WhatsApp en ${studioUrl || 'https://scango.uy/studio'}.`,
+    from: FROM_BY_TYPE.onboarding
+  };
+}
+
+/** Día 3 del drip de onboarding: agregar los primeros platos. */
+function onboardingDay3({ to, restaurantName, studioUrl, unsubscribeToken }) {
+  const place = escapeHtmlText(restaurantName || 'Tu restaurante');
+  const link = safeEmailHref(studioUrl) || safeEmailHref('https://scango.uy/studio');
+  const subject = `Día 3: cargá tus primeros platos en ${place}`;
+  const body = `
+    <h2 style="margin-top:0;color:${C.dark};font-size:20px;">Tu carta está vacía: agregá platos</h2>
+    <p>Hola. <strong>${place}</strong> tiene la cuenta lista pero todavía no tiene platos publicados. Un menú sin platos no recibe pedidos.</p>
+    <p>En el Panel Studio, ve a <strong>Carta → Categorías</strong> y creá tu primera categoría, luego agregá platos con foto, precio y descripción.</p>
+    ${ctaButton({ label: 'Cargar mis primeros platos', href: link, accentColor: C.warn })}
+    <p style="font-size:12px;color:${C.muted};">Con 3 o más platos tu carta se ve completa y listar en Descubrir (si lo activás).</p>
+  `;
+  return {
+    subject,
+    html: brandWrap({ title: subject, bodyHtml: body, accentColor: C.warn }),
+    text: `Día 3: cargá tus primeros platos en ${place}. Ve a Carta → Categorías en ${studioUrl || 'https://scango.uy/studio'}.`,
+    from: FROM_BY_TYPE.onboarding
+  };
+}
+
+/** Día 7 del drip de onboarding: publicar carta y empezar a recibir pedidos. */
+function onboardingDay7({ to, restaurantName, studioUrl, menuUrl, unsubscribeToken }) {
+  const place = escapeHtmlText(restaurantName || 'Tu restaurante');
+  const link = safeEmailHref(studioUrl) || safeEmailHref('https://scango.uy/studio');
+  const menu = safeEmailHref(menuUrl);
+  const subject = `Día 7: publicá la carta de ${place} y empezá a recibir pedidos`;
+  const body = `
+    <h2 style="margin-top:0;color:${C.dark};font-size:20px;">¡Ya podés publicar tu carta y recibir pedidos!</h2>
+    <p>Hola. <strong>${place}</strong> lleva 7 días de prueba en ScanGo. Si tu carta ya tiene platos, es momento de publicarla y compartir el enlace con tus clientes.</p>
+    ${menu ? `<p>Tu menú público: <a href="${menu}" style="color:${C.gold};">${escapeHtmlText(menu)}</a></p>` : ''}
+    ${ctaButton({ label: 'Ir al Panel Studio', href: link, accentColor: C.success })}
+    <p style="font-size:12px;color:${C.muted};">Después de la prueba, tu menú queda pausado hasta que actives un plan. Sin compromiso: podés pausar o cancelar cuando quieras.</p>
+  `;
+  return {
+    subject,
+    html: brandWrap({ title: subject, bodyHtml: body, accentColor: C.success }),
+    text: `Día 7: publicá la carta de ${place} y empezá a recibir pedidos. Ingresá a ${studioUrl || 'https://scango.uy/studio'}.`,
+    from: FROM_BY_TYPE.onboarding
+  };
+}
+
 module.exports = {
   C,
   FROM_BY_TYPE,
@@ -635,5 +731,9 @@ module.exports = {
   reservationStatus,
   reviewRequest,
   winbackCoupon,
-  promotional
+  promotional,
+  retentionWarning,
+  onboardingDay1,
+  onboardingDay3,
+  onboardingDay7
 };
