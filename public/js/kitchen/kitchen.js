@@ -90,7 +90,7 @@ function authHeaders(extra) {
 
 async function checkSession() {
   try {
-    const res = await fetch('/api/auth/me', { headers: authHeaders(), cache: 'no-store' });
+    const res = await fetchWithTimeout('/api/auth/me', { headers: authHeaders(), cache: 'no-store' }, 8000);
     if (!res.ok) return null;
     const body = await res.json();
     return body && body.restaurant ? body : null;

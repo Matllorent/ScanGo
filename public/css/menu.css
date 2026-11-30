@@ -3880,6 +3880,226 @@
         radial-gradient(circle at 84% 80%, rgba(240, 171, 252, 0.07) 0%, transparent 44%);
     }
 
+    /* HELADO ALPINO — premium: blanco nieve, azul hielo y abeto.
+       Para heladerías de estación de montaña o líneas gourmet.
+       Alto contraste: carbón profundo sobre nieve. */
+    body.theme-helado-alpino {
+      --bg-chalkboard: #F8F9FA;
+      --surface-card: #FFFFFF;
+      --surface-card-hover: #F0F4F8;
+      --chalk-gold: #1E9AC5;
+      --chalk-gold-dim: rgba(30, 154, 197, 0.14);
+      --border-gold: rgba(30, 154, 197, 0.35);
+      --chalk-ice: #B0D9E8;
+      --chalk-fir: #2C5F2D;
+      --chalk-white: #1A2E26;
+      --chalk-muted: #5B7B8C;
+      --chalk-dim: #8FA9B8;
+      --chalk-gold-ink: #0F4C5C;
+      --border-chalk: rgba(26, 46, 38, 0.10);
+      background-color: #F8F9FA;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(240, 250, 255, 0.6) 0%, transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(220, 238, 245, 0.5) 0%, transparent 45%);
+    }
+    body.theme-helado-alpino .restaurant-title { color: #0F4C5C; font-family: 'Playfair Display', Georgia, serif; }
+    body.theme-helado-alpino .dish-name { color: #1A2E26; }
+    body.theme-helado-alpino .dish-badge { --chalk-gold: #1E9AC5; }
+    body.theme-helado-alpino .category-title { color: #1E9AC5; font-family: 'Playfair Display', Georgia, serif; }
+    body.theme-helado-alpino .cat-pill { border-color: rgba(26, 46, 38, 0.12); }
+    body.theme-helado-alpino .empty-state-card { border-color: rgba(26, 46, 38, 0.10); }
+    body.theme-helado-alpino .empty-state-icon { color: #1E9AC5; }
+    body.theme-helado-alpino .dish-card { border-radius: 16px; box-shadow: 0 2px 12px rgba(30, 154, 197, 0.06); }
+    body.theme-helado-alpino .btn-add { background: #1E9AC5; color: #FFFFFF; border-radius: 999px; box-shadow: none; width: 34px; height: 34px; font-weight: 600; }
+    body.theme-helado-alpino .btn-add:hover { background: #157E9E; }
+    body.theme-helado-alpino::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(30, 154, 197, 0.06) 0%, transparent 38%),
+        radial-gradient(circle at 88% 82%, rgba(44, 95, 45, 0.05) 0%, transparent 40%);
+    }
+
+    /* ============================================================
+       NUEVOS TEMAS DE HELADERÍA CON TEXTURA DE FONDO (oct-2026)
+       Personalidad gráfica real: conos waffle, neón nocturno,
+       frutas tropicales y cuadros vichy años 50. No son solo color:
+       llevan textura pintada en CSS/SVG en el fondo del body.
+       ============================================================ */
+
+    /* CONO WAFFLE ARTESANAL — calidez de heladería de barrio:
+       fondo crema con patrón sutil de conos waffle (SVG data-URI),
+       acentos marrón waffle y chocolate. */
+    body.theme-helado-cono-waffle {
+      --bg-chalkboard: #FDF5E6;
+      --surface-card: #FFFFFF;
+      --surface-card-hover: #FBEBD9;
+      --chalk-gold: #D2B48C;
+      --chalk-gold-dim: rgba(210, 180, 140, 0.14);
+      --border-gold: rgba(210, 180, 140, 0.35);
+      --chalk-waffle: #C19A6B;
+      --chalk-chocolate: #8B4513;
+      --chalk-mint: #98FB98;
+      --chalk-white: #4A2E1B;
+      --chalk-muted: #6B4A3A;
+      --chalk-dim: #8A6B4A;
+      --chalk-gold-ink: #8B4513;
+      --border-chalk: rgba(74, 46, 27, 0.10);
+      background-color: #FDF5E6;
+      background-image:
+        radial-gradient(circle at 20% 30%, rgba(210, 180, 140, 0.08) 0%, transparent 35%),
+        radial-gradient(circle at 80% 75%, rgba(139, 69, 19, 0.06) 0%, transparent 40%);
+    }
+    body.theme-helado-cono-waffle .restaurant-title { color: #8B4513; }
+    body.theme-helado-cono-waffle .dish-name { color: #4A2E1B; }
+    body.theme-helado-cono-waffle .dish-badge { --chalk-gold: #D2B48C; }
+    body.theme-helado-cono-waffle .category-title { color: #C19A6B; }
+    body.theme-helado-cono-waffle .cat-pill { border-color: rgba(74, 46, 27, 0.12); }
+    body.theme-helado-cono-waffle .empty-state-card { border-color: rgba(74, 46, 27, 0.10); }
+    body.theme-helado-cono-waffle .empty-state-icon { color: #C19A6B; }
+    body.theme-helado-cono-waffle .dish-card { border-radius: 18px; border: 1px solid #D2B48C; }
+    body.theme-helado-cono-waffle .btn-add { background: #C19A6B; color: #FFFFFF; border-radius: 999px; box-shadow: none; width: 34px; height: 34px; font-weight: 600; }
+    body.theme-helado-cono-waffle .btn-add:hover { background: #B0875C; }
+    body.theme-helado-cono-waffle::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none;
+      background-image:
+        url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpattern id='cono' x='0' y='0' width='30' height='30' patternUnits='userSpaceOnUse'%3E%3Cpath d='M15 30 Q7.5 15 15 0 T30 30 Z' fill='%23d2b48c' fill-opacity='0.10'/%3E%3Cpath d='M15 28 Q7.5 13 15 -2 T30 28 Z' fill='%23c19a6b' fill-opacity='0.06'/%3E%3C/path%3E%3C/pattern%3E%3Crect width='100%25' height='100%25' fill='url(%23cono)'/%3E%3C/svg%3E");
+    }
+
+    /* NEÓN SUNSET — heladería nocturna: fondo casi negro con
+       radiales de neón rosa, cyan y amarillo. Para locales abiertos
+       hasta tarde. Tarjetas vidrio oscuro. */
+    body.theme-helado-neon-sunset {
+      --bg-chalkboard: #0A0A0B;
+      --surface-card: rgba(15, 15, 17, 0.85);
+      --surface-card-hover: rgba(25, 25, 27, 0.9);
+      --chalk-gold: #FF00FF;
+      --chalk-gold-dim: rgba(255, 0, 255, 0.14);
+      --border-gold: rgba(255, 0, 255, 0.35);
+      --chalk-neon-cyan: #00FFFF;
+      --chalk-neon-amber: #FFFF00;
+      --chalk-white: #F5F5F5;
+      --chalk-muted: #B0B0B0;
+      --chalk-dim: #6B6B6B;
+      --chalk-gold-ink: #FF00FF;
+      --border-chalk: rgba(255, 0, 255, 0.20);
+      background-color: #0A0A0B;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(255, 0, 255, 0.12) 0%, transparent 35%),
+        radial-gradient(circle at 80% 80%, rgba(0, 255, 255, 0.12) 0%, transparent 35%),
+        radial-gradient(circle at 50% 10%, rgba(255, 255, 0, 0.08) 0%, transparent 30%);
+    }
+    body.theme-helado-neon-sunset .restaurant-title { color: #FF00FF; text-shadow: 0 0 10px rgba(255, 0, 255, 0.5); }
+    body.theme-helado-neon-sunset .dish-name { color: #F5F5F5; }
+    body.theme-helado-neon-sunset .dish-badge { --chalk-gold: #FF00FF; }
+    body.theme-helado-neon-sunset .category-title { color: #00FFFF; }
+    body.theme-helado-neon-sunset .cat-pill { border-color: rgba(255, 255, 255, 0.15); }
+    body.theme-helado-neon-sunset .empty-state-card { border-color: rgba(255, 255, 255, 0.10); }
+    body.theme-helado-neon-sunset .empty-state-icon { color: #FF00FF; }
+    body.theme-helado-neon-sunset .dish-card { border-radius: 12px; border: 1px solid rgba(255, 0, 255, 0.30); background: rgba(15, 15, 17, 0.75); }
+    body.theme-helado-neon-sunset .btn-add { background: #00FFFF; color: #0A0A0B; border-radius: 999px; box-shadow: 0 0 8px rgba(0, 255, 255, 0.6); width: 34px; height: 34px; font-weight: 700; }
+    body.theme-helado-neon-sunset .btn-add:hover { background: #FFFF00; }
+    body.theme-helado-neon-sunset::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(255, 0, 255, 0.10) 0%, transparent 38%),
+        radial-gradient(circle at 85% 85%, rgba(0, 255, 255, 0.10) 0%, transparent 40%),
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 0, 0.05) 0%, transparent 50%);
+    }
+
+    /* FRUTA VIVA TROPICAL — verano y frescura: fondo blanco con
+       formas sutiles de rodajas de cítricos en esquinas (SVG).
+       Colores vivos solo en detalles, nunca en fondo plano. */
+    body.theme-helado-fruta-viva {
+      --bg-chalkboard: #FFFFFF;
+      --surface-card: #FFFFFF;
+      --surface-card-hover: #FFF9F0;
+      --chalk-gold: #FF8C42;
+      --chalk-gold-dim: rgba(255, 140, 66, 0.14);
+      --border-gold: rgba(255, 140, 66, 0.35);
+      --chalk-limon: #F7DC6F;
+      --chalk-frutilla: #E74C3C;
+      --chalk-lima: #A9DFBF;
+      --chalk-white: #3B2A1E;
+      --chalk-muted: #6B4A3A;
+      --chalk-dim: #8A6B5A;
+      --chalk-gold-ink: #E8590C;
+      --border-chalk: rgba(59, 42, 30, 0.10);
+      background-color: #FFFFFF;
+      background-image:
+        radial-gradient(circle at 10% 15%, rgba(255, 140, 66, 0.08) 0%, transparent 30%),
+        radial-gradient(circle at 90% 85%, rgba(231, 76, 60, 0.06) 0%, transparent 35%),
+        radial-gradient(circle at 50% 95%, rgba(169, 223, 191, 0.08) 0%, transparent 40%);
+    }
+    body.theme-helado-fruta-viva .restaurant-title { color: #E8590C; }
+    body.theme-helado-fruta-viva .dish-name { color: #3B2A1E; }
+    body.theme-helado-fruta-viva .dish-badge { --chalk-gold: #FF8C42; }
+    body.theme-helado-fruta-viva .category-title { color: #F7DC6F; }
+    body.theme-helado-fruta-viva .cat-pill { border-color: rgba(59, 42, 30, 0.12); }
+    body.theme-helado-fruta-viva .empty-state-card { border-color: rgba(59, 42, 30, 0.10); }
+    body.theme-helado-fruta-viva .empty-state-icon { color: #E74C3C; }
+    body.theme-helado-fruta-viva .dish-card { border-radius: 16px; border: 1px solid rgba(255, 140, 66, 0.25); }
+    body.theme-helado-fruta-viva .btn-add { background: #FF8C42; color: #FFFFFF; border-radius: 999px; box-shadow: none; width: 34px; height: 34px; font-weight: 600; }
+    body.theme-helado-fruta-viva .btn-add:hover { background: #E8590C; }
+    body.theme-helado-fruta-viva::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none;
+      background-image:
+        url("data:image/svg+xml,%3Csvg width='40' height='40' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='10' cy='10' r='1.5' fill='%23ff8c42' fill-opacity='0.25'/%3E%3Ccircle cx='30' cy='30' r='1.5' fill='%23f7dc6f' fill-opacity='0.25'/%3E%3Ccircle cx='20' cy='35' r='1.5' fill='%23e74c3c' fill-opacity='0.25'/%3E%3Ccircle cx='5' cy='25' r='1.5' fill='%23a9dfbf' fill-opacity='0.25'/%3E%3C/svg%3E");
+    }
+
+    /* RETRO AÑOS 50 — heladería clásica estadounidense:
+       cuadros vichy rojo/blanco con repeating-linear-gradient,
+       estilo mostrador de soda y chrome. */
+    body.theme-helado-retro-50s {
+      --bg-chalkboard: #FFF3E0;
+      --surface-card: #FFFFFF;
+      --surface-card-hover: #FFE8C2;
+      --chalk-gold: #FFB300;
+      --chalk-gold-dim: rgba(255, 179, 0, 0.14);
+      --border-gold: rgba(255, 179, 0, 0.35);
+      --chalk-rojo: #D32F2F;
+      --chalk-gris: #37474F;
+      --chalk-white: #37474F;
+      --chalk-muted: #6E6355;
+      --chalk-dim: #8A7A6A;
+      --chalk-gold-ink: #D32F2F;
+      --border-chalk: rgba(59, 42, 30, 0.10);
+      background-color: #FFF3E0;
+      background-image:
+        repeating-linear-gradient(0deg, transparent, transparent 19px, rgba(211, 47, 47, 0.12) 19px, rgba(211, 47, 47, 0.12) 21px),
+        repeating-linear-gradient(90deg, transparent, transparent 19px, rgba(211, 47, 47, 0.12) 19px, rgba(211, 47, 47, 0.12) 21px);
+    }
+    body.theme-helado-retro-50s .restaurant-title { color: #D32F2F; }
+    body.theme-helado-retro-50s .dish-name { color: #37474F; }
+    body.theme-helado-retro-50s .dish-badge { --chalk-gold: #FFB300; }
+    body.theme-helado-retro-50s .category-title { color: #D32F2F; }
+    body.theme-helado-retro-50s .cat-pill { border-color: rgba(55, 71, 79, 0.12); }
+    body.theme-helado-retro-50s .empty-state-card { border-color: rgba(55, 71, 79, 0.10); }
+    body.theme-helado-retro-50s .empty-state-icon { color: #D32F2F; }
+    body.theme-helado-retro-50s .dish-card { border-radius: 8px; border: 2px solid #D32F2F; }
+    body.theme-helado-retro-50s .btn-add { background: #FFB300; color: #37474F; border-radius: 4px; box-shadow: none; width: 34px; height: 34px; font-weight: 700; }
+    body.theme-helado-retro-50s .btn-add:hover { background: #E8590C; }
+    body.theme-helado-retro-50s::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none;
+      background-image:
+        repeating-linear-gradient(0deg, transparent, transparent 24px, rgba(211, 47, 47, 0.08) 24px, rgba(211, 47, 47, 0.08) 26px),
+        repeating-linear-gradient(90deg, transparent, transparent 24px, rgba(211, 47, 47, 0.08) 24px, rgba(211, 47, 47, 0.08) 26px);
+    }
+
     /* Font Styles */
     body.font-serif { --font-heading: 'Playfair Display', Georgia, serif; }
     body.font-chalk { --font-heading: 'Caveat', cursive, sans-serif; }
@@ -4397,7 +4617,7 @@
     .dish-thumb {
       width: 76px;
       height: 76px;
-      border-radius: 10px;
+      aspect-ratio: 1 / 1;
       object-fit: cover;
       flex-shrink: 0;
       border: 1px solid var(--border-chalk);
@@ -9155,6 +9375,7 @@
       display: block;
       width: 100%;
       height: clamp(180px, 30vw, 320px);
+      aspect-ratio: 16 / 9;
       object-fit: cover;
       border-radius: 12px;
       border: 1px solid rgba(128, 128, 128, 0.35);
@@ -10138,6 +10359,191 @@ body.theme-perfu-noir .status-pill.closed,
 body.theme-perfu-noir .status-pill.order-later { color: #F2A3A3 !important; }
 
 /* ------------------------------------------------------------
+   THEME-PERFU-OUD — PERFUMERÍA NICHO / LUJO (oct-2026)
+   Línea oriental: burdeos profundo #4A0E0E, oro #C5A059 y ámbar #FFBF00.
+   Contenedor transparente, la "pared" del body se ve detrás.
+   Tipografía MAISON: labels uppercase con tracking amplio, filetes arriba/abajo.
+   AA: burdeos sobre negro mate ≈16:1, oro sobre burdeos ≈4.7:1 holgado.
+   ------------------------------------------------------------ */
+body.theme-perfu-oud {
+  --bg-chalkboard: #180E1A;
+  --surface-card: #241527;
+  --surface-card-hover: #2E1C32;
+  --chalk-white: #F3E9F0;
+  --chalk-muted: #D9C5CF;
+  --chalk-dim: #B9A3B4;
+  --chalk-gold: #C5A059;
+  --chalk-gold-ink: #180E1A;
+  --chalk-oud: #4A0E0E;
+  --chalk-amber: #FFBF00;
+  --border-chalk: rgba(74, 14, 78, 0.22);
+  --border-gold: rgba(197, 160, 89, 0.45);
+  --perfu-oud-radius: 10px;
+  background-color: #180E1A;
+  color: #F3E9F0;
+  font-family: 'Montserrat', system-ui, sans-serif;
+}
+/* Vahído oriental: dos capas de ámbar tenue y burdeos */
+body.theme-perfu-oud {
+  background-image:
+    radial-gradient(ellipse 80% 40% at 20% -10%, rgba(74, 14, 78, 0.10), transparent 60%),
+    radial-gradient(ellipse 70% 35% at 90% 110%, rgba(197, 160, 89, 0.06), transparent 65%);
+}
+body.theme-perfu-oud .menu-container { background: transparent; box-shadow: none; }
+
+body.theme-perfu-oud .restaurant-title {
+  color: #C5A059;
+  font-family: 'Playfair Display', serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+body.theme-perfu-oud .restaurant-slogan { color: #B9A3B4; letter-spacing: 0.04em; }
+
+body.theme-perfu-oud .category-title {
+  color: #FFBF00;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  padding: 10px 0;
+  border-top: 1px solid var(--border-chalk);
+  border-bottom: 1px solid var(--border-chalk);
+  margin-top: 18px;
+}
+body.theme-perfu-oud .category-title::before,
+body.theme-perfu-oud .category-title::after { content: none; }
+body.theme-perfu-oud .category-title .category-count,
+body.theme-perfu-oud .cat-count { color: #B9A3B4; font-weight: 500; text-transform: none; letter-spacing: 0.04em; }
+
+body.theme-perfu-oud.layout-classic .dish-card {
+  background: #241527;
+  border: 1px solid var(--border-chalk);
+  border-radius: var(--perfu-oud-radius);
+  box-shadow: none;
+  padding: 14px;
+  display: grid;
+  grid-template-columns: 104px 1fr auto;
+  gap: 0 14px;
+  align-items: start;
+}
+body.theme-perfu-oud.layout-classic .dish-card:not(.dish-has-photo) { grid-template-columns: 1fr auto; }
+body.theme-perfu-oud.layout-classic .dish-card:hover { border-color: rgba(197, 160, 89, 0.45); }
+body.theme-perfu-oud.layout-classic .dish-thumb {
+  width: 104px; height: 132px; aspect-ratio: auto !important; object-fit: cover;
+  border-radius: 6px; grid-row: 1; grid-column: 1; filter: saturate(0.9);
+}
+body.theme-perfu-oud.layout-classic .dish-body { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+body.theme-perfu-oud.layout-classic .dish-name { color: #F3E9F0; font-size: 0.95rem; font-weight: 600; letter-spacing: 0.02em; }
+body.theme-perfu-oud.layout-classic .dish-desc { color: #B9A3B4; font-size: 0.82rem; line-height: 1.45; }
+body.theme-perfu-oud.layout-classic .dish-price {
+  margin-top: auto; color: #C5A059; font-weight: 700; font-size: 0.95rem; letter-spacing: 0.02em;
+}
+body.theme-perfu-oud.layout-classic .dish-action { grid-column: 3; grid-row: 1; align-self: end; }
+
+body.theme-perfu-oud .dish-badge {
+  background: rgba(197, 160, 89, 0.12) !important;
+  border: 1px solid var(--border-chalk) !important;
+  color: #C5A059 !important;
+  font-weight: 500; font-size: 0.7rem; padding: 2px 7px !important; border-radius: 6px !important;
+}
+body.theme-perfu-oud .dish-badge[style*="background:#E53E3E"] {
+  background: #E53E3E !important; color: #FFFFFF !important;
+}
+
+body.theme-perfu-oud .btn-add {
+  background: #C5A059; color: #180E1A; border: none; border-radius: 999px;
+  box-shadow: none; width: 34px; height: 34px; font-weight: 600;
+}
+body.theme-perfu-oud .btn-add:hover { background: #E2C18E; }
+body.theme-perfu-oud .qty-counter { color: #B9A3B4; font-weight: 500; }
+body.theme-perfu-oud .dish-qty-controls { border: none; background: none; padding: 0; gap: 8px; }
+
+body.theme-perfu-oud .chef-specials-title { color: #F3E9F0; font-weight: 700; text-transform: uppercase; letter-spacing: 0.18em; font-size: 0.78rem; }
+body.theme-perfu-oud .chef-badge-gold { background: rgba(197, 160, 89, 0.12); border: 1px solid var(--border-chalk); color: #C5A059; border-radius: 999px; font-weight: 600; font-size: 0.7rem; padding: 2px 7px; }
+body.theme-perfu-oud.layout-classic .chef-special-card {
+  background: #241527; border: 1px solid var(--border-chalk); border-radius: var(--perfu-oud-radius); box-shadow: none;
+}
+body.theme-perfu-oud .chef-special-thumb { border-radius: 6px; }
+body.theme-perfu-oud .chef-special-tag-ribbon { color: #C5A059; border-color: var(--border-chalk); }
+body.theme-perfu-oud .chef-special-name { color: #F3E9F0; font-weight: 600; }
+body.theme-perfu-oud .chef-special-desc { color: #B9A3B4; }
+body.theme-perfu-oud .chef-special-price { color: #C5A059; font-weight: 700; }
+
+body.theme-perfu-oud #floatingCart {
+  background: rgba(36, 21, 39, 0.96); border: 1px solid var(--border-chalk); color: #F3E9F0;
+  border-radius: 999px; box-shadow: 0 6px 22px rgba(0,0,0,0.35); backdrop-filter: blur(6px);
+}
+body.theme-perfu-oud #floatingCart .cart-total, body.theme-perfu-oud #cartTotalBadge { color: #C5A059; }
+body.theme-perfu-oud #cartTotalBadge { background: #C5A059; color: #180E1A; border-radius: 999px; }
+
+body.theme-perfu-oud .total-summary,
+body.theme-perfu-oud [class*="checkout"],
+body.theme-perfu-oud .checkout-summary-box {
+  background: #241527; border-color: var(--border-chalk);
+}
+body.theme-perfu-oud .summary-row { color: #B9A3B4; }
+body.theme-perfu-oud .summary-row.total-row { color: #F3E9F0; border-color: var(--border-chalk); }
+body.theme-perfu-oud .summary-row.total-row span.total-amount { color: #C5A059; }
+body.theme-perfu-oud .total-amount { color: #C5A059; }
+
+body.theme-perfu-oud button[data-tip-pill][style*="chalk-gold"] {
+  background: #C5A059 !important; color: #180E1A !important; border-color: #C5A059 !important;
+}
+body.theme-perfu-oud .dish-note-confirm { background: #C5A059; color: #180E1A; }
+
+body.theme-perfu-oud .btn-wa-submit { border-radius: 999px; box-shadow: none; font-weight: 700; }
+
+body.theme-perfu-oud .modal-overlay { background: rgba(10, 5, 12, 0.62); }
+body.theme-perfu-oud .modal-box,
+body.theme-perfu-oud .modal-content,
+body.theme-perfu-oud .modal {
+  background: #241527; border: 1px solid var(--border-chalk); border-radius: 14px; color: #F3E9F0;
+  box-shadow: 0 18px 48px rgba(0,0,0,0.5);
+}
+body.theme-perfu-oud .modal-box h2, body.theme-perfu-oud .modal-box h3, body.theme-perfu-oud .modal h2 { color: #F3E9F0; }
+body.theme-perfu-oud .modal-box input,
+body.theme-perfu-oud .modal-box textarea,
+body.theme-perfu-oud .modal-box select {
+  background: #180E1A; border: 1px solid var(--border-chalk); color: #F3E9F0;
+}
+
+body.theme-perfu-oud .meta-chip,
+body.theme-perfu-oud .dish-meta { background: rgba(197, 160, 89, 0.08); border: 1px solid var(--border-chalk); color: #D9C5CF; }
+body.theme-perfu-oud .meta-emoji { opacity: 0.8; }
+
+body.theme-perfu-oud .st-ring { border-color: rgba(197, 160, 89, 0.3); }
+body.theme-perfu-oud .st-ring.active { border-color: #C5A059; }
+
+body.theme-perfu-oud .empty-state-card {
+  background: #241527; border: 1px solid var(--border-chalk); border-radius: 14px; box-shadow: none;
+}
+body.theme-perfu-oud .empty-state-title { color: #F3E9F0; }
+body.theme-perfu-oud .empty-state-desc { color: #B9A3B4; }
+body.theme-perfu-oud .empty-state-btn { background: #C5A059; color: #180E1A; border-radius: 999px; }
+
+body.theme-perfu-oud #specialActionsBar { background: rgba(36, 21, 39, 0.96); border: 1px solid var(--border-chalk); border-radius: 14px; backdrop-filter: blur(6px); }
+body.theme-perfu-oud #btnTogglePerfumeryMode { background: rgba(197, 160, 89, 0.12); color: #C5A059; border: 1px solid var(--border-chalk); }
+
+body.theme-perfu-oud :focus-visible { outline: 2px solid #C5A059; outline-offset: 2px; }
+body.theme-perfu-oud .btn-wa-submit:focus-visible,
+body.theme-perfu-oud .btn-add:focus-visible,
+body.theme-perfu-oud .cat-pill:focus-visible { outline: 2px solid #C5A059; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  body.theme-perfu-oud .dish-card,
+  body.theme-perfu-oud .btn-add,
+  body.theme-perfu-oud .cat-pill { transition: none; }
+}
+
+body.theme-perfu-oud .status-pill.open {
+  background: rgba(197, 160, 89, 0.12) !important;
+  border-color: rgba(197, 160, 89, 0.4) !important;
+  color: #C5A059 !important;
+}
+body.theme-perfu-oud .status-pill.closed,
+body.theme-perfu-oud .status-pill.order-later { color: #F2A3A3 !important; }
+
+/* ------------------------------------------------------------
    THEME-FUEGO — PIZZA AL FUEGO (oscuro, oct-2026 batch 2)
    Pizzería de leña: masa de carbón #201812 con el respiro del
    horno (dos brasas radiales al pie) y acento ember #E8853B.
@@ -11015,5 +11421,131 @@ body.theme-veggie .status-pill.closed {
   color: #C24E3A !important;
 }
 body.theme-veggie .status-pill.order-later { color: #8A5600 !important; }
+
+/* ============================================================
+   NUEVOS TEMAS CLÁSICOS (oct-2026) — Variantes de color sobre
+   el layout classic. Smash Urban sigue siendo el default del
+   producto; estos se agregan como opciones adicionales.
+   ============================================================ */
+
+/* CLASSIC-BLANCO — Minimalista elegante, papel.
+   Restaurantes formales. Blanco puro, tinta carbón, hairline gris. */
+body.theme-classic-blanco {
+  --bg-chalkboard: #FFFFFF;
+  --surface-card: #FFFFFF;
+  --surface-card-hover: #F9F9F9;
+  --chalk-gold: #B8860B;
+  --chalk-gold-dim: rgba(184, 134, 11, 0.12);
+  --border-gold: rgba(184, 134, 11, 0.30);
+  --chalk-white: #1A1A1A;
+  --chalk-muted: #6E6E6E;
+  --chalk-dim: #9E9E9E;
+  --chalk-gold-ink: #1A1A1A;
+  --border-chalk: rgba(26, 26, 26, 0.08);
+  background-color: #FFFFFF;
+  color: #1A1A1A;
+}
+body.theme-classic-blanco .restaurant-title { color: #1A1A1A; font-family: 'Playfair Display', Georgia, serif; }
+body.theme-classic-blanco .dish-name { color: #1A1A1A; font-weight: 700; }
+body.theme-classic-blanco .dish-badge { --chalk-gold: #B8860B; }
+body.theme-classic-blanco .category-title { color: #B8860B; font-family: 'Playfair Display', Georgia, serif; text-transform: uppercase; letter-spacing: 0.1em; }
+body.theme-classic-blanco .cat-pill { border-color: rgba(26, 26, 26, 0.10); }
+body.theme-classic-blanco .dish-card { border-radius: 12px; border: 1px solid var(--border-chalk); }
+body.theme-classic-blanco .btn-add { background: #B8860B; color: #FFFFFF; border-radius: 999px; box-shadow: none; width: 34px; height: 34px; font-weight: 700; }
+body.theme-classic-blanco .btn-add:hover { background: #9A730B; }
+body.theme-classic-blanco .skip-link { background: #B8860B; color: #FFFFFF; }
+
+/* MAR-ACERO — Costa / marisquería.
+   Azul profundo, arena, coral. Marisquerías, locales costeros. */
+body.theme-mar-acero {
+  --bg-chalkboard: #0F3D53;
+  --surface-card: #164B66;
+  --surface-card-hover: #1E5B7A;
+  --chalk-gold: #FF6B6B;
+  --chalk-gold-dim: rgba(255, 107, 107, 0.14);
+  --border-gold: rgba(255, 107, 107, 0.35);
+  --chalk-sand: #EDE3D5;
+  --chalk-white: #EDE3D5;
+  --chalk-muted: #8FA8B8;
+  --chalk-dim: #C9D6DF;
+  --chalk-gold-ink: #0F3D53;
+  --border-chalk: rgba(237, 227, 213, 0.14);
+  background-color: #0F3D53;
+  color: #EDE3D5;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.08) 0%, transparent 40%),
+    radial-gradient(circle at 85% 85%, rgba(255, 255, 255, 0.05) 0%, transparent 45%);
+}
+body.theme-mar-acero .restaurant-title { color: #FF6B6B; font-family: 'Playfair Display', Georgia, serif; }
+body.theme-mar-acero .dish-name { color: #EDE3D5; font-weight: 600; }
+body.theme-mar-acero .dish-badge { --chalk-gold: #FF6B6B; }
+body.theme-mar-acero .category-title { color: #FF6B6B; text-transform: uppercase; letter-spacing: 0.1em; }
+body.theme-mar-acero .cat-pill { border-color: rgba(237, 227, 213, 0.12); }
+body.theme-mar-acero .dish-card { border-radius: 14px; border: 1px solid var(--border-chalk); }
+body.theme-mar-acero .btn-add { background: #FF6B6B; color: #0F3D53; border-radius: 999px; box-shadow: none; width: 34px; height: 34px; font-weight: 700; }
+body.theme-mar-acero .btn-add:hover { background: #EE5A5A; }
+body.theme-mar-acero .skip-link { background: #FF6B6B; color: #0F3D53; }
+
+/* SELVA-OSCURA — Vegetariana / orgánica.
+   Verde bosque, hoja, avena. Vegetariana, vegana, orgánica. */
+body.theme-selva-oscura {
+  --bg-chalkboard: #1B4332;
+  --surface-card: #24533D;
+  --surface-card-hover: #2E634D;
+  --chalk-gold: #7FB069;
+  --chalk-gold-dim: rgba(127, 176, 105, 0.14);
+  --border-gold: rgba(127, 176, 105, 0.35);
+  --chalk-oats: #F5F5DC;
+  --chalk-white: #F5F5DC;
+  --chalk-muted: #8FA89B;
+  --chalk-dim: #B9D4C7;
+  --chalk-gold-ink: #1B4332;
+  --border-chalk: rgba(245, 245, 220, 0.14);
+  background-color: #1B4332;
+  color: #F5F5DC;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.06) 0%, transparent 40%),
+    radial-gradient(circle at 85% 85%, rgba(255, 255, 255, 0.04) 0%, transparent 45%);
+}
+body.theme-selva-oscura .restaurant-title { color: #7FB069; font-family: 'Playfair Display', Georgia, serif; }
+body.theme-selva-oscura .dish-name { color: #F5F5DC; font-weight: 600; }
+body.theme-selva-oscura .dish-badge { --chalk-gold: #7FB069; }
+body.theme-selva-oscura .category-title { color: #7FB069; text-transform: uppercase; letter-spacing: 0.1em; }
+body.theme-selva-oscura .cat-pill { border-color: rgba(245, 245, 220, 0.12); }
+body.theme-selva-oscura .dish-card { border-radius: 16px; border: 1px solid var(--border-chalk); }
+body.theme-selva-oscura .btn-add { background: #7FB069; color: #1B4332; border-radius: 999px; box-shadow: none; width: 34px; height: 34px; font-weight: 700; }
+body.theme-selva-oscura .btn-add:hover { background: #6E9658; }
+body.theme-selva-oscura .skip-link { background: #7FB069; color: #1B4332; }
+
+/* NEON-TOKYO — Ramen / comida japonesa nocturna.
+   Negro, neón rosa, cian. Ramen, izakaya, comida nocturna. */
+body.theme-neon-tokyo {
+  --bg-chalkboard: #0A0A0A;
+  --surface-card: #141414;
+  --surface-card-hover: #1E1E1E;
+  --chalk-gold: #FF00FF;
+  --chalk-gold-dim: rgba(255, 0, 255, 0.12);
+  --border-gold: rgba(255, 0, 255, 0.35);
+  --chalk-cyan: #00FFFF;
+  --chalk-white: #00FFFF;
+  --chalk-muted: #8A8A8A;
+  --chalk-dim: #B3B3B3;
+  --chalk-gold-ink: #0A0A0A;
+  --border-chalk: rgba(255, 255, 255, 0.10);
+  background-color: #0A0A0A;
+  color: #00FFFF;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(255, 0, 255, 0.08) 0%, transparent 40%),
+    radial-gradient(circle at 85% 85%, rgba(0, 255, 255, 0.06) 0%, transparent 45%);
+}
+body.theme-neon-tokyo .restaurant-title { color: #FF00FF; font-family: 'Montserrat', system-ui, sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em; }
+body.theme-neon-tokyo .dish-name { color: #00FFFF; font-weight: 700; }
+body.theme-neon-tokyo .dish-badge { --chalk-gold: #FF00FF; }
+body.theme-neon-tokyo .category-title { color: #FF00FF; text-transform: uppercase; letter-spacing: 0.2em; }
+body.theme-neon-tokyo .cat-pill { border-color: rgba(255, 255, 255, 0.10); }
+body.theme-neon-tokyo .dish-card { border-radius: 8px; border: 1px solid var(--border-chalk); }
+body.theme-neon-tokyo .btn-add { background: #FF00FF; color: #0A0A0A; border-radius: 999px; box-shadow: none; width: 34px; height: 34px; font-weight: 800; }
+body.theme-neon-tokyo .btn-add:hover { background: #E600E6; box-shadow: 0 0 12px rgba(255, 0, 255, 0.6); }
+body.theme-neon-tokyo .skip-link { background: #FF00FF; color: #0A0A0A; }
 
 

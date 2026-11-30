@@ -304,6 +304,10 @@ Object.defineProperties(window, {
       'helado-pastel': 'Sorbete Pastel', gelateria: 'Gelateria',
       'helado-pistacho': 'Pistacchio', 'helado-dulce': 'Dulce de Leche',
       cioccolato: 'Cioccolato', 'helado-mora': 'Mora Noche',
+      'helado-cono-waffle': 'Cono Waffle',
+      'helado-neon-sunset': 'Neón Sunset',
+      'helado-fruta-viva': 'Fruta Viva',
+      'helado-retro-50s': 'Retro Años 50',
       nordico: 'Bistró Nordico',
       fuego: 'Pizza al Fuego', burger: 'Burger & Brasa', veggie: 'Huerta Fresca',
       'perfu-farmacia': 'Botica Dermato', 'perfu-noir': 'Parfum Noir'

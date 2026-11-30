@@ -31,6 +31,54 @@ const FLAVOR_EMOJI = {
 /** Orden estable de los baldes conocidos (los extra se agregan al final). */
 const KNOWN_BUCKETS = ['Chocolates', 'Dulces de Leche', 'Cremas', 'Frutales', 'Especiales', 'Carta de la Casa'];
 
+/** Promociones de temporada que el dueño puede activar (opcional).
+ * Cada una tiene un código, nombre, descuento % y fechas válidas.
+ * El wizard la aplica al total si la fecha actual cae dentro del rango.
+ */
+export const ICE_CREAM_SEASONAL_PROMOS = [
+  {
+    id: 'verano_2026',
+    name: '🌤️ Verano 2026',
+    percent: 15,
+    startsAt: '2026-12-01',
+    endsAt: '2027-03-31'
+  },
+  {
+    id: 'invierno_2026',
+    name: '❄️ Invierno 2026',
+    percent: 10,
+    startsAt: '2026-06-01',
+    endsAt: '2026-08-31'
+  }
+];
+
+/** Combos familiares pre-armados (opcional, del dueño).
+ * Cada uno define cantidad de sabores fija, precio cerrado y descripción.
+ * Se muestran como alternativa al armado a medida cuando hay ≥1 contenedor familiar.
+ */
+export const ICE_CREAM_FAMILY_COMBOS = [
+  {
+    id: 'combo_familiar_4',
+    name: 'Combo Familiar 4 Sabores',
+    desc: '4 gustos a elegir en pote 1kg + topping de regalo',
+    containerId: 'demo_cont_familiar',
+    flavors: 4,
+    toppingsIncluded: 1,
+    percentDiscount: 0,
+    badge: '👨‍👩‍👧‍👦 Familiar'
+  },
+  {
+    id: 'combo_duo',
+    name: 'Combo Duo',
+    desc: '2 sabores en 2 cucuruchos artesanales',
+    containerId: 'demo_cont_cucurucho',
+    flavors: 2,
+    toppingsIncluded: 0,
+    percentDiscount: 5,
+    badge: '👥 Duo'
+  }
+];
+
 export class IceCreamWizard {
   constructor(options = {}) {
     this.currency = options.currency || '$';
@@ -44,6 +92,15 @@ export class IceCreamWizard {
     this.customToppings = Array.isArray(options.customToppings) && options.customToppings.length
       ? options.customToppings
       : null;
+    // Promociones de temporada del dueño (opcional). Si no vienen, caemos a
+    // los defaults de ICE_CREAM_SEASONAL_PROMOS.
+    this.seasonalPromos = Array.isArray(options.seasonalPromos) && options.seasonalPromos.length
+      ? options.seasonalPromos
+      : ICE_CREAM_SEASONAL_PROMOS;
+    // Combos familiares del dueño (opcional).
+    this.familyCombos = Array.isArray(options.familyCombos) && options.familyCombos.length
+      ? options.familyCombos
+      : ICE_CREAM_FAMILY_COMBOS;
 
     // Estado del armador. Arranca SIN tamaño ni sabores: el flujo es
     // "elegí el tamaño → recién ahí aparecen sabores y toppings" (menos ruido).
@@ -53,6 +110,7 @@ export class IceCreamWizard {
     this.selectedToppings = {};  // { toppingId: 1 }
     this.activeFlavorCat = 'ALL';
     this.activeDietFilter = 'ALL'; // ALL | NOTACC | VEGAN
+    this.selectedCombo = null;   // combo familiar elegido (si aplica)
 
     this.initDOM();
   }
@@ -98,6 +156,25 @@ export class IceCreamWizard {
     return Object.keys(this.selectedFlavors).length;
   }
 
+  /** Promoción de temporada activa según la fecha actual (inyectable para tests). */
+  getActiveSeasonalPromo(nowMs = Date.now()) {
+    const now = new Date(nowMs);
+    for (const p of this.seasonalPromos) {
+      const start = p.startsAt ? new Date(p.startsAt) : null;
+      const end = p.endsAt ? new Date(p.endsAt + 'T23:59:59') : null;
+      if (start && now < start) continue;
+      if (end && now > end) continue;
+      return p;
+    }
+    return null;
+  }
+
+  /** Descuento de combo familiar aplicado (0 si no hay combo). */
+  getComboDiscount() {
+    if (!this.selectedCombo || !this.selectedCombo.percentDiscount) return 0;
+    return this.selectedCombo.percentDiscount;
+  }
+
   calculateTotal() {
     const basePrice = this.selectedContainer ? Number(this.selectedContainer.price) || 0 : 0;
     const toppingsTotal = Object.keys(this.selectedToppings).reduce((sum, topId) => {
@@ -110,7 +187,22 @@ export class IceCreamWizard {
       const f = all.find(x => x.id === fId);
       return sum + (f ? Math.max(0, Number(f.surcharge) || 0) : 0);
     }, 0);
-    return basePrice + toppingsTotal + surchargeTotal;
+
+    let subtotal = basePrice + toppingsTotal + surchargeTotal;
+
+    // Descuento de promoción de temporada (sobre subtotal, redondeado a centavos).
+    const promo = this.getActiveSeasonalPromo();
+    if (promo && promo.percent) {
+      subtotal = Math.round(subtotal * (100 - promo.percent) / 100 * 100) / 100;
+    }
+
+    // Descuento de combo familiar (sobre subtotal ya con promo).
+    const comboDisc = this.getComboDiscount();
+    if (comboDisc) {
+      subtotal = Math.round(subtotal * (100 - comboDisc) / 100 * 100) / 100;
+    }
+
+    return Math.max(0, subtotal);
   }
 
   initDOM() {
@@ -157,6 +249,20 @@ export class IceCreamWizard {
               <span class="icw-optional">opcional</span>
             </h3>
             <div id="iceCreamToppings"></div>
+          </section>
+
+          <section class="icw-section" id="iceCreamPromoSection" hidden>
+            <h3 class="icw-step">
+              <span class="icw-step-num">4</span> Promoción vigente
+            </h3>
+            <div id="iceCreamSeasonalPromos"></div>
+          </section>
+
+          <section class="icw-section" id="iceCreamComboSection" hidden>
+            <h3 class="icw-step">
+              <span class="icw-step-num">5</span> Combo familiar
+            </h3>
+            <div id="iceCreamFamilyCombos"></div>
           </section>
         </div>
 
@@ -212,6 +318,9 @@ export class IceCreamWizard {
 
       const toppingBtn = target.closest('[data-icw-topping]');
       if (toppingBtn) { this.toggleTopping(toppingBtn.getAttribute('data-icw-topping')); return; }
+
+      const comboBtn = target.closest('[data-icw-combo]');
+      if (comboBtn) { this.toggleCombo(comboBtn.getAttribute('data-icw-combo')); return; }
     });
   }
 
@@ -254,6 +363,17 @@ export class IceCreamWizard {
     this.activeDietFilter = (next !== 'ALL' && this.activeDietFilter === next) ? 'ALL' : next;
     this.renderDietChips();
     this.renderFlavors();
+  }
+
+  /** Selecciona/deseleciona un combo familiar para el contenedor elegido. */
+  toggleCombo(comboId) {
+    const combo = this.familyCombos.find(c => c.id === comboId);
+    if (!combo) return;
+    // Solo aplica si el contenedor del combo coincide con el elegido.
+    if (this.selectedContainer && combo.containerId !== this.selectedContainer.id) return;
+    this.selectedCombo = (this.selectedCombo && this.selectedCombo.id === comboId) ? null : combo;
+    this.renderFamilyCombos();
+    this.renderSummary();
   }
 
   matchesDiet(flavor) {
@@ -303,6 +423,8 @@ export class IceCreamWizard {
     this.renderDietChips();
     this.renderFlavors();
     this.renderToppings();
+    this.renderSeasonalPromos();
+    this.renderFamilyCombos();
     this.renderSummary();
     this.updateFlowVisibility();
   }
@@ -477,6 +599,58 @@ export class IceCreamWizard {
       </button>`;
   }
 
+  /** Render promociones de temporada activas (solo si hay contenedor elegido). */
+  renderSeasonalPromos() {
+    const el = document.getElementById('iceCreamSeasonalPromos');
+    if (!el) return;
+    if (!this.selectedContainer) {
+      el.innerHTML = '';
+      el.hidden = true;
+      return;
+    }
+    const promo = this.getActiveSeasonalPromo();
+    if (!promo) {
+      el.innerHTML = '';
+      el.hidden = true;
+      return;
+    }
+    el.hidden = false;
+    el.innerHTML = `
+      <div class="icw-promo">
+        <span class="icw-promo-badge">🏷️ ${escapeHtml(promo.name)}</span>
+        <span class="icw-promo-desc">${promo.percent}% de descuento en tu helado</span>
+      </div>`;
+  }
+
+  /** Render combos familiares disponibles para el contenedor elegido. */
+  renderFamilyCombos() {
+    const el = document.getElementById('iceCreamFamilyCombos');
+    if (!el) return;
+    if (!this.selectedContainer) {
+      el.innerHTML = '';
+      el.hidden = true;
+      return;
+    }
+    const combos = this.familyCombos.filter(c => c.containerId === this.selectedContainer.id);
+    if (!combos.length) {
+      el.innerHTML = '';
+      el.hidden = true;
+      return;
+    }
+    el.hidden = false;
+    el.innerHTML = combos.map(c => {
+      const selected = this.selectedCombo && this.selectedCombo.id === c.id;
+      const disc = c.percentDiscount ? ` -${c.percentDiscount}%` : '';
+      return `
+        <button type="button" class="icw-combo${selected ? ' is-selected' : ''}"
+                data-icw-combo="${escapeHtml(c.id)}" aria-pressed="${selected}">
+          <span class="icw-combo-badge">${c.badge}</span>
+          <span class="icw-combo-name">${escapeHtml(c.name)}</span>
+          <span class="icw-combo-desc">${escapeHtml(c.desc)}${disc}</span>
+        </button>`;
+    }).join('');
+  }
+
   renderSummary() {
     const count = this.getTotalSelectedFlavorsCount();
     const max = this.selectedContainer ? this.selectedContainer.maxFlavors : 0;
@@ -497,6 +671,9 @@ export class IceCreamWizard {
         parts.push(count === 1 ? '1 sabor' : `${count} sabores`);
         const toppings = Object.keys(this.selectedToppings).length;
         if (toppings) parts.push(toppings === 1 ? '1 agregado' : `${toppings} agregados`);
+        const promo = this.getActiveSeasonalPromo();
+        if (promo) parts.push(`🏷️ ${promo.percent}% OFF`);
+        if (this.selectedCombo) parts.push(`🎁 ${this.selectedCombo.badge}`);
         line.textContent = parts.join(' · ');
       }
     }
@@ -517,7 +694,8 @@ export class IceCreamWizard {
       } else {
         const ready = count > 0;
         btn.disabled = !ready;
-        btn.textContent = ready ? `🛒 Agregar · ${this.currency} ${total}` : 'Elegí al menos 1 sabor';
+        const discountText = (promo || this.selectedCombo) ? ' con descuento' : '';
+        btn.textContent = ready ? `🛒 Agregar · ${this.currency} ${total}${discountText}` : 'Elegí al menos 1 sabor';
       }
     }
   }
@@ -536,6 +714,7 @@ export class IceCreamWizard {
       return topping ? topping.name : '';
     }).filter(Boolean).join(' + ');
 
+    const promo = this.getActiveSeasonalPromo();
     const customIceCreamDish = {
       id: `icecream_${Date.now()}`,
       categoryId: 'heladeria_custom',
@@ -548,7 +727,9 @@ export class IceCreamWizard {
       customOptions: {
         container: this.selectedContainer,
         flavors: this.selectedFlavors,
-        toppings: this.selectedToppings
+        toppings: this.selectedToppings,
+        ...(this.selectedCombo ? { combo: this.selectedCombo } : {}),
+        ...(promo ? { seasonalPromo: { id: promo.id, name: promo.name, percent: promo.percent } } : {})
       }
     };
 

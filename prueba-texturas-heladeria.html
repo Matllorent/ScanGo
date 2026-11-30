@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prueba de Texturas - Temas Heladería</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif; padding: 20px; background: #f0f0f0; }
+  h1 { text-align: center; margin-bottom: 30px; color: #1a1a1a; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; max-width: 1200px; margin: 0 auto; }
+  .card { height: 420px; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; position: relative; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+  .card h3 { margin-bottom: 10px; font-size: 1.1rem; }
+  .card p { font-size: 0.85rem; opacity: 0.9; line-height: 1.4; margin-bottom: auto; }
+  .badge { display: inline-block; margin-top: 12px; padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .tech-tag { position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.35); color: #fff; padding: 4px 8px; border-radius: 6px; font-size: 0.65rem; backdrop-filter: blur(4px); }
+  .legend { margin: 30px auto; max-width: 1200px; padding: 20px; background: #fff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  .legend h2 { margin-bottom: 12px; }
+  .legend ul { margin-left: 20px; line-height: 1.8; }
+  .note { background: #fff3cd; border: 1px solid #ffc107; border-radius: 8px; padding: 12px; margin-top: 20px; font-size: 0.9rem; }
+
+  /* ===== TÉCNICA 1: SVG inline (cono waffle) ===== */
+  .tex-cono-waffle {
+    background-color: #fdf5e6;
+    /* Patrón de conos waffle sutil embebido como SVG data URI */
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpattern id='cono' x='0' y='0' width='30' height='30' patternUnits='userSpaceOnUse'%3E%3Cpath d='M15 30 Q7.5 15 15 0 T30 30 Z' fill='%23d2b48c' fill-opacity='0.15'/%3E%3Cpath d='M15 28 Q7.5 13 15 -2 T30 28 Z' fill='%23c19a6b' fill-opacity='0.08'/%3E%3C/path%3E%3C/pattern%3E%3Crect width='100%25' height='100%25' fill='url(%23cono)'/%3E%3C/svg%3E");
+  }
+  .tex-cono-waffle .dish-card-inner {
+    background: rgba(255,255,255,0.82);
+    border: 1px solid #d2b48c;
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  /* ===== TÉCNICA 2: Gradientes CSS (mármol italiano) ===== */
+  .tex-marble {
+    background: linear-gradient(135deg, #fbf6ee 0%, #f0e6d2 35%, #e8dcc0 100%);
+    /* Vetas de mármol con gradiente radial repetitivo */
+    background-image: 
+      linear-gradient(135deg, #fbf6ee 0%, #f0e6d2 35%, #e8dcc0 100%),
+      radial-gradient(circle at 20% 30%, rgba(197,107,74,0.06) 0%, transparent 25%),
+      radial-gradient(circle at 80% 70%, rgba(148,169,122,0.06) 0%, transparent 25%);
+  }
+  .tex-marble .dish-card-inner {
+    background: rgba(251,246,238,0.85);
+    border: 1px solid #c56b4a;
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  /* ===== TÉCNICA 3: SVG + gradiente (gotas de derrete) ===== */
+  .tex-gotas {
+    background-color: #f1fbf7;
+    background-image: 
+      url("data:image/svg+xml,%3Csvg width='100' height='100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M50 95 Q40 85 50 75 T50 95 Z M55 90 Q45 80 55 70 T55 90 Z M45 88 Q35 78 45 68 T45 88 Z' fill='%233fa97a' fill-opacity='0.12'/%3E%3C/svg%3E"),
+      linear-gradient(180deg, #ffffff 0%, #e8f5f0 60%, #d4ead6 100%);
+  }
+  .tex-gotas .dish-card-inner {
+    background: rgba(255,255,255,0.88);
+    border: 1px solid #3fa97a;
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  /* ===== TÉCNICA 4: Gradientes repetitivos (cuadros vichy años 50) ===== */
+  .tex-vichy {
+    background-color: #fff3e0;
+    background-image: 
+      repeating-linear-gradient(0deg, transparent, transparent 19px, #d32f2f22 19px, #d32f2f22 21px),
+      repeating-linear-gradient(90deg, transparent, transparent 19px, #d32f2f22 19px, #d32f2f22 21px);
+  }
+  .tex-vichy .dish-card-inner {
+    background: rgba(255,243,224,0.9);
+    border: 2px solid #d32f2f;
+    border-radius: 8px;
+    padding: 16px;
+  }
+
+  /* ===== TÉCNICA 5: Sprinkles / confeti (tema fiesta) ===== */
+  .tex-sprinkles {
+    background-color: #fff7fb;
+    background-image: 
+      url("data:image/svg+xml,%3Csvg width='40' height='40' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='10' cy='10' r='1.5' fill='%23ff69b4' fill-opacity='0.35'/%3E%3Ccircle cx='30' cy='30' r='1.5' fill='%2300ffff' fill-opacity='0.35'/%3E%3Ccircle cx='20' cy='35' r='1.5' fill='%23ffd700' fill-opacity='0.35'/%3E%3Ccircle cx='5' cy='25' r='1.5' fill='%239400d3' fill-opacity='0.35'/%3E%3C/svg%3E");
+  }
+  .tex-sprinkles .dish-card-inner {
+    background: rgba(255,255,255,0.92);
+    border: 1px solid #ff69b4;
+    border-radius: 16px;
+    padding: 16px;
+  }
+
+  /* ===== TÉCNICA 6: Oscuro + neón (heladería nocturna) ===== */
+  .tex-neon {
+    background-color: #0a0a0b;
+    background-image: 
+      radial-gradient(circle at 20% 20%, rgba(255,0,255,0.15) 0%, transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(0,255,255,0.15) 0%, transparent 40%);
+  }
+  .tex-neon .dish-card-inner {
+    background: rgba(10,10,11,0.85);
+    border: 1px solid rgba(255,0,255,0.5);
+    border-radius: 12px;
+    padding: 16px;
+    color: #f5f5f5;
+  }
+  .tex-neon .badge { background: #ff00ff; color: #070b0a; }
+
+  /* Estilos comunes para las tarjetas internas */
+  .dish-card-inner h4 { margin: 0 0 6px 0; font-size: 1rem; color: inherit; }
+  .dish-card-inner .price { font-size: 1.1rem; font-weight: 700; margin-top: 6px; }
+  .dish-card-inner .desc { font-size: 0.8rem; opacity: 0.75; margin-top: 4px; }
+
+  .verdict { margin-top: 30px; max-width: 1000px; padding: 20px; background: #e8f5e9; border-left: 5px solid #2e7d32; border-radius: 8px; }
+  .verdict h3 { margin-bottom: 10px; color: #1b5e20; }
+</style>
+</head>
+<body>
+
+<h1>🍦 Técnicas de Textura para Temas de Heladería</h1>
+
+<p style="text-align:center; max-width: 700px; margin: 0 auto 30px; color:#555;">
+  Abre este archivo en tu navegador para comparar cómo se ven las distintas técnicas de fondo aplicadas a tarjetas de heladería.
+</p>
+
+<div class="grid">
+
+  <!-- Técnica 1: SVG inline (cono waffle) -->
+  <section class="card tex-cono-waffle">
+    <span class="tech-tag">SVG inline + color base</span>
+    <h3>Cono Waffle</h3>
+    <p>Patrón sutil de conos de waffle embebido como SVG data-URI en el background del body. Bajo peso, sin requests externos, se integra con variables CSS.</p>
+    <div class="dish-card-inner">
+      <h4>Pistacho Artesanal</h4>
+      <div class="price">$4.50</div>
+      <div class="desc">Helado de pistacho con virutas de chocolate</div>
+    </div>
+    <span class="badge" style="background:#d2b48c;color:#fff;">Recomendado</span>
+  </section>
+
+  <!-- Técnica 2: Gradientes CSS (mármol) -->
+  <section class="card tex-marble">
+    <span class="tech-tag">Gradientes CSS puros</span>
+    <h3>Mármol Italiano</h3>
+    <p>Vetas de mármol creadas con gradientes radiales superpuestos. Cero peso adicional, instantáneo en cualquier dispositivo.</p>
+    <div class="dish-card-inner">
+      <h4>Gelato Stracciatella</h4>
+      <div class="price">$5.00</div>
+      <div class="desc">Vainilla con virutas de chocolate fino</div>
+    </div>
+    <span class="badge" style="background:#c56b4a;color:#fff;">Elegante</span>
+  </section>
+
+  <!-- Técnica 3: SVG + gradiente (gotas) -->
+  <section class="card tex-gotas">
+    <span class="tech-tag">SVG orgánico + gradiente</span>
+    <h3>Gotas de Derrete</h3>
+    <p>Formas orgánicas de gotas de helado en las esquinas, combinadas con gradiente de color. Sensación de frescura y sabor.</p>
+    <div class="dish-card-inner">
+      <h4>Menta con Chips</h4>
+      <div class="price">$4.75</div>
+      <div class="desc">Helado de menta con trocitos de chocolate</div>
+    </div>
+    <span class="badge" style="background:#3fa97a;color:#fff;">Refrescante</span>
+  </section>
+
+  <!-- Técnica 4: Gradientes repetitivos (vichy) -->
+  <section class="card tex-vichy">
+    <span class="tech-tag">Gradientes repetitivos</span>
+    <h3>Vichy Años 50</h3>
+    <p>Cuadros vichy creados con repeating-linear-gradient. Estilo heladería clásica estadounidense. Muy ligero.</p>
+    <div class="dish-card-inner">
+      <h4>Malteada de Vainilla</h4>
+      <div class="price">$6.00</div>
+      <div class="desc">Batido cremoso con topping de crema</div>
+    </div>
+    <span class="badge" style="background:#d32f2f;color:#fff;">Clásico</span>
+  </section>
+
+  <!-- Técnica 5: Sprinkles -->
+  <section class="card tex-sprinkles">
+    <span class="tech-tag">SVG pequeños repetitivos</span>
+    <h3>Sprinkles / Confeti</h3>
+    <p>Puntos de colores esparcidos como sprinkles de heladería. Ideal para temas infantiles o festivos.</p>
+    <div class="dish-card-inner">
+      <h4>Sundae de Frutilla</h4>
+      <div class="price">$5.50</div>
+      <div class="desc">Helado con frutilla, crema y sprinkles</div>
+    </div>
+    <span class="badge" style="background:#ff69b4;color:#fff;">Fiesta</span>
+  </section>
+
+  <!-- Técnica 6: Oscuro + neón -->
+  <section class="card tex-neon">
+    <span class="tech-tag">Oscuro + neón difuso</span>
+    <h3>Heladería Nocturna</h3>
+    <p>Fondo oscuro con radiales de neón rosa y cyan. Para heladerías abiertas hasta tarde.</p>
+    <div class="dish-card-inner">
+      <h4>Helado de Oreo</h4>
+      <div class="price">$5.25</div>
+      <div class="desc">Cookies & cream con salsa de chocolate</div>
+    </div>
+    <span class="badge" style="background:#ff00ff;color:#070b0a;">Neón</span>
+  </section>
+
+</div>
+
+<div class="legend">
+  <h2>📊 Comparativa de Técnicas</h2>
+  <ul>
+    <li><strong>SVG inline (data-URI):</strong> Ideal para texturas orgánicas (conos, gotas, sprinkles). Peso mínimo, CSP-safe, se puede colorear con variables CSS.</li>
+    <li><strong>Gradientes CSS:</strong> Ideal para patrones geométricos (vichy, mármol, rayas). Cero peso, renderizado nativo del navegador.</li>
+    <li><strong>Combinación (SVG + gradiente):</strong> Lo mejor de ambos mundos. Gradiente para profundidad + SVG para detalles orgánicos.</li>
+    <li><strong>Imágenes reales (JPG/PNG):</strong> ❌ No recomendado. Pesan, rompen la legibilidad del texto, generan requests HTTP y complican la CSP.</li>
+  </ul>
+</div>
+
+<div class="verdict">
+  <h3>✅ Mi recomendación para ScanGo</h3>
+  <p>Usar <strong>SVG inline como background del <code>body</code></code> (técnica 1, 3 o 5) combinado con <strong>tarjetas semi-transparentes</strong> (<code>rgba(255,255,255,0.85)</code>) sobre la textura.</p>
+  <p><strong>Por qué:</strong></p>
+  <ul>
+    <li>No hay requests externos → cumple la CSP estricta de ScanGo</li>
+    <li>Peso casi nulo → rápido en WebView de Android (Capacitor)</li>
+    <li>Se puede colorear con variables CSS (--chalk-...) → se adapta a modo claro/oscuro</li>
+    <li>Las tarjetas semi-transparentes dejan ver la textura de fondo sin arruinar la legibilidad de precios y nombres</li>
+  </ul>
+  <p class="note"><strong>Nota:</strong> Este archivo es solo una demostración visual. Para integrarlo en ScanGo, los SVGs se pondrían en <code>public/css/menu.css</code> scoped a <code>body.theme-x.layout-classic</code>, y los temas se registrarían en <code>api/utils/themeManifest.js</code>.</p>
+</div>
+
+</body>
+</html>

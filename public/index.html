@@ -843,6 +843,36 @@
           </select>
         </div>
 
+        <!-- Campos específicos de heladería (se muestran solo con rubro Heladería) -->
+        <div class="form-group" id="regHeladeriaFields" style="display:none; border:1px dashed var(--border-subtle); border-radius:8px; padding:16px; background:rgba(255, 182, 193, 0.08); margin-top:16px;">
+          <label class="form-label" style="display:flex; align-items:center; gap:8px; font-size:0.9rem; color:#E91E63; font-weight:700; cursor:pointer;">
+            <span>🍦</span> Configuración de Heladería
+          </label>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-top:8px;">
+            <div class="form-group">
+              <label class="form-label" for="regHeladoContenedores">Tipos de contenedor (ej. cucurucho, pote 1/4, pote 1kg)</label>
+              <input type="text" id="regHeladoContenedores" class="form-input" placeholder="cucurucho, pote, tarrina" maxlength="100">
+              <div class="input-hint">Separá por comas. Define los tamaños que ofrece.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="regHeladoSabores">Cantidades de sabores por contenedor (ej. 2,2,4)</label>
+              <input type="text" id="regHeladoSabores" class="form-input" placeholder="2, 2, 4" maxlength="50">
+              <div class="input-hint">Cuántos sabores admite cada contenedor, en orden.</div>
+            </div>
+          </div>
+          <div style="margin-top:8px;">
+            <label class="form-label" for="regHeladoToppings">Toppings / salsas típicas (ej. oreo, chips de chocolate, dulce de leche)</label>
+            <input type="text" id="regHeladoToppings" class="form-input" placeholder="oreo, chips, dulce de leche, frutos rojos" maxlength="150">
+            <div class="input-hint">Separá por comas. Se agregan como opciones en el armador.</div>
+          </div>
+          <div style="margin-top:8px;">
+            <label style="display:flex; gap:10px; align-items:center; font-size:13px; color:var(--text-dim); cursor:pointer;">
+              <input type="checkbox" id="regHeladoWizard" checked style="margin-top:2px; accent-color:#E91E63;">
+              <span>Habilitar armador de helado a medida (CTA "Armá tu helado" en el menú)</span>
+            </label>
+          </div>
+        </div>
+
         <div class="form-group">
           <label class="form-label" for="regEmail">Correo Electrónico</label>
           <input type="email" id="regEmail" class="form-input" placeholder="tu@restaurante.com" required>

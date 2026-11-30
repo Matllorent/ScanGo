@@ -322,15 +322,12 @@ export function closeRestaurantInfoModal() {
   if (modal) modal.classList.remove('active');
 }
 
+import { shareUrl } from '../utils/shareApi.js';
+
 /**
- * Native or fallback URL sharing for restaurant menu
+ * Comparte la URL del menú/local del restaurante usando Web Share API
+ * con fallbacks (portapapeles / WhatsApp / prompt).
  */
 export function shareRestaurantUrl(title, text, url = window.location.href) {
-  if (navigator.share) {
-    navigator.share({ title, text, url }).catch(() => {});
-  } else if (navigator.clipboard) {
-    navigator.clipboard.writeText(url).then(() => alert('Link del menú copiado al portapapeles 📋'));
-  } else {
-    prompt('Copiá este enlace para compartir:', url);
-  }
+  shareUrl({ title, text, url }).catch(() => {});
 }

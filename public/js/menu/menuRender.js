@@ -307,6 +307,7 @@ let weddingItineraryTimer = null; // re-render del timeline en vivo cada 30s
             <span class="empty-state-icon">📋</span>
             <div class="empty-state-title">Aún no hay platos en la carta</div>
             <div class="empty-state-desc">El establecimiento está preparando las opciones del menú. Por favor vuelve a consultar en unos instantes.</div>
+            <button type="button" class="empty-state-btn" data-js-click="selectCategory|ALL">Ver todas las categorías</button>
           </div>
         `;
         return;
