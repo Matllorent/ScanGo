@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const { fetchWithTimeout } = require('../../../api/utils/fetchWithTimeout');
 const { getCurrentRequestId } = require('../../../api/middleware/requestId');
+const { execute: cbExecute } = require('../../../api/utils/circuitBreaker');
 
 // Eventos de reembolso/disputa perdida de Stripe → la suscripción deja de
 // estar paga: el orchestrator la lleva a past_due (menú pausado tras gracia),
@@ -58,15 +59,24 @@ const stripeProvider = {
     });
     if (customerEmail) body.set('customer_email', customerEmail);
 
-    const res = await fetchWithTimeout('https://api.stripe.com/v1/checkout/sessions', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${secretKey}`,
-        'Content-Type': 'application/x-www-form-urlencoded',
-        'X-Request-ID': getCurrentRequestId() || ''
-      },
-      body: body.toString()
+    const cbResult = await cbExecute('stripe', async () => {
+      return await fetchWithTimeout('https://api.stripe.com/v1/checkout/sessions', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${secretKey}`,
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'X-Request-ID': getCurrentRequestId() || ''
+        },
+        body: body.toString()
+      });
     });
+
+    if (!cbResult.success) {
+      const err = cbResult.error || new Error('Circuit breaker abierto');
+      return null;
+    }
+
+    const res = cbResult.data;
 
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {

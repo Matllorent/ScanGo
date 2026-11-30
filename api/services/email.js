@@ -1,6 +1,7 @@
 const AppError = require('../utils/AppError');
 const { retryQueue } = require('../utils/retryQueue');
 const { fetchWithTimeout } = require('../utils/fetchWithTimeout');
+const { execute: cbExecute, getAllStates: cbGetAllStates } = require('../utils/circuitBreaker');
 const { buildEmailFooterHtml, signUnsubscribeToken } = require('../utils/emailFooter');
 const fs = require('fs');
 const path = require('path');
@@ -168,21 +169,39 @@ const emailService = {
     let sentOk = false;
     let bounceClassification = null;
     try {
-      const response = await fetchWithTimeout('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${resendApiKey}`,
-          'Content-Type': 'application/json',
-          'X-Request-ID': getCurrentRequestId() || ''
-        },
-        body: JSON.stringify({
-          from: fromEmail,
-          to: normalizedTo,
-          subject,
-          html: html || text || '<p>ScanGo</p>',
-          text
-        })
+      const cbResult = await cbExecute('resend', async () => {
+        return await fetchWithTimeout('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${resendApiKey}`,
+            'Content-Type': 'application/json',
+            'X-Request-ID': getCurrentRequestId() || ''
+          },
+          body: JSON.stringify({
+            from: fromEmail,
+            to: normalizedTo,
+            subject,
+            html: html || text || '<p>ScanGo</p>',
+            text
+          })
+        });
       });
+
+      if (!cbResult.success) {
+        // Circuito abierto o error de infraestructura: falla rápido y honesto
+        const err = cbResult.error || new Error('Circuit breaker abierto');
+        bounceClassification = classifyBounce(err);
+        bounceClassification.statusCode = cbResult.state === 'OPEN' ? 503 : 502;
+        return {
+          provider: 'resend',
+          success: false,
+          error: err.message || 'Circuit breaker abierto',
+          statusCode: bounceClassification.statusCode,
+          circuitState: cbResult.state
+        };
+      }
+
+      const response = cbResult.data;
 
       const responseData = await response.json().catch(() => ({}));
 
