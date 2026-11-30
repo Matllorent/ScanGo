@@ -18,7 +18,7 @@ async function runTests() {
   assert.strictEqual(ESCPOS_TICKET_COLUMNS, 42, '42 columnas');
   assert.strictEqual(sanitizeEscPosText('ñáú'), 'ñáú', 'latin-1 pasa');
   assert.strictEqual(sanitizeEscPosText('✓✓✓'), 'OKOKOK', '✓ → OK');
-  assert.strictEqual(sanitizeEscPosText('● ● ●'), '***', '● → *');
+  assert.strictEqual(sanitizeEscPosText('● ● ●'), '* * *', '● → * (espacios preservados)');
   assert.strictEqual(sanitizeEscPosText('—'), '-', 'em-dash → guion');
   assert.strictEqual(sanitizeEscPosText("“Hola”"), '"Hola"', 'comillas tipográficas → rectas');
   assert.strictEqual(sanitizeEscPosText(''), '', 'vacío → vacío');
@@ -44,7 +44,7 @@ async function runTests() {
   assert.ok(ops.find(o => o.t === 'line' && o.v.includes('TICKET DE COCINA')), 'TICKET DE COCINA');
   assert.ok(ops.find(o => o.t === 'line' && o.v.includes('Cliente: Juan Pérez')), 'cliente');
   assert.ok(ops.find(o => o.t === 'line' && o.v.includes('Mesa: 5')), 'mesa');
-  assert.ok(ops.find(o => o.t === 'line' && o.v.includes('2× Milanesa napolitana')), 'ítem qty');
+  assert.ok(ops.find(o => o.t === 'line' && o.v.includes('2x Milanesa napolitana')), 'ítem qty');
   assert.ok(ops.find(o => o.t === 'line' && o.v.includes('> Sin crema')), 'nota');
   const totalLine = ops.find(o => o.t === 'line' && o.v.includes('TOTAL:'));
   assert.ok(totalLine, 'TOTAL');

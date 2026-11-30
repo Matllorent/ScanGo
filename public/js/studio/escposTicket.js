@@ -32,8 +32,8 @@ const ESCPOS_TEXT_MAP = {
 
 export function sanitizeEscPosText(value) {
   return String(value || '')
-    .replace(/[↳—–“”‘’”…•●×·✓🔔]/g, ch => ESCPOS_TEXT_MAP[ch] || '')
-    .replace(/[^\x20-\xFF]/g, '');
+    .replace(/[↳—–“”‘’”…•●×·✓🔔]/gu, ch => ESCPOS_TEXT_MAP[ch] || '')
+    .replace(/[^\x20-\xFF]/gu, '');
 }
 
 /**
