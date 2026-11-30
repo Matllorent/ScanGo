@@ -1,6 +1,7 @@
 const CACHE_TTL_MS = 60 * 60 * 1000;
 const REQUEST_BUDGET_MS = 390;
 const weatherCache = new Map();
+const { fetchWithTimeout } = require('../utils/fetchWithTimeout');
 
 function classifyTemperature(temperatureC) {
   if (temperatureC < 10) return 'muy_frio';
@@ -13,7 +14,7 @@ function classifyTemperature(temperatureC) {
 async function fetchWeatherForCity(city, signal) {
   const geocodeUrl = new URL('https://geocoding-api.open-meteo.com/v1/search');
   geocodeUrl.search = new URLSearchParams({ name: city, count: '1', language: 'es', format: 'json' });
-  const geocodeResponse = await fetch(geocodeUrl, { signal });
+  const geocodeResponse = await fetchWithTimeout(geocodeUrl.toString(), { signal }, REQUEST_BUDGET_MS);
   if (!geocodeResponse.ok) return null;
   const geocodeData = await geocodeResponse.json();
   const place = geocodeData.results?.[0];
@@ -26,7 +27,7 @@ async function fetchWeatherForCity(city, signal) {
     current: 'temperature_2m',
     forecast_days: '1'
   });
-  const forecastResponse = await fetch(forecastUrl, { signal });
+  const forecastResponse = await fetchWithTimeout(forecastUrl.toString(), { signal }, REQUEST_BUDGET_MS);
   if (!forecastResponse.ok) return null;
   const forecastData = await forecastResponse.json();
   const temperatureC = forecastData.current?.temperature_2m;

@@ -13,7 +13,8 @@ const { successResponse, errorResponse } = require('../utils/response');
 const AppError = require('../utils/AppError');
 const { checkSubscriptionKillSwitch } = require('../middleware/killSwitch');
 const { authMiddleware, authenticateRequest } = require('../middleware/auth');
-const { loginLimiter } = require('../middleware/rateLimits');
+const { loginLimiter, registerLimiter } = require('../middleware/rateLimits');
+const { stripPrivilegedFields } = require('../utils/stripPrivilegedFields');
 const { sanitizeRefSlug } = require('../utils/viralRef');
 const { isDemoSlug } = require('../utils/demoRestaurants');
 
@@ -684,7 +685,7 @@ function buildStarterMenu(businessType) {
  * POST /api/auth/register
  * Handles user registration with email normalization and Supabase Auth email confirmation
  */
-router.post('/register', checkSubscriptionKillSwitch, normalizeEmailInput, validateBody(registerSchema), async (req, res, next) => {
+router.post('/register', checkSubscriptionKillSwitch, normalizeEmailInput, registerLimiter, validateBody(registerSchema), async (req, res, next) => {
   try {
     const { email, password, name, restaurantName, bizName, businessType } = req.body;
 
@@ -791,7 +792,7 @@ router.post('/register', checkSubscriptionKillSwitch, normalizeEmailInput, valid
     // referente puede no estar en el JSON local todavía al primer request.
     const referrer = refSlug ? await db.lazyLoadRestaurant(refSlug) : null;
     const acquiredVia = referrer && !isDemoSlug(referrer.slug) ? referrer.slug : '';
-    const restaurant = await db.saveRestaurant(user.id, {
+    const restaurantData = {
       name: finalBizName,
       bizName: finalBizName,
       slogan: businessType === 'heladeria' ? 'Heladería artesanal: sabores de la casa y armador a medida' : 'Especialidad, masas artesanales y cocina de autor',
@@ -804,9 +805,17 @@ router.post('/register', checkSubscriptionKillSwitch, normalizeEmailInput, valid
       iceCreamBuilderLabel: businessType === 'heladeria' ? 'Armá tu helado a medida' : '',
       iceCreamButtonStyle: defaultIceCreamButtonStyleFor(businessType),
       wifi: { ssid: 'Restaurante_Clientes', password: 'pizarronrico' },
-      ...(acquiredVia ? { acquiredVia } : {}),
       ...buildStarterMenu(businessType)
-    });
+    };
+
+    // acquiredVia está en PRIVILEGED_FIELDS (bloqueado en /save), pero en el
+    // alta es el único momento para escribirlo. El patrón de spread
+    // condicional se mantiene visible; NO se pasa por stripPrivilegedFields
+    // (que lo eliminaría). Se agrega directamente al payload de guardado
+    // para que se persista en el JSON local y la nube.
+    const acquisitionData = { ...(acquiredVia ? { acquiredVia } : {}) };
+    const restaurantPayload = { ...stripPrivilegedFields(restaurantData), ...acquisitionData };
+    const restaurant = await db.saveRestaurant(user.id, restaurantPayload);
 
     const token = mintSessionToken(user);
     res.cookie('auth_token', token, COOKIE_OPTIONS);

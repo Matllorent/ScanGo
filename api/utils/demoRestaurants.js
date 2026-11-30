@@ -137,7 +137,18 @@ function demoHeladeria() {
       { id: 'demo_top_oreo', name: 'Galletitas Oreo trituradas', price: 50, icon: '🍪', kind: 'topping' },
       { id: 'demo_top_chips', name: 'Chips de chocolate semiamargo', price: 40, icon: '🍫', kind: 'topping' },
       { id: 'demo_top_ddl', name: 'Salsa tibia de dulce de leche', price: 50, icon: '🍮', kind: 'salsa' },
-      { id: 'demo_top_frutos', name: 'Salsa de frutos rojos', price: 50, icon: '🍓', kind: 'salsa' }
+      { id: 'demo_top_frutos', name: 'Salsa de frutos rojos', price: 50, icon: '🍓', kind: 'salsa' },
+      { id: 'demo_top_nueces', name: 'Nueces picadas', price: 45, icon: '🥜', kind: 'topping' },
+      { id: 'demo_top_almendras', name: 'Almendras fileteadas', price: 55, icon: '🌰', kind: 'topping' },
+      { id: 'demo_top_granizado', name: 'Granizado de colores', price: 35, icon: '🍬', kind: 'topping' }
+    ],
+    seasonalPromos: [
+      { id: 'verano_2026', name: '🌤️ Verano 2026', percent: 15, startsAt: '2026-12-01', endsAt: '2027-03-31' },
+      { id: 'invierno_2026', name: '❄️ Invierno 2026', percent: 10, startsAt: '2026-06-01', endsAt: '2026-08-31' }
+    ],
+    familyCombos: [
+      { id: 'combo_familiar_4', name: 'Combo Familiar 4 Sabores', desc: '4 gustos a elegir en pote 1kg + topping de regalo', containerId: 'demo_cont_familiar', flavors: 4, toppingsIncluded: 1, percentDiscount: 0, badge: '👨‍👩‍👧‍👦 Familiar' },
+      { id: 'combo_duo', name: 'Combo Duo', desc: '2 sabores en 2 cucuruchos artesanales', containerId: 'demo_cont_cucurucho', flavors: 2, toppingsIncluded: 0, percentDiscount: 5, badge: '👥 Duo' }
     ],
     phone: '59899000222',
     wifi: { ssid: 'Frescura_Free', password: 'helado2026' },
@@ -146,6 +157,7 @@ function demoHeladeria() {
       { id: 'cat_ddl', name: 'Dulces de Leche' },
       { id: 'cat_cremas', name: 'Cremas Especiales' },
       { id: 'cat_frutales', name: 'Frutales al Agua' },
+      { id: 'cat_postres', name: 'Postres Helados' },
       { id: 'cat_bebidas_frias', name: 'Bebidas Heladas' }
     ],
     dishes: [
@@ -154,9 +166,13 @@ function demoHeladeria() {
       { id: 'dish_ddl_tradi', categoryId: 'cat_ddl', name: 'Dulce de Leche Tradicional', description: 'Leche de campo, cocción lenta rioplatense', price: 310, tags: ['star'], photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Condensed_milk_hard_waffles.jpg/500px-Condensed_milk_hard_waffles.jpg' },
       { id: 'dish_ddl_granizado', categoryId: 'cat_ddl', name: 'Dulce de Leche Granizado', description: 'Con escamas crujientes de chocolate amargo', price: 320, tags: [], photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Apple_cake_with_vanilla_ice_cream_2.jpg/500px-Apple_cake_with_vanilla_ice_cream_2.jpg' },
       { id: 'dish_tramontana', categoryId: 'cat_cremas', name: 'Tramontana Clásica', description: 'Crema americana con dulce de leche y crocante', price: 330, tags: ['star'], photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/a/ae/StrawberrySundae.jpg', videoUrl: DEMO_VIDEO_CC0 },
-      { id: 'dish_pistacho', categoryId: 'cat_cremas', name: 'Pistacho Siciliano', description: 'Pistachos tostados con pizca de sal marina', price: 380, tags: ['star'], photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Salty_Snack_%28Unsplash%29.jpg/500px-Salty_Snack_%28Unsplash%29.jpg' },
+      { id: 'dish_pistacho', categoryId: 'cat_cremas', name: 'Pistacho Siciliano', description: 'Pistachos tostados con pizca de sal marina', price: 380, tags: ['star'], iceCreamSurcharge: 30, photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Salty_Snack_%28Unsplash%29.jpg/500px-Salty_Snack_%28Unsplash%29.jpg' },
       { id: 'dish_maracuya', categoryId: 'cat_frutales', name: 'Maracuyá Tropical', description: 'Pulpa de maracuyá con acidez exótica natural', price: 310, tags: ['vegan'], photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Passion_fruit_lime_lemon_tea.jpg/500px-Passion_fruit_lime_lemon_tea.jpg' },
       { id: 'dish_limon', categoryId: 'cat_frutales', name: 'Limón Silvestre Natural', description: '100% zumo recién exprimido, liviano', price: 290, tags: ['vegan'], photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Lemonade_and_teacup.jpg/500px-Lemonade_and_teacup.jpg' },
+      { id: 'dish_fresa', categoryId: 'cat_frutales', name: 'Fresa de Campo', description: 'Frutas frescas de estación con crema ligera', price: 300, tags: ['vegan', 'star'], photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Strawberries_on_white_background.jpg/500px-Strawberries_on_white_background.jpg' },
+      { id: 'dish_maracuya_doble', categoryId: 'cat_frutales', name: 'Maracuyá Doble Crema', description: 'Maracuyá con base de crema de leche', price: 320, tags: [], photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Passion_fruit_lime_lemon_tea.jpg/500px-Passion_fruit_lime_lemon_tea.jpg' },
+      { id: 'dish_postre_flan', categoryId: 'cat_postres', name: 'Flan Helado de Huevo', description: 'Flan tradicional en versión heladería', price: 340, tags: ['star'], photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Leche_flan_%28Philippines%29_01.jpg/500px-Leche_flan_%28Philippines%29_01.jpg' },
+      { id: 'dish_postre_cheesecake', categoryId: 'cat_postres', name: 'Cheesecake de Frutos Rojos', description: 'Base de galleta con cobertura de frutos rojos', price: 360, tags: [], photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Cheesecake_with_cherry_topping.jpg/500px-Cheesecake_with_cherry_topping.jpg' },
       { id: 'dish_milkshake', categoryId: 'cat_bebidas_frias', name: 'Milkshake de dulce de leche', description: 'Batido cremoso para tomar (no es un sabor)', price: 350, tags: [], photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Strawberry_milk_shake_%28cropped%29.jpg/500px-Strawberry_milk_shake_%28cropped%29.jpg' }
     ]
   });

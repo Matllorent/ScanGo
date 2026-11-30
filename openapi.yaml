@@ -4057,6 +4057,113 @@ components:
                 enum: [hoy, mañana]
         allowIceCreamWizard:
           type: boolean
+          description: Habilita el armador de helado a medida en el menú (solo heladería)
+        iceCreamContainers:
+          type: array
+          description: Tamaños de heladero configurables por el dueño (máx 12)
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                maxLength: 40
+              name:
+                type: string
+                maxLength: 40
+              capacityLabel:
+                type: string
+                maxLength: 30
+              maxFlavors:
+                type: integer
+                minimum: 1
+                maximum: 6
+              price:
+                type: number
+                minimum: 0
+                maximum: 1000000
+              icon:
+                type: string
+                maxLength: 8
+              badge:
+                type: string
+                maxLength: 20
+        iceCreamToppings:
+          type: array
+          description: Toppings y salsas configurables por el dueño (máx 30)
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                maxLength: 40
+              name:
+                type: string
+                maxLength: 60
+              price:
+                type: number
+                minimum: 0
+                maximum: 1000000
+              icon:
+                type: string
+                maxLength: 8
+              kind:
+                type: string
+                enum: [topping, salsa]
+        seasonalPromos:
+          type: array
+          description: Promociones de temporada con descuento % y rango de fechas
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                maxLength: 40
+              name:
+                type: string
+                maxLength: 60
+              percent:
+                type: integer
+                minimum: 0
+                maximum: 100
+              startsAt:
+                type: string
+                format: date
+              endsAt:
+                type: string
+                format: date
+        familyCombos:
+          type: array
+          description: Combos familiares pre-armados con descuento opcional
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                maxLength: 40
+              name:
+                type: string
+                maxLength: 60
+              desc:
+                type: string
+                maxLength: 200
+              containerId:
+                type: string
+                maxLength: 40
+              flavors:
+                type: integer
+                minimum: 1
+                maximum: 4
+              toppingsIncluded:
+                type: integer
+                minimum: 0
+                maximum: 10
+              percentDiscount:
+                type: integer
+                minimum: 0
+                maximum: 100
+              badge:
+                type: string
+                maxLength: 20
         categories:
           type: array
           items:

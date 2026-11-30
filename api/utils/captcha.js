@@ -9,6 +9,8 @@
  * caída de CF bloquee todos los pedidos; el evento queda en el log).
  */
 const TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+const CAPTCHA_TIMEOUT_MS = Number(process.env.CAPTCHA_TIMEOUT_MS) || 6000;
+const { fetchWithTimeout } = require('./fetchWithTimeout');
 
 function isCaptchaEnforced() {
   return Boolean(process.env.TURNSTILE_SECRET);
@@ -21,23 +23,15 @@ async function verifyTurnstile(token, remoteIp) {
   if (!clean) return { ok: false, reason: 'CAPTCHA_REQUIRED' };
   if (clean.length > 2000) return { ok: false, reason: 'CAPTCHA_INVALID' };
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 6000);
-    let res;
-    try {
-      res = await fetch(TURNSTILE_VERIFY_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({
-          secret,
-          response: clean,
-          ...(remoteIp ? { remoteip: remoteIp } : {})
-        }).toString(),
-        signal: controller.signal
-      });
-    } finally {
-      clearTimeout(timer);
-    }
+    const res = await fetchWithTimeout(TURNSTILE_VERIFY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        secret,
+        response: clean,
+        ...(remoteIp ? { remoteip: remoteIp } : {})
+      }).toString()
+    }, CAPTCHA_TIMEOUT_MS);
     const body = await res.json().catch(() => ({}));
     if (body && body.success === true) return { ok: true };
     return { ok: false, reason: 'CAPTCHA_INVALID' };

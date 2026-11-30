@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 const { getSupabaseClient } = require('../utils/supabase');
 const logger = require('../utils/logger');
 const { retryQueue } = require('../utils/retryQueue');
@@ -5,6 +7,30 @@ const AppError = require('../utils/AppError');
 
 // Local in-memory audit logs cache for dev mode
 const localAuditLogs = [];
+
+// Persistencia local en disco para auditoría (fallback cuando Supabase no está
+// disponible, p. ej. cold start de Vercel sin variables de cloud).
+const AUDIT_LOGS_FILE = path.join(process.env.DATA_DIR || path.join(process.cwd(), 'data'), 'audit_logs.json');
+
+function readAuditLogsFromFile() {
+  try {
+    const raw = fs.readFileSync(AUDIT_LOGS_FILE, 'utf8');
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function persistAuditLogsToFile(entries) {
+  try {
+    const tmp = AUDIT_LOGS_FILE + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(entries, null, 2));
+    fs.renameSync(tmp, AUDIT_LOGS_FILE);
+  } catch (e) {
+    logger.warn('[Audit Service] persist to file failed', { error: e.message });
+  }
+}
 
 /**
  * Catálogo cerrado de acciones auditables. Un typo ya no crea una acción
@@ -84,20 +110,33 @@ const auditService = {
     // Validación sincrónica: un typo falla rápido en vez de crear una
     // acción fantasma que nadie puede filtrar.
     assertValidAuditRef(action, entity);
-    // Non-blocking fire-and-forget async execution via retry queue
-    retryQueue.enqueue(async () => {
-      const utcNow = new Date().toISOString();
-      const auditEntry = {
-        id: 'audit_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6),
-        tenant_id: tenantId || 'system',
-        user_id: userId || 'system',
-        request_id: requestId || 'untracked',
-        action,
-        entity,
-        details_json: details || {},
-        created_at: utcNow
-      };
 
+    const utcNow = new Date().toISOString();
+    const auditEntry = {
+      id: 'audit_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6),
+      tenant_id: tenantId || 'system',
+      user_id: userId || 'system',
+      request_id: requestId || 'untracked',
+      action,
+      entity,
+      details_json: details || {},
+      created_at: utcNow
+    };
+
+    // Persistir localmente de forma síncrona (best-effort) antes del retry
+    // asíncrono, para que el archivo local siempre tenga los datos más
+    // recientes incluso si el retry falla o el proceso se reinicia.
+    try {
+      const existing = readAuditLogsFromFile();
+      existing.push(auditEntry);
+      if (existing.length > 2000) existing.shift();
+      persistAuditLogsToFile(existing);
+    } catch (e) {
+      logger.warn('[Audit Service] local persist failed', { error: e.message });
+    }
+
+    // Non-blocking fire-and-forget async execution via retry queue (cloud).
+    retryQueue.enqueue(async () => {
       const supabase = getSupabaseClient();
       if (supabase) {
         try {
@@ -122,9 +161,13 @@ const auditService = {
 
   getAuditLogs(tenantId) {
     if (tenantId) {
-      return localAuditLogs.filter(a => a.tenant_id === tenantId);
+      const fromLocal = localAuditLogs.filter(a => a.tenant_id === tenantId);
+      if (fromLocal.length > 0) return fromLocal;
+      // Fallback: leer del archivo local si el caché en memoria está vacío
+      return readAuditLogsFromFile().filter(a => a.tenant_id === tenantId);
     }
-    return localAuditLogs;
+    if (localAuditLogs.length > 0) return localAuditLogs;
+    return readAuditLogsFromFile();
   },
 
   /**

@@ -666,6 +666,9 @@ router.post('/', idempotencyMiddleware, validateBody(createOrderSchema), async (
  */
 router.get('/track/:token', async (req, res, next) => {
   try {
+    // Estado de pedido cambia con polling del comensal: cache privado y corto
+    // para que no se sirva estado viejo a través de CDN/proxy compartido.
+    res.setHeader('Cache-Control', 'private, max-age=30');
     const orderId = verifyOrderToken(req.params.token);
     if (!orderId) {
       return res.status(404).json({ success: false, error: 'Pedido no encontrado', code: 'ORDER_NOT_FOUND' });

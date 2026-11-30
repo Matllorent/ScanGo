@@ -67,6 +67,8 @@ router.get('/healthz', async (req, res, next) => {
   };
 
     const httpStatus = dbConnected ? 200 : 503;
+    // El uptime check necesita latencia real: no se cachea.
+    res.setHeader('Cache-Control', 'no-cache');
     return res.status(httpStatus).json(healthData);
   } catch (err) {
     next(err);

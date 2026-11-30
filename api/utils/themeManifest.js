@@ -44,27 +44,37 @@ const LAYOUTS = [
   { id: 'brutalist', defaultImageMode: 'grid', imageModes: ['grid', 'none', 'hero'], menuSizing: ['uniform', 'popularity'] }
 ];
 
-/** 21 paletas clásicas (rubros que no son heladería ni perfumería). */
+/** 25 paletas clásicas (rubros que no son heladería ni perfumería).
+ * Smash Urban se mantiene como tema por defecto del producto. Los nuevos
+ * temas clásicos se agregan como opciones adicionales sin alterar el default.
+ */
 const CLASSIC_THEME_IDS = [
   'classic', 'emerald', 'rustic', 'taqueria', 'bar', 'moderna', 'foodtruck', 'gamer',
   'otaku', 'explosivo', 'infantil', 'alegre', 'basketball', 'football',
-  'smash-urban', 'glass-gastro', 'ticket', 'nordico', 'fuego', 'burger', 'veggie'
+  'smash-urban', 'glass-gastro', 'ticket', 'nordico', 'fuego', 'burger', 'veggie',
+  'classic-blanco', 'mar-acero', 'selva-oscura', 'neon-tokyo'
 ];
-/** 12 paletas exclusivas de heladería (rubro de primera clase). */
+/** 17 paletas exclusivas de heladería (rubro de primera clase).
+ * Helado-alpino es premium: blanco nieve, azul hielo y abeto.
+ * Los 4 nuevos (oct-2026) traen textura de fondo real, no solo color:
+ * - helado-cono-waffle: patrón de conos waffle en el fondo (artesanal, cálido).
+ * - helado-neon-sunset: radiales neón sobre fondo oscuro (heladería nocturna).
+ * - helado-fruta-viva: rodajas de cítricos suaves en esquinas (verano, fresco).
+ * - helado-retro-50s: cuadros vichy rojo/blanco (clásica estadounidense años 50).
+ */
 const HELADERIA_THEME_IDS = [
   'helado-fiesta', 'helado-menta', 'helado-tropical', 'helado-pastel', 'gelateria', 'cioccolato',
-  'helado-fresa', 'helado-dulce', 'helado-pistacho', 'helado-cielo', 'helado-mora', 'helado-crema'
+  'helado-fresa', 'helado-dulce', 'helado-pistacho', 'helado-cielo', 'helado-mora', 'helado-crema',
+  'helado-alpino',
+  'helado-cono-waffle', 'helado-neon-sunset', 'helado-fruta-viva', 'helado-retro-50s'
 ];
 /**
- * 2 paletas exclusivas de PERFUMERÍA (rubro de primera clase, oct-2026).
- * Perfumería es un rubro propio (catálogo de heurísticas, landing
- * /soluciones/perfumeria, tab de precios) pero nunca tuvo estética propia:
- * la Casa Aromas del demo usaba un id de tema inexistente ('terracotta') y
- * renderizaba sin paleta. Un local de fragancias no es una parrilla: ahora
- * SOLO ve estas 2 (el Studio las filtra y el backend las impone).
+ * 3 paletas exclusivas de PERFUMERÍA (rubro de primera clase, oct-2026).
+ * Perfu-oud es la línea oriental/lujo: burdeos, oro y ámbar, para perfumería
+ * nicho y fragancias de autor.
  */
 const PERFUMERY_THEME_IDS = [
-  'perfu-farmacia', 'perfu-noir'
+  'perfu-farmacia', 'perfu-noir', 'perfu-oud'
 ];
 
 const LAYOUT_IDS = LAYOUTS.map((l) => l.id);
