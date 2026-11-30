@@ -16,6 +16,7 @@
  */
 
 import { flashDishCard } from './orderTracking.js';
+import { shareUrl } from '../utils/shareApi.js';
 
 const STORY_MS = 6000;
 const STORY_VIDEO_MAX_MS = 15000;
@@ -366,28 +367,10 @@ function shareStory(st) {
     // carta normal, la URL del local (el comensal ya está ahí).
     if (st && st.slug) {
       const url = `${window.location.origin}/m/${st.slug}?dish=${encodeURIComponent(st.id)}`;
-      if (navigator.share) {
-        navigator.share({ title: st.name, url }).catch(() => {});
-        return;
-      }
-      try {
-        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-          navigator.clipboard.writeText(url).catch(() => {});
-          return;
-        }
-      } catch (e) {}
-      try {
-        window.prompt('Copiá el link de este plato:', url);
-      } catch (e2) {}
+      shareUrl({ title: st.name, url }).catch(() => {});
       return;
     }
-    if (typeof window.shareRestaurantUrl === 'function') {
-      window.shareRestaurantUrl();
-      return;
-    }
-    if (navigator.share) {
-      navigator.share({ title: st.name, url: window.location.href }).catch(() => {});
-    }
+    shareUrl({ title: st.name, url: window.location.href }).catch(() => {});
   } catch (e) {}
 }
 
