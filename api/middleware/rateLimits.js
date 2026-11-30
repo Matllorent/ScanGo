@@ -66,6 +66,15 @@ module.exports = {
     'Demasiados intentos fallidos de inicio de sesión. Por favor intentá nuevamente en 15 minutos.',
     { keyGenerator: authIpKeyGenerator, validate: { keyGeneratorIpFallback: false } }
   ),
+  // Registro de alta de cuenta (POST /api/auth/register): 5 registros por IP
+  // cada 15 min. Más estricto que authLimiter general para prevenir fuerza
+  // bruta en altas de cuentas falsas.
+  registerLimiter: createRateLimit(
+    5,
+    'REGISTER_RATE_LIMIT_EXCEEDED',
+    'Demasiados registros de cuenta desde esta IP. Esperá 15 minutos antes de volver a registrarte.',
+    { keyGenerator: authIpKeyGenerator, validate: { keyGeneratorIpFallback: false } }
+  ),
   // Creación individual de platos (POST /api/studio/dishes): 30 req/min por tenant
   dishCreationLimiter: createRateLimit(30, 'DISH_CREATION_RATE_LIMITED', 'Demasiados platos creados en poco tiempo.'),
   // Guardado masivo con platos (POST /api/studio/save con dishes[]): 5 req/min por tenant
@@ -85,5 +94,8 @@ module.exports = {
     'RESERVATIONS_RATE_LIMITED',
     'Demasiadas solicitudes de reserva en poco tiempo.',
     { keyGenerator: publicEventKeyGenerator, validate: { keyGeneratorIpFallback: false } }
-  )
+  ),
+  // Exportados para que tests de seguridad y otros módulos puedan reusarlos.
+  publicEventKeyGenerator,
+  authIpKeyGenerator
 };

@@ -6,6 +6,7 @@
 const https = require('https');
 const { fetchWithTimeout } = require('../../api/utils/fetchWithTimeout');
 const AppError = require('../../api/utils/AppError');
+const { getCurrentRequestId } = require('../../api/middleware/requestId');
 
 function getAccessToken() {
   return process.env.MERCADOPAGO_ACCESS_TOKEN || '';
@@ -114,7 +115,8 @@ async function createPreference(options) {
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${accessToken}`,
-        'Content-Length': Buffer.byteLength(dataString)
+        'Content-Length': Buffer.byteLength(dataString),
+        'X-Request-ID': getCurrentRequestId() || ''
       }
     }, res => {
       let body = '';

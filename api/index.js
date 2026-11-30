@@ -16,6 +16,7 @@ const { invalidateMenuCache } = require('./middleware/cache');
 const { authMiddleware, adminMiddleware } = require('./middleware/auth');
 const sentry = require('./utils/sentry');
 const securityHeaders = require('./utils/securityHeaders');
+const compression = require('compression');
 const { normalizeDemoType, isDemoSlug } = require('./utils/demoRestaurants');
 const authRouter = require('./routes/auth');
 const reviewsRouter = require('./routes/reviews');
@@ -45,6 +46,7 @@ const telemetryRetentionRouter = require('./cron/telemetry-retention');
 const seoAuditCronRouter = require('./cron/seo-audit');
 const reviewNudgeCronRouter = require('./cron/review-nudge');
 const birthdayNudgeCronRouter = require('./cron/birthday-nudge');
+const subscriptionRetentionCronRouter = require('./cron/subscription-retention');
 const nightSummaryCronRouter = require('./cron/night-summary');
 const reservationRemindersCronRouter = require('./cron/reservation-reminders');
 
@@ -95,6 +97,13 @@ app.use(requestIdMiddleware);
 // en producción Vercel aplica los mismos a los estáticos vía vercel.json).
 app.disable('x-powered-by');
 app.use(securityHeaders.securityHeadersMiddleware);
+
+// Compresión HTTP (gzip/brotli) para respuestas JSON de API. Va después de
+// los headers de seguridad y antes de los routers/body-parser: todas las
+// respuestas se comprimen cuando el cliente envía Accept-Encoding. No hay
+// streaming/SSE en el proyecto, así que no hay conflicto con Content-Encoding.
+// threshold por defecto de compression (1KB): bodies más chicos no se comprimen.
+app.use(compression());
 
 // CORS con allowlist explícita (fail-closed en producción): APP_URL,
 // PUBLIC_URL, ADMIN_URL y LANDING_URL (aceptan listas separadas por coma) +
@@ -403,6 +412,7 @@ app.use('/api/cron', reviewNudgeCronRouter);
 app.use('/api/cron', birthdayNudgeCronRouter);
 app.use('/api/cron', nightSummaryCronRouter);
 app.use('/api/cron', reservationRemindersCronRouter);
+app.use('/api/cron', subscriptionRetentionCronRouter);
 
 // Protected routes: require active subscription (Billing operations)
 // IMPORTANTE: sólo aplica a rutas /api/billing montadas DESPUÉS de esta línea.

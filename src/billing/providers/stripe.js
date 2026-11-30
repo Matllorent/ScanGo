@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const { fetchWithTimeout } = require('../../../api/utils/fetchWithTimeout');
+const { getCurrentRequestId } = require('../../../api/middleware/requestId');
 
 // Eventos de reembolso/disputa perdida de Stripe → la suscripción deja de
 // estar paga: el orchestrator la lleva a past_due (menú pausado tras gracia),
@@ -61,7 +62,8 @@ const stripeProvider = {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${secretKey}`,
-        'Content-Type': 'application/x-www-form-urlencoded'
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'X-Request-ID': getCurrentRequestId() || ''
       },
       body: body.toString()
     });

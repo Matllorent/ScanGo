@@ -16,9 +16,13 @@
  * Errores: al agotar el timeout lanza un Error con `name='FetchTimeoutError'`
  * y `code='FETCH_TIMEOUT'` (cause = el AbortError original), para que los
  * callers distingan "el proveedor no respondió" de cualquier otro fallo.
+ *
+ * El timeout por defecto se lee de la variable de entorno FETCH_TIMEOUT_MS
+ * (per miso tuning operacional sin editar código). El valor por defecto es
+ * 15000 ms.
  */
 
-const DEFAULT_TIMEOUT_MS = 15000;
+const DEFAULT_TIMEOUT_MS = Number(process.env.FETCH_TIMEOUT_MS) || 15000;
 
 async function fetchWithTimeout(url, options = {}, timeoutMs = DEFAULT_TIMEOUT_MS) {
   const controller = new AbortController();

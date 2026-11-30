@@ -1,6 +1,7 @@
 const mpService = require('../../services/mercadopago');
 const { fetchWithTimeout } = require('../../../api/utils/fetchWithTimeout');
 const AppError = require('../../../api/utils/AppError');
+const { getCurrentRequestId } = require('../../../api/middleware/requestId');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -46,7 +47,10 @@ async function getPayment(paymentId) {
   if (!accessToken) throw new AppError('MERCADOPAGO_ACCESS_TOKEN no está configurado', 500, 'MP_NOT_CONFIGURED');
 
   const res = await fetchWithTimeout(`https://api.mercadopago.com/v1/payments/${encodeURIComponent(paymentId)}`, {
-    headers: { Authorization: `Bearer ${accessToken}` }
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'X-Request-ID': getCurrentRequestId() || ''
+    }
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
