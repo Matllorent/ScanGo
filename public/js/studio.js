@@ -602,8 +602,8 @@ async function initDemoMode(demoType) {
   reloadPreviewIframe();
 }
 
-export const HELADERIA_THEMES = ['helado-fiesta', 'helado-menta', 'helado-tropical', 'helado-pastel', 'gelateria', 'cioccolato', 'helado-fresa', 'helado-dulce', 'helado-pistacho', 'helado-cielo', 'helado-mora', 'helado-crema'];
-export const PERFUMERY_THEMES = ['perfu-farmacia', 'perfu-noir'];
+export const HELADERIA_THEMES = ['helado-fiesta', 'helado-menta', 'helado-tropical', 'helado-pastel', 'gelateria', 'cioccolato', 'helado-fresa', 'helado-dulce', 'helado-pistacho', 'helado-cielo', 'helado-mora', 'helado-crema', 'helado-alpino', 'helado-cono-waffle', 'helado-neon-sunset', 'helado-fruta-viva', 'helado-retro-50s'];
+export const PERFUMERY_THEMES = ['perfu-farmacia', 'perfu-noir', 'perfu-oud'];
 export const ICE_CREAM_BUTTON_STYLES = ['clasico', 'fiesta', 'premium', 'tropical', 'nube', 'noche'];
 
 export function resolveIceCreamButtonStyle(value) {
@@ -662,8 +662,8 @@ export function filterThemeOptionsByBusinessType() {
   if (perfuHint) perfuHint.style.display = isPerfumery ? 'block' : 'none';
   const countHint = document.getElementById('themeCountHint');
   if (countHint) countHint.textContent = isHeladeria
-    ? '(12 estéticas exclusivas de heladería)'
-    : (isPerfumery ? '(2 estéticas exclusivas de perfumería)' : '(21 estéticas clásicas)');
+    ? '(13 estéticas exclusivas de heladería)'
+    : (isPerfumery ? '(3 estéticas exclusivas de perfumería)' : '(25 estéticas clásicas)');
   if (corrected) triggerAutoSave();
 }
 

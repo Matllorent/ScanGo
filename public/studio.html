@@ -721,7 +721,7 @@
             </div>
 
             <div class="form-group">
-              <label class="form-label" for="inputThemeBg">Fondo y Paleta del Pizarrón <span id="themeCountHint" style="font-weight:400; opacity:.7;">(21 clásicas; las exclusivas por rubro solo en ese rubro)</span></label>
+              <label class="form-label" for="inputThemeBg">Fondo y Paleta del Pizarrón <span id="themeCountHint" style="font-weight:400; opacity:.7;">(25 clásicas; las exclusivas por rubro solo en ese rubro)</span></label>
               <select id="inputThemeBg" class="form-select" data-js-change="updateLiveState">
                 <option value="classic">Pizarrón Clásico</option>
                 <option value="emerald">Esmeralda Bistro</option>
@@ -744,9 +744,16 @@
                 <option value="fuego">Pizza al Fuego</option>
                 <option value="burger">Burger & Brasa</option>
                 <option value="veggie">Huerta Fresca</option>
+                <optgroup label="🎨 Clásicos — Nuevas estéticas (oct-2026)">
+                  <option value="classic-blanco">Blanco Papel</option>
+                  <option value="mar-acero">Mar & Acero</option>
+                  <option value="selva-oscura">Selva Oscura</option>
+                  <option value="neon-tokyo">Neón Tokio</option>
+                </optgroup>
                 <optgroup label="🧴 Perfumería & Boticas — Elegantes y de autor">
                   <option value="perfu-farmacia">Botica Dermato</option>
                   <option value="perfu-noir">Parfum Noir</option>
+                  <option value="perfu-oud">Perfu Oud (Lujo Oriental)</option>
                 </optgroup>
                 <optgroup label="🍦 Heladería & Postres — Entretenidos y coloridos">
                   <option value="helado-fiesta">Fiesta de Helado</option>
@@ -763,13 +770,20 @@
                   <option value="helado-dulce">Dulce de Leche</option>
                   <option value="cioccolato">Cioccolato</option>
                   <option value="helado-mora">Mora Noche</option>
+                  <option value="helado-alpino">Helado Alpino (Premium)</option>
+                </optgroup>
+                <optgroup label="🍦 Heladería & Postres — Con textura de fondo (nuevo)">
+                  <option value="helado-cono-waffle">Cono Waffle Artesanal</option>
+                  <option value="helado-neon-sunset">Neón Sunset (Nocturna)</option>
+                  <option value="helado-fruta-viva">Fruta Viva Tropical</option>
+                  <option value="helado-retro-50s">Retro Años 50 (Vichy)</option>
                 </optgroup>
               </select>
               <div class="input-hint" id="themeHeladeriaHint" style="display:none; margin-top:6px; color:#F6AD55;">
-                🍦 Tu heladería solo viste sus 12 estéticas propias: cada una se reconoce a golpe de vista como heladería artesanal.
+                🍦 Tu heladería solo viste sus 13 estéticas propias: cada una se reconoce a golpe de vista como heladería artesanal.
               </div>
               <div class="input-hint" id="themePerfumeryHint" style="display:none; margin-top:6px; color:#F6AD55;">
-                🧴 Tu perfumería solo viste sus 2 estéticas propias: cada una se reconoce a golpe de vista como botica de fragancias.
+                🧴 Tu perfumería solo viste sus 3 estéticas propias: cada una se reconoce a golpe de vista como botica de fragancias.
               </div>
             </div>
 
@@ -1835,6 +1849,7 @@
                 <span class="staff-empty-icon" aria-hidden="true">🍽️</span>
                 <strong>Sin reservas para este día.</strong>
                 <p>Cuando alguien pida mesa desde tu carta, la solicitud aparece acá como "Solicitada".</p>
+                <button type="button" class="btn-nav" data-js-click="switchTab|reservas">Ver todas las reservas</button>
               </div>
             </section>
 
@@ -1864,6 +1879,7 @@
                 <span class="staff-empty-icon" aria-hidden="true">👋</span>
                 <strong>Todavía no cargaste a nadie del equipo.</strong>
                 <p>Agregá a tu primer mozo o a la persona de cocina y mostrale su QR de turno.</p>
+                <button type="button" class="btn-nav btn-nav-gold" data-js-click="openStaffCreateModal">＋ Agregar primer mozo</button>
               </div>
             </section>
 
@@ -1913,6 +1929,7 @@
           <span class="preview-empty-icon" aria-hidden="true">🔗</span>
           <strong>Tu carta todavía no tiene dirección</strong>
           <p>Elegí la dirección pública en <b>Mi Local</b> (por ejemplo <code>la-trattoria</code>). Cuando guardes, acá vas a ver tu menú tal como lo ve el comensal.</p>
+          <button type="button" class="btn-nav btn-nav-gold" data-js-click="switchTab|local">Ir a Mi Local</button>
         </div>
         <div class="preview-device-phone" id="previewDevice" hidden>
           <iframe id="previewIframe" class="phone-screen-iframe" title="Vista previa de tu carta pública"></iframe>

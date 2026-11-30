@@ -85,6 +85,104 @@ export function computeOnboardingSteps(restaurant) {
   ];
 }
 
+/**
+ * Persistencia del progreso por paso: `restaurant.onboardingProgress` es un
+ * objeto `{ stepId: { done: boolean, doneAt: number } }`. Sobrevive recargas
+ * y se guarda vía `/api/studio/save` (no es campo privilegiado).
+ * @param {object} restaurant
+ * @returns {Record<string, {done: boolean, doneAt: number}>}
+ */
+export function getOnboardingProgressMap(restaurant) {
+  const r = restaurant || {};
+  const p = r.onboardingProgress;
+  if (p && typeof p === 'object' && !Array.isArray(p)) return p;
+  return {};
+}
+
+/**
+ * Marca un paso como hecho (o lo deshace). Devuelve un NUEVO objeto de progreso
+ * sin mutar el original (puro). `nowMs` es el reloj inyectable.
+ * @param {object} progressMap
+ * @param {string} stepId
+ * @param {boolean} done
+ * @param {number} nowMs
+ * @returns {object} nuevo mapa de progreso
+ */
+export function setOnboardingStepDone(progressMap, stepId, done, nowMs = Date.now()) {
+  const next = { ...progressMap };
+  if (done) {
+    next[stepId] = { done: true, doneAt: nowMs };
+  } else {
+    delete next[stepId];
+  }
+  return next;
+}
+
+/**
+ * Calcula la secuencia de pasos con estado de bloqueo (drip secuencial).
+ * Un paso queda "locked" si existe algún paso anterior (en orden) que no está
+ * marcado como done. Solo el primer paso no-hecho está desbloqueado (activo);
+ * los siguientes permanecen bloqueados hasta completarlo.
+ *
+ * @param {object} restaurant
+ * @param {object} [opts] - { nowMs } reloj inyectable
+ * @returns {Array<{...step, locked: boolean, doneAt: number|null}>}
+ */
+export function computeOnboardingSequence(restaurant, opts = {}) {
+  const steps = computeOnboardingSteps(restaurant);
+  const progress = getOnboardingProgressMap(restaurant);
+  const nowMs = opts.nowMs != null ? Number(opts.nowMs) : Date.now();
+
+  let allPreviousDone = true;
+  return steps.map((step) => {
+    const entry = progress[step.id] || {};
+    // onboardingProgress (persistido) tiene prioridad sobre el done derivado
+    // de los campos del restaurante. Así un paso marcado a mano persiste.
+    const progressDone = Boolean(entry.done);
+    const fieldDone = Boolean(step.done);
+    const done = progressDone || fieldDone;
+    const doneAt = entry.doneAt != null ? Number(entry.doneAt) : null;
+    const locked = !allPreviousDone;
+    if (done) allPreviousDone = true;
+    else allPreviousDone = false;
+    return { ...step, done, locked, doneAt };
+  });
+}
+
+/**
+ * Devuelve el primer paso que no está hecho y no está bloqueado (el paso
+ * "activo" al que el dueño debería dedicarse ahora). Devuelve null si no hay
+ * pasos pendientes desbloqueados (todos hechos o todo bloqueado por un previo
+ * que a su vez está desbloqueado → ese es el activo).
+ * @param {object} restaurant
+ * @returns {object|null}
+ */
+export function getNextUnlockedStep(restaurant) {
+  const sequence = computeOnboardingSequence(restaurant);
+  return sequence.find((s) => !s.done && !s.locked) || null;
+}
+
+/**
+ * Progreso considerando la secuencia: solo cuentan los pasos desbloqueados
+ * como "disponibles" para avanzar. Un paso hecho cuenta; un paso bloqueado no
+ * cuenta como progreso real hasta que se desbloquee.
+ * @param {object} restaurant
+ * @returns {{ available: number, total: number, done: number, percent: number, complete: boolean }}
+ */
+export function computeOnboardingSequenceProgress(restaurant) {
+  const sequence = computeOnboardingSequence(restaurant);
+  const total = sequence.length;
+  const done = sequence.filter((s) => s.done).length;
+  const available = sequence.filter((s) => !s.locked).length;
+  return {
+    available,
+    total,
+    done,
+    percent: available ? Math.round((done / available) * 100) : 100,
+    complete: total > 0 && done === total
+  };
+}
+
 export function computeOnboardingProgress(restaurant) {
   const steps = computeOnboardingSteps(restaurant);
   const total = steps.length;
@@ -158,6 +256,7 @@ export function renderOnboardingChecklist(restaurant) {
   }
   box.style.display = '';
   const progress = computeOnboardingProgress(lastRestaurant);
+  const sequence = computeOnboardingSequence(lastRestaurant);
 
   const count = document.getElementById('onboardingCount');
   if (count) count.textContent = `${progress.done} de ${progress.total}`;
@@ -169,13 +268,20 @@ export function renderOnboardingChecklist(restaurant) {
   const list = document.getElementById('onboardingSteps');
   if (!list) return;
   list.textContent = '';
-  progress.steps.forEach((step) => {
+  sequence.forEach((step) => {
     const li = document.createElement('li');
-    li.className = `onboarding-step${step.done ? ' done' : ''}`;
+    li.className = `onboarding-step${step.done ? ' done' : ''}${step.locked ? ' locked' : ''}`;
 
     const icon = document.createElement('span');
     icon.className = 'onboarding-step-icon';
-    icon.textContent = step.done ? '✓' : '○';
+    if (step.done) {
+      icon.textContent = '✓';
+    } else if (step.locked) {
+      icon.textContent = '🔒';
+      icon.setAttribute('aria-label', 'Bloqueado: completá el paso anterior');
+    } else {
+      icon.textContent = '○';
+    }
     icon.setAttribute('aria-hidden', 'true');
 
     const body = document.createElement('div');
@@ -185,14 +291,16 @@ export function renderOnboardingChecklist(restaurant) {
     title.textContent = step.label;
     const hint = document.createElement('div');
     hint.className = 'onboarding-step-hint';
-    hint.textContent = step.hint;
+    hint.textContent = step.locked
+      ? `Bloqueado hasta completar: ${sequence.find((s) => !s.done && sequence.indexOf(s) < sequence.indexOf(step))?.label || 'el paso anterior'}`
+      : step.hint;
     body.appendChild(title);
     body.appendChild(hint);
 
     li.appendChild(icon);
     li.appendChild(body);
 
-    if (!step.done) {
+    if (!step.done && !step.locked) {
       const go = document.createElement('button');
       go.type = 'button';
       go.className = 'onboarding-step-go';

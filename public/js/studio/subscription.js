@@ -228,10 +228,16 @@ export function checkSubscriptionAlerts(sub) {
     const daysLeft = graceEnd
       ? Math.max(0, Math.ceil((graceEnd.getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
       : 0;
-    if (daysLeft <= 3) {
+    if (daysLeft > 0) {
       alertLevel = 'danger';
       alertMsg = `Tu suscripción está vencida. Tu menú se pausará en ${daysLeft} día${daysLeft === 1 ? '' : 's'} si no regularizás el pago.`;
       btnText = 'Regularizar Pago';
+      btnBg = '#ef4444';
+      btnColor = '#fff';
+    } else {
+      alertLevel = 'danger';
+      alertMsg = `Tu suscripción ha expirado y tu menú está pausado. Activá tu plan para reactivarlo al instante.`;
+      btnText = 'Activar mi plan';
       btnBg = '#ef4444';
       btnColor = '#fff';
     }

@@ -84,7 +84,7 @@ export function renderDishModifierAssignments(restaurant, assignedIds = [], esca
   if (!container) return;
   const groups = getRestaurantModifierGroups(restaurant).filter(group => group.active !== false);
   if (!groups.length) {
-    container.innerHTML = '<p class="modifier-empty-state">Todavía no hay grupos. Creá uno para ofrecer proteínas, panes, extras o sabores.</p>';
+    container.innerHTML = '<p class="modifier-empty-state">Todavía no hay grupos. Creá uno para ofrecer proteínas, panes, extras o sabores.</p><button type="button" class="btn-nav btn-nav-gold" data-js-click="openModifierGroupManager" style="margin-top:8px;">＋ Crear grupo de modificadores</button>';
     return;
   }
 
@@ -141,7 +141,7 @@ export function renderModifierGroupList(restaurant, escapeHtml) {
         <button type="button" class="btn-icon btn-icon-danger" data-js-click="deleteModifierGroup|${safeEscape(group.id)}" aria-label="Eliminar ${safeEscape(group.name)}">×</button>
       </div>
     </div>
-  `).join('') : '<p class="modifier-empty-state">Creá grupos reutilizables para personalizar los platos.</p>';
+  `).join('') : '<p class="modifier-empty-state">Creá grupos reutilizables para personalizar los platos.</p><button type="button" class="btn-nav btn-nav-gold" data-js-click="openModifierGroupManager" style="margin-top:8px;">＋ Crear grupo de modificadores</button>';
 }
 
 export function addBurgerModifierTemplate(restaurant, onUpdated) {

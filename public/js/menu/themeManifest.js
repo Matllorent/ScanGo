@@ -164,7 +164,11 @@ export const CLASSIC_THEME_IDS = [
   "nordico",
   "fuego",
   "burger",
-  "veggie"
+  "veggie",
+  "classic-blanco",
+  "mar-acero",
+  "selva-oscura",
+  "neon-tokyo"
 ];
 export const HELADERIA_THEME_IDS = [
   "helado-fiesta",
@@ -178,11 +182,17 @@ export const HELADERIA_THEME_IDS = [
   "helado-pistacho",
   "helado-cielo",
   "helado-mora",
-  "helado-crema"
+  "helado-crema",
+  "helado-alpino",
+  "helado-cono-waffle",
+  "helado-neon-sunset",
+  "helado-fruta-viva",
+  "helado-retro-50s"
 ];
 export const PERFUMERY_THEME_IDS = [
   "perfu-farmacia",
-  "perfu-noir"
+  "perfu-noir",
+  "perfu-oud"
 ];
 export const THEME_IDS = [
   "classic",
@@ -206,6 +216,10 @@ export const THEME_IDS = [
   "fuego",
   "burger",
   "veggie",
+  "classic-blanco",
+  "mar-acero",
+  "selva-oscura",
+  "neon-tokyo",
   "helado-fiesta",
   "helado-menta",
   "helado-tropical",
@@ -218,6 +232,12 @@ export const THEME_IDS = [
   "helado-cielo",
   "helado-mora",
   "helado-crema",
+  "helado-alpino",
+  "helado-cono-waffle",
+  "helado-neon-sunset",
+  "helado-fruta-viva",
+  "helado-retro-50s",
   "perfu-farmacia",
-  "perfu-noir"
+  "perfu-noir",
+  "perfu-oud"
 ];

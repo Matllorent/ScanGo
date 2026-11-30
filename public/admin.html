@@ -259,6 +259,91 @@
     .badge-paused { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
 
     .actions-cell { display: flex; gap: 0.5rem; }
+
+    /* ── Buscador y filtros de la tabla de clientes ── */
+    .table-controls {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+    .table-controls .form-control {
+      background: #0d1312;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      color: #fff;
+      padding: 0.6rem 0.9rem;
+      font-size: 0.85rem;
+      min-width: 210px;
+    }
+    .table-controls select.form-control {
+      cursor: pointer;
+      min-width: 170px;
+    }
+    .btn-clear {
+      background: transparent;
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 0.62rem 0.95rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .btn-clear:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .results-count {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-left: auto;
+      white-space: nowrap;
+    }
+    .results-count b { color: var(--gold); }
+
+    /* ── Modal de confirmación propio (reemplaza window.confirm) ── */
+    #confirmModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+      padding: 1rem;
+    }
+    #confirmModal .confirm-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.7);
+      text-align: center;
+    }
+    #confirmModal .confirm-box h3 {
+      color: var(--gold);
+      margin: 0 0 0.75rem 0;
+      font-size: 1.15rem;
+    }
+    #confirmModal .confirm-box p {
+      color: var(--text);
+      margin: 0 0 1.5rem 0;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    #confirmModal .confirm-actions {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
   </style>
 </head>
 <body>
@@ -442,6 +527,23 @@
             <button class="btn btn-outline btn-xs" data-js-click="loadOverview"><i class="fa-solid fa-rotate-right"></i> Actualizar</button>
             <button class="btn btn-outline btn-xs" data-js-click="exportCSV"><i class="fa-solid fa-file-csv"></i> Descargar CSV</button>
           </div>
+          <!-- Buscador y filtros rápidos -->
+          <div class="table-controls">
+            <input type="text" id="filterSearch" class="form-control" placeholder="Buscar por nombre, email o slug…" aria-label="Buscar clientes">
+            <select id="filterStatus" class="form-control" aria-label="Filtrar por estado de suscripción">
+              <option value="todos">Todos los estados</option>
+              <option value="trialing">En prueba (Trial)</option>
+              <option value="active">Pagado / Activo</option>
+              <option value="vencido">Vencido / Pendiente de pago</option>
+            </select>
+            <select id="filterOrder" class="form-control" aria-label="Ordenar por fecha">
+              <option value="recientes">Más recientes primero</option>
+              <option value="antiguos">Más antiguos primero</option>
+              <option value="vencimiento">Por fecha de vencimiento (próximos)</option>
+            </select>
+            <button class="btn-clear" id="btnClearFilters" data-js-click="clearFilters" title="Limpiar filtros"><i class="fa-solid fa-xmark"></i> Limpiar filtros</button>
+            <div class="results-count" id="resultsCount">Mostrando <b>0</b> de <b>0</b> clientes</div>
+          </div>
         </div>
         <div id="empty-state-container" style="display: none; text-align: center; padding: 3rem 1.5rem; background: var(--card-bg); border: 1px dashed var(--card-border); border-radius: 12px; margin: 1rem 0;">
           <div style="font-size: 2.8rem; color: var(--gold); margin-bottom: 0.8rem;"><i class="fa-solid fa-store-slash"></i></div>
@@ -458,17 +560,18 @@
           <table>
             <thead>
               <tr>
-                <th>Restaurante</th>
-                <th>Enlace del menú</th>
-                <th>Estado del pago</th>
+                <th>Restaurante / Negocio</th>
+                <th>Email del dueño</th>
+                <th>Estado actual</th>
                 <th>Plan</th>
-                <th>Platos</th>
                 <th>Se unió</th>
+                <th>Próximo vencimiento / fin de prueba</th>
+                <th>Platos</th>
                 <th>Acciones</th>
               </tr>
             </thead>
             <tbody id="restaurants-tbody">
-              <tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">Cargando clientes...</td></tr>
+              <tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 2rem;">Cargando clientes...</td></tr>
             </tbody>
           </table>
         </div>
@@ -622,10 +725,28 @@
         </form>
       </div>
     </div>
+
+    <!-- Modal de confirmación propio (reemplaza window.confirm) -->
+    <div id="confirmModal">
+      <div class="confirm-box" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+        <h3 id="confirmModalTitle">Confirmar acción</h3>
+        <p id="confirmModalMessage"></p>
+        <div class="confirm-actions">
+          <button type="button" class="btn btn-outline" data-js-click="hideConfirm">Cancelar</button>
+          <button type="button" class="btn btn-danger" id="btnConfirmAction" data-js-click="doConfirmAction">Confirmar</button>
+        </div>
+      </div>
+    </div>
   </main>
 
   <script>
     let currentRestaurants = [];
+    let filterState = {
+      search: '',
+      status: 'todos',
+      order: 'recientes'
+    };
+    let pendingConfirm = { fn: null, args: [] };
 
     function getAdminHeaders() {
       return { 'Content-Type': 'application/json' };
@@ -917,6 +1038,10 @@
       const { metrics, restaurants, users } = data;
       currentRestaurants = restaurants;
 
+      // Mapa userId → email para mostrar el email del dueño en la tabla
+      userEmailMap = {};
+      (users || []).forEach(u => { if (u && u.id) userEmailMap[String(u.id)] = u.email; });
+
       document.getElementById('m-total-rest').textContent = metrics.totalRestaurants;
       document.getElementById('m-active').textContent = metrics.activeSubs;
       document.getElementById('m-trialing').textContent = metrics.trialingSubs;
@@ -925,7 +1050,7 @@
       const mExpired = document.getElementById('m-expired');
       if (mExpired) mExpired.textContent = metrics.expiredSubs || 0;
 
-      // Fila 2: movimientos (siempre en español claro)
+      // Fila 2: movimientos
       const mNewWeek = document.getElementById('m-new-week');
       if (mNewWeek) mNewWeek.textContent = metrics.newThisWeek || 0;
       const mRenewals = document.getElementById('m-renewals');
@@ -939,54 +1064,66 @@
 
       renderUpcomingWeek(metrics);
       renderAcquisition(metrics);
-
       renderCharts(metrics, restaurants);
 
+      // ── Aplicar filtros y ordenamiento ──
+      const filtered = applyFilters(restaurants);
       const tbody = document.getElementById('restaurants-tbody');
       const emptyContainer = document.getElementById('empty-state-container');
+      const countEl = document.getElementById('resultsCount');
 
-      if (!restaurants.length) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">0 restaurantes registrados en Supabase.</td></tr>';
+      if (countEl) countEl.textContent = `Mostrando <b>${filtered.length}</b> de <b>${restaurants.length}</b> clientes`;
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 2rem;">No se encontraron clientes con esos filtros.</td></tr>';
         if (emptyContainer) emptyContainer.style.display = 'block';
         return;
       }
 
       if (emptyContainer) emptyContainer.style.display = 'none';
 
-      tbody.innerHTML = restaurants.map(r => {
+      const planNames = {
+        starter_monthly: 'Starter Mensual', starter_annual: 'Starter Anual',
+        pro_monthly: 'Pro Mensual', pro_annual: 'Pro Anual'
+      };
+      const providerNames = { trial: 'prueba', stripe: 'Stripe', mercadopago: 'Mercado Pago', lemonsqueezy: 'Lemon Squeezy' };
+      const statusLabels = {
+        active: 'Pagando', trialing: 'Prueba gratis', past_due: 'Pago atrasado',
+        expired: 'Dejó de pagar', canceled: 'Cancelado', paused: 'Pausado'
+      };
+
+      const now = new Date();
+      tbody.innerHTML = filtered.map(r => {
         const sub = r.subscription || {};
         const status = sub.status || 'trialing';
         const badgeClass = `badge-${status}`;
         const dishesCount = (r.dishes || []).length;
         const createdDate = r.createdAt ? new Date(r.createdAt).toLocaleDateString('es-UY') : '-';
         const cleanName = escapeHtml(r.name || r.bizName || 'Sin Nombre');
-        const cleanPhone = escapeHtml(r.phone || 'Sin teléfono');
         const cleanSlug = encodeURIComponent(r.slug || '');
         const cleanId = escapeHtml(r.id || '');
-        const planNames = {
-          starter_monthly: 'Starter Mensual', starter_annual: 'Starter Anual',
-          pro_monthly: 'Pro Mensual', pro_annual: 'Pro Anual'
-        };
-        const providerNames = { trial: 'prueba', stripe: 'Stripe', mercadopago: 'Mercado Pago', lemonsqueezy: 'Lemon Squeezy' };
         const cleanPlan = escapeHtml(planNames[sub.plan] || sub.plan || '—');
         const cleanProvider = escapeHtml(providerNames[sub.provider] || sub.provider || 'trial');
-        const statusLabels = {
-          active: 'Pagando', trialing: 'Prueba gratis', past_due: 'Pago atrasado',
-          expired: 'Dejó de pagar', canceled: 'Cancelado', paused: 'Pausado'
-        };
         const statusText = escapeHtml(statusLabels[status] || status);
+
+        // Email del dueño (del mapa de usuarios)
+        const ownerEmail = escapeHtml(userEmailById[String(r.userId || r.user_id)] || '—');
+
+        // Fecha de vencimiento / fin de prueba
+        let vencimiento = '—';
+        if (status === 'trialing' && sub.trialEndsAt) {
+          vencimiento = new Date(sub.trialEndsAt).toLocaleDateString('es-UY');
+        } else if (sub.currentPeriodEnd) {
+          vencimiento = new Date(sub.currentPeriodEnd).toLocaleDateString('es-UY');
+        }
 
         return `
           <tr>
             <td>
               <strong style="color: #fff; font-size: 0.95rem;">${cleanName}</strong>
-              <div style="font-size: 0.75rem; color: var(--text-muted);">${cleanPhone}</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">${escapeHtml(r.phone || 'Sin teléfono')}</div>
             </td>
-            <td>
-              <a href="/m/${cleanSlug}" target="_blank" rel="noopener" style="color: var(--gold); text-decoration: none; font-weight: 600;">
-                /m/${cleanSlug} <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.7rem;"></i>
-              </a>
-            </td>
+            <td style="color: var(--text-muted); font-size: 0.85rem;">${ownerEmail}</td>
             <td>
               <span class="badge-status ${badgeClass}">${statusText}</span>
             </td>
@@ -994,8 +1131,9 @@
               <span style="font-weight: 600;">${cleanPlan}</span>
               <div style="font-size: 0.72rem; color: var(--text-muted);">${cleanProvider}</div>
             </td>
+            <td style="color: var(--text-muted); font-size: 0.85rem;">${createdDate}</td>
+            <td style="color: var(--text-muted); font-size: 0.85rem;">${vencimiento}</td>
             <td><strong>${dishesCount}</strong> platos</td>
-            <td style="color: var(--text-muted);">${createdDate}</td>
             <td>
               <div class="actions-cell">
                 ${status === 'active' 
@@ -1006,6 +1144,7 @@
                       : `<button class="btn btn-success btn-xs" data-js-click="updateStatus|${cleanId}|active"><i class="fa-solid fa-check"></i> Activar PRO</button>`
                     )
                 }
+                <button class="btn btn-danger btn-xs" data-js-click="deleteRestaurant|${cleanId}"><i class="fa-solid fa-trash"></i> Eliminar prueba</button>
                 <a href="/m/${cleanSlug}" target="_blank" rel="noopener" class="btn btn-outline btn-xs"><i class="fa-solid fa-eye"></i> Ver</a>
               </div>
             </td>
@@ -1014,8 +1153,162 @@
       }).join('');
     }
 
+    // ── Filtros y ordenamiento de la tabla de clientes ──
+    function applyFilters(list) {
+      const search = filterState.search.toLowerCase();
+      const status = filterState.status;
+      const order = filterState.order;
+
+      let result = list.filter(r => {
+        const sub = r.subscription || {};
+        const st = sub.status || 'trialing';
+
+        // Búsqueda por texto: nombre, bizName, email, slug
+        const haystack = [
+          r.name || '', r.bizName || '',
+          (userEmailByIdLocal(String(r.userId || r.user_id))) || '',
+          r.slug || ''
+        ].join(' ').toLowerCase();
+        if (search && !haystack.includes(search)) return false;
+
+        // Filtro por estado
+        if (status === 'trialing' && st !== 'trialing') return false;
+        if (status === 'active' && st !== 'active') return false;
+        if (status === 'vencido' && !['past_due', 'expired', 'canceled', 'paused'].includes(st)) return false;
+
+        return true;
+      });
+
+      // Ordenamiento
+      result.sort((a, b) => {
+        if (order === 'recientes') return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+        if (order === 'antiguos') return new Date(a.createdAt || 0) - new Date(b.createdAt || 0);
+        if (order === 'vencimiento') {
+          const sa = a.subscription || {};
+          const sb = b.subscription || {};
+          const da = sa.trialEndsAt || sa.currentPeriodEnd || '';
+          const db = sb.trialEndsAt || sb.currentPeriodEnd || '';
+          return new Date(db || 0) - new Date(da || 0);
+        }
+        return 0;
+      });
+
+      return result;
+    }
+
+    // Mapa local de emails (se rellena en renderDashboard)
+    let userEmailMap = {};
+    function userEmailByIdLocal(userId) {
+      return userEmailMap[String(userId)] || '';
+    }
+
+    function clearFilters() {
+      filterState = { search: '', status: 'todos', order: 'recientes' };
+      const elSearch = document.getElementById('filterSearch');
+      const elStatus = document.getElementById('filterStatus');
+      const elOrder = document.getElementById('filterOrder');
+      if (elSearch) elSearch.value = '';
+      if (elStatus) elStatus.value = 'todos';
+      if (elOrder) elOrder.value = 'recientes';
+      // Re-render con los datos actuales si los hay
+      if (currentRestaurants && currentRestaurants.length) {
+        // Necesitamos los users para el mapa de emails; renderDashboard los recibe del backend.
+        // Volvemos a cargar para tener users fresco.
+        loadOverview();
+      }
+    }
+
+    // ── Modal de confirmación propio ──
+    function showConfirm(message, fn, ...args) {
+      const modal = document.getElementById('confirmModal');
+      const msgEl = document.getElementById('confirmModalMessage');
+      if (!modal || !msgEl) return;
+      msgEl.textContent = message;
+      pendingConfirm = { fn, args };
+      modal.style.display = 'flex';
+    }
+
+    function hideConfirm() {
+      const modal = document.getElementById('confirmModal');
+      if (modal) modal.style.display = 'none';
+      pendingConfirm = { fn: null, args: [] };
+    }
+
+    function doConfirmAction() {
+      if (pendingConfirm.fn) {
+        pendingConfirm.fn(...pendingConfirm.args);
+      }
+      hideConfirm();
+    }
+
+    // Cerrar modal al hacer clic fuera
+    document.addEventListener('DOMContentLoaded', () => {
+      const modal = document.getElementById('confirmModal');
+      if (modal) {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) hideConfirm();
+        });
+      }
+      // Wiring de filtros
+      const elSearch = document.getElementById('filterSearch');
+      const elStatus = document.getElementById('filterStatus');
+      const elOrder = document.getElementById('filterOrder');
+      if (elSearch) elSearch.addEventListener('input', (e) => {
+        filterState.search = e.target.value;
+        if (currentRestaurants && currentRestaurants.length) {
+          renderFilteredOnly();
+        }
+      });
+      if (elStatus) elStatus.addEventListener('change', (e) => {
+        filterState.status = e.target.value;
+        if (currentRestaurants && currentRestaurants.length) {
+          renderFilteredOnly();
+        }
+      });
+      if (elOrder) elOrder.addEventListener('change', (e) => {
+        filterState.order = e.target.value;
+        if (currentRestaurants && currentRestaurants.length) {
+          renderFilteredOnly();
+        }
+      });
+    });
+
+    function renderFilteredOnly() {
+      // Re-render la tabla solo con los datos filtrados (necesitamos users para emails).
+      // Como no tenemos users aquí, recargamos el overview completo para mantener el mapa de emails.
+      loadOverview();
+    }
+
+    async function deleteRestaurant(restaurantId) {
+      showConfirm('¿Confirmás eliminar este restaurante de prueba? Se marcará como expirado (no se borra definitivamente desde esta acción).', () => {
+        doDeleteRestaurant(restaurantId);
+      });
+    }
+
+    async function doDeleteRestaurant(restaurantId) {
+      try {
+        const res = await fetch(`/api/admin/restaurant/${restaurantId}/status`, {
+          method: 'POST',
+          headers: getAdminHeaders(),
+          body: JSON.stringify({ status: 'expired' })
+        });
+        if (res.ok) {
+          loadOverview();
+        } else {
+          alert('No se pudo eliminar el restaurante de prueba');
+        }
+      } catch (e) {
+        alert('Error: ' + e.message);
+      }
+    }
+
     async function updateStatus(restaurantId, newStatus) {
-      if (!confirm(`¿Confirmás cambiar el estado a "${newStatus}"?`)) return;
+      showConfirm(`¿Confirmás cambiar el estado a "${newStatus}"?`, () => {
+        doStatusChange(restaurantId, newStatus);
+      });
+    }
+
+    async function doStatusChange(restaurantId, newStatus) {
       try {
         const res = await fetch(`/api/admin/restaurant/${restaurantId}/status`, {
           method: 'POST',
@@ -1033,7 +1326,12 @@
     }
 
     async function removeTrial(restaurantId) {
-      if (!confirm('¿Confirmás revocar la prueba gratuita para este restaurante? Pasará de inmediato a estado expirado.')) return;
+      showConfirm('¿Confirmás revocar la prueba gratuita para este restaurante? Pasará de inmediato a estado expirado.', () => {
+        doRemoveTrial(restaurantId);
+      });
+    }
+
+    async function doRemoveTrial(restaurantId) {
       try {
         const res = await fetch(`/api/admin/restaurant/${restaurantId}/remove-trial`, {
           method: 'POST',
