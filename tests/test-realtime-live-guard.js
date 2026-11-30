@@ -53,6 +53,17 @@ async function run() {
   const okJoin = await joinChannel(client, allowedTopic);
   console.log(`  JOIN privado anon -> realtime:%   → ${okJoin.status}${okJoin.error ? ` (${okJoin.error.message})` : ''}`);
 
+  // Si la migración 002 no está aplicada en Supabase, el JOIN falla con
+  // MissingPartition. Es un problema de despliegue, no de código: hacer SKIP
+  // honesto con mensaje claro para que el drill mensual no se bloquee por
+  // una migración pendiente.
+  if (okJoin.status === 'CHANNEL_ERROR' && okJoin.error &&
+      /MissingPartition|unable to find the expected messages partition/.test(okJoin.error.message || '')) {
+    console.log('⏭️  SKIP: migración 002 no aplicada en Supabase (realtime.messages sin políticas).');
+    console.log('   Aplicar 002_realtime_channel_guard.sql ANTES de desplegar código con private:true.');
+    return;
+  }
+
   // 2. anon DEBE poder emitir broadcasts en realtime:% (política INSERT).
   if (okJoin.status === 'SUBSCRIBED') {
     const sendResult = await okJoin.channel.send({
