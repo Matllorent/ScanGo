@@ -8,6 +8,7 @@ const path = require('path');
 const { isEmailSentRecently, recordEmailSent, dedupKey } = require('../utils/emailDedup');
 const { classifyBounce, isSuppressed, recordBounce, bounceKey } = require('../utils/emailBounces');
 const { getCurrentRequestId } = require('../middleware/requestId');
+const { maskEmail, maskEmailList } = require('../utils/phoneUtils');
 
 /**
  * Templates de marca ScanGo (puros, sin I/O de Resend).
@@ -75,19 +76,6 @@ function markOptOut(email) {
  * Local-Part y el dominio completo (suficiente para operar, sin exponer PII).
  * `juan.perez@x.com` → `j***@x.com`. Nunca loguear emails crudos.
  */
-function maskEmail(email) {
-  const s = String(email || '');
-  const at = s.lastIndexOf('@');
-  if (at <= 1) return s.length ? s[0] + '***' : '***';
-  return s.slice(0, 1) + '***' + s.slice(at);
-}
-
-/** Enmascara un destinatario o lista de destinatarios (string|string[]). */
-function maskEmailList(to) {
-  const arr = Array.isArray(to) ? to : [to];
-  return arr.map(maskEmail).join(', ');
-}
-
 /** Escape HTML para interpolation en templates (sanea texto del propietario
  * (nombre/mensaje/codigo/cuppon): todo sale como texto literal, jamas marcado vivo. */
 function escapeHtmlText(value) {
