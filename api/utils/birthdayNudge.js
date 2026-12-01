@@ -16,15 +16,7 @@
  * @returns {{ candidates: Array, sentPush: number, sentEmail: number, skipped: object }}
  */
 const DAY_MS = 24 * 60 * 60 * 1000;
-
-function normalizePhone(raw) {
-  if (!raw) return null;
-  let digits = String(raw).replace(/[^\d+]/g, '');
-  if (digits.startsWith('+')) digits = digits.slice(1);
-  if (digits.startsWith('00')) digits = digits.slice(2);
-  if (digits.length < 7 || digits.length > 15) return null;
-  return digits;
-}
+const { normalizePhone, maskPhone } = require('./phoneUtils');
 
 function isBirthdayToday(birthdate, nowMs) {
   if (!birthdate) return false;
@@ -36,13 +28,6 @@ function isBirthdayToday(birthdate, nowMs) {
   const now = new Date(nowMs);
   // Use UTC for both to avoid timezone drift (cron runs at 07:00 UTC)
   return birthMonth === now.getUTCMonth() && birthDay === now.getUTCDate();
-}
-
-function maskPhone(phone) {
-  const normalized = normalizePhone(phone);
-  if (!normalized) return '';
-  if (normalized.length <= 5) return '*'.repeat(normalized.length);
-  return normalized.slice(0, 3) + '***' + normalized.slice(-2);
 }
 
 /**
