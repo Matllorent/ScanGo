@@ -18,6 +18,7 @@ const { sanitizeTableAssignments } = require('./staffCredentials');
 const { sanitizeLoyaltyLevels } = require('./loyaltyLevels');
 const { sanitizeReservationConfig } = require('./reservations');
 const { sanitizePickupConfig } = require('./pickupSlots');
+const { sanitizePhone } = require('./phoneUtils');
 const { normalizeMenuSlug } = require('./menuSlug');
 const { z } = require('zod');
 
@@ -86,11 +87,6 @@ const DISHES_ARRAY_SCHEMA = z.array(DISH_SCHEMA).max(400);
 function sanitizeString(str, maxLen) {
   if (typeof str !== 'string') return '';
   return str.trim().slice(0, maxLen);
-}
-
-function sanitizePhone(phone) {
-  if (!phone) return '';
-  return String(phone).replace(/[^0-9+]/g, '').slice(0, 20);
 }
 
 function sanitizeUrl(url, maxLen = 500) {
