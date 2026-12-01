@@ -270,3 +270,169 @@ export interface HealthStatus {
     rssMb: number;
   };
 }
+
+// ── Fidelización Dual (local + red global) ────────────────────────────────
+export interface LoyaltyAccount {
+  id: string;
+  restaurantId?: string;
+  customerPhone: string;           // E.164 normalizado (sin +)
+  phoneMasked?: string;
+  visits: number;
+  points: number;
+  stamps: number;
+  level?: string;
+  levelName?: string;
+  multiplier?: number;
+  consentMarketing?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface LoyaltyLedger {
+  id: string;
+  restaurantId?: string;
+  customerPhone: string;
+  kind: 'order' | 'order_global' | 'redemption' | 'adjustment';
+  pointsDelta: number;
+  stampsDelta: number;
+  metadata?: Record<string, any>;
+  createdAt?: string;
+}
+
+export interface LoyaltyRedemption {
+  id: string;
+  restaurantId?: string;
+  code: string;
+  status: 'live' | 'used' | 'expired' | 'revoked';
+  usedAt?: string | null;
+  usedOrderId?: string | null;
+  phoneMasked?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+// ── Cupones de Recupero (Winback) ─────────────────────────────────────────
+export interface RecoveryCoupon {
+  id: string;
+  restaurantId: string;
+  code: string;
+  status: 'live' | 'used' | 'expired' | 'revoked';
+  expiresAt?: string | null;
+  usedAt?: string | null;
+  usedOrderId?: string | null;
+  boundPhone?: string;             // Nunca exponer en payload público
+  phoneMasked?: string;
+  createdAt?: string;
+  revokedAt?: string | null;
+}
+
+// ── Sistema de Mozos y Cocina (Fase 1-3) ─────────────────────────────────
+export interface Staff {
+  id: string;
+  restaurantId: string;
+  name: string;
+  role: 'waiter' | 'kitchen';
+  active: boolean;
+  credentialHash?: string;
+  credentialUpdatedAt?: string | null;
+  createdBy?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface StaffSession {
+  id: string;
+  staffId: string;
+  tokenHash: string;
+  expiresAt: string;
+  lastSeenAt?: string | null;
+  endedAt?: string | null;
+  revokedAt?: string | null;
+  createdAt?: string;
+}
+
+// ── Reservas ──────────────────────────────────────────────────────────────
+export interface Reservation {
+  id: string;
+  restaurantId: string;
+  customerName: string;
+  customerPhone?: string | null;
+  customerEmail?: string | null;
+  pax: number;
+  paxLabel?: string;
+  date: string;                    // ISO local (YYYY-MM-DD)
+  time: string;                    // HH:MM
+  status: 'requested' | 'confirmed' | 'seated' | 'no_show' | 'cancelled';
+  note?: string | null;
+  cancelReason?: string | null;
+  waLink?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+// ── El Cierre Nocturno (F1) ───────────────────────────────────────────────
+export interface NightSummary {
+  restaurantId: string;
+  localDay: string;                // YYYY-MM-DD en huso del dueño
+  orders: number;
+  revenueCents: number;            // Sin propinas
+  tipsCents: number;               // Propinas aparte
+  avgTicketCents: number;
+  peakHour?: { hour: number; count: number; label: string } | null;
+  topDishes?: Array<{ name: string; qty: number }>;
+  firstOrderLabel?: string | null;
+  lastOrderLabel?: string | null;
+  counts?: { truncated?: boolean };
+  createdAt?: string;
+}
+
+// ── Notificaciones y Eventos ──────────────────────────────────────────────
+export interface NotificationEvent {
+  id: string;
+  restaurantId?: string;
+  tenantId?: string;
+  userId?: string;
+  type: string;
+  data?: Record<string, any>;
+  createdAt?: string;
+  isRead?: boolean;
+}
+
+// ── Perfil de Cliente (Club) ──────────────────────────────────────────────
+export interface CustomerProfile {
+  id: string;
+  phone: string;                   // E.164 normalizado
+  phoneMasked?: string;
+  name?: string | null;
+  email?: string | null;
+  visits?: number;
+  restaurantsVisited?: number;
+  consentMarketing?: boolean;
+  optOut?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+// ── Takeaway Programado (73ª) ─────────────────────────────────────────────
+export interface PickupConfig {
+  intervalMinutes: number;         // 5 | 10 | 15 | 20 | 30 | 60
+  maxPerSlot: number;              // 1..50
+  leadMinutes?: number | null;     // Opcional; si es null se deriva de p50
+}
+
+export interface PickupSlot {
+  dayKey: string;                  // YYYY-MM-DD en huso del dueño
+  time: string;                    // HH:MM
+  label: string;                   // "hoy 10:30 hs" / "mañana 09:15 hs"
+  available: boolean;
+  ordersCount: number;
+  maxPerSlot: number;
+}
+
+export interface PickupBundle {
+  allowed: boolean;
+  config: PickupConfig | null;
+  leadMinutes: number | null;
+  slots: PickupSlot[];
+  generatedAt: string;
+}
