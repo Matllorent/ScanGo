@@ -119,18 +119,9 @@ function findCouponByCode(rows, code) {
 
 /**
  * Dígitos E.164-ish (misma regla que el Club: se quitan +/espacios/guiones y
- * el prefijo internacional 00). Se usa SOLO para comparar el teléfono que
- * declara el comensal contra el vinculado al cupón: un número escrito con
- * espacios («+598 99 123 456») debe canjear su propio cupón, no rebotar con
- * NOT_FOR_THIS_PHONE. No persiste ni loguea nada.
+ * No persiste ni loguea nada.
  */
-function normalizePhoneDigits(raw) {
-  if (!raw) return '';
-  let digits = String(raw).replace(/[^\d+]/g, '');
-  if (digits.startsWith('+')) digits = digits.slice(1);
-  if (digits.startsWith('00')) digits = digits.slice(2);
-  return digits;
-}
+const { normalizePhoneDigits } = require('./phoneUtils');
 
 /**
  * isValidRecoveryCoupon — SOLO la semántica de vigencia (percentage/free va en money).
