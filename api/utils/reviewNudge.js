@@ -15,15 +15,7 @@
  * jamás se pide "una reseña de 5 estrellas" (Google penaliza pedir solo positivas).
  */
 const DAY_MS = 24 * 60 * 60 * 1000;
-
-function normalizePhoneLoose(phone) {
-  if (!phone) return null;
-  let digits = String(phone).replace(/[^\d+]/g, '');
-  if (digits.startsWith('+')) digits = digits.slice(1);
-  if (digits.startsWith('00')) digits = digits.slice(2);
-  if (digits.length < 7 || digits.length > 15) return null;
-  return digits;
-}
+const { normalizePhone } = require('./phoneUtils');
 
 function parseOrderTimestamp(value) {
   if (value === null || value === undefined || value === '') return null;
@@ -55,7 +47,7 @@ function collectReviewNudgeCandidates(orders, { nowMs = Date.now(), minHours = 2
     if (ts === null) continue;
     const ageMs = nowMs - ts;
     if (ageMs < minAgeMs || ageMs > maxAgeMs) continue;
-    const phone = normalizePhoneLoose(order.customer_phone);
+    const phone = normalizePhone(order.customer_phone);
     if (!phone) continue;
     const restaurantId = (typeof order.restaurant_id === 'string' && order.restaurant_id) || (typeof order.restaurantId === 'string' ? order.restaurantId : '');
     if (!restaurantId) continue;
@@ -73,4 +65,4 @@ function collectReviewNudgeCandidates(orders, { nowMs = Date.now(), minHours = 2
   return { checked: orders.length, count: Math.min(candidates.length, maxPerRun), candidates: candidates.slice(0, maxPerRun) };
 }
 
-module.exports = { collectReviewNudgeCandidates, normalizePhoneLoose, _DAY_MS: DAY_MS };
+module.exports = { collectReviewNudgeCandidates, normalizePhoneLoose: normalizePhone, _DAY_MS: DAY_MS };
