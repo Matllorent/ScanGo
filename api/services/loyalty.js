@@ -36,6 +36,7 @@ const AppError = require('../utils/AppError');
 const sentry = require('../utils/sentry');
 const logger = require('../utils/logger');
 const { retryQueue } = require('../utils/retryQueue');
+const { normalizePhone, maskPhone } = require('../utils/phoneUtils');
 
 const IS_VERCEL = process.env.VERCEL === '1' || process.env.VERCEL === 'true';
 const DATA_DIR = IS_VERCEL
@@ -141,23 +142,6 @@ function replicateDelete(key, column, value) {
  * Normaliza un teléfono a dígitos E.164-ish (sin +/espacios/guiones).
  * Convierte prefijo 00 → +. Devuelve null si no parece un teléfono válido.
  */
-function normalizePhone(raw) {
-  if (!raw) return null;
-  let digits = String(raw).replace(/[^\d+]/g, '');
-  if (digits.startsWith('+')) digits = digits.slice(1);
-  if (digits.startsWith('00')) digits = digits.slice(2);
-  if (digits.length < 7 || digits.length > 15) return null;
-  return digits;
-}
-
-/** Enmascara un teléfono para logs/UI nunca expone el número crudo. */
-function maskPhone(phone) {
-  const normalized = normalizePhone(phone);
-  if (!normalized) return '';
-  if (normalized.length <= 5) return '*'.repeat(normalized.length);
-  return normalized.slice(0, 3) + '***' + normalized.slice(-2);
-}
-
 /** SHA-256 del teléfono: identificador no reversible para auditoría. */
 function hashPhone(phone) {
   const normalized = normalizePhone(phone);
