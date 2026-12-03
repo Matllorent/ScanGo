@@ -23,44 +23,49 @@ router.get('/:slug', async (req, res) => {
 
   // ── Demo público con datos claramente falsos ──────────────────────────
   if (slug === 'demo-restaurante-prueba') {
-    const params = new URLSearchParams(req.query);
-    if (params.has('mesa') || params.has('table') || params.has('pedir')) {
-      return res.redirect(302, `/m/demo-restaurante-prueba${req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : ''}`);
+    try {
+      const params = new URLSearchParams(req.query);
+      if (params.has('mesa') || params.has('table') || params.has('pedir')) {
+        return res.redirect(302, `/m/demo-restaurante-prueba${req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : ''}`);
+      }
+
+      const demoVm = {
+        slug: 'demo-restaurante-prueba',
+        canonical: '/m/demo-restaurante-prueba',
+        title: 'Restaurante Prueba S.A. — Portada · ScanGo (DEMO)',
+        description: 'Este es un restaurante de ejemplo con datos falsos. No es un local real.',
+        noindex: true,
+        coverImage: 'https://images.unsplash.com/photo-1556912076-8b724777127c?auto=format&fit=crop&w=1200&q=80',
+        restaurantName: 'Restaurante Prueba S.A.',
+        slogan: 'Datos de ejemplo — No es un local real',
+        story: 'Este restaurante es una demostración de ScanGo. Todos los datos son ficticios y se crearon solo para probar la portada antes del menú.',
+        values: [
+          { text: 'Demo', badgeClass: 'cover-value-demo' },
+          { text: 'Prueba', badgeClass: 'cover-value-prueba' },
+          { text: 'Ejemplo', badgeClass: 'cover-value-ejemplo' }
+        ],
+        status: { isOpen: true, reason: 'Abierto (demo)', badgeClass: 'open' },
+        ctaHref: '/m/demo-restaurante-prueba',
+        ctaText: 'Ver menú de demo →',
+        whatsappHref: 'https://wa.me/59899113030?text=Hola,%20vi%20la%20portada%20de%20demo%20y%20quiero%20pedir',
+        skipHref: '/m/demo-restaurante-prueba',
+        locations: [
+          { name: 'Sucursal Centro (demo)', address: 'Calle Falsa 123, Montevideo', phone: '+598 99 111 222', menuHref: '/m/demo-restaurante-prueba?branch=centro' },
+          { name: 'Sucursal Pocitos (demo)', address: 'Avenida Siempre Viva 456, Montevideo', phone: '+598 99 333 444', menuHref: '/m/demo-restaurante-prueba?branch=pocitos' }
+        ]
+      };
+
+      const html = renderCoverPage(demoVm, 'theme-emerald');
+
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600');
+      res.setHeader('ETag', '"demo-cover-v1"');
+      res.send(html);
+      return;
+    } catch (e) {
+      console.error('[CoverPage] Error renderizando demo:', e.message);
+      return res.redirect(302, `/m/${slug}`);
     }
-
-    const demoVm = {
-      slug: 'demo-restaurante-prueba',
-      canonical: '/m/demo-restaurante-prueba',
-      title: 'Restaurante Prueba S.A. — Portada · ScanGo (DEMO)',
-      description: 'Este es un restaurante de ejemplo con datos falsos. No es un local real.',
-      noindex: true,
-      coverImage: 'https://images.unsplash.com/photo-1556912076-8b724777127c?auto=format&fit=crop&w=1200&q=80',
-      restaurantName: 'Restaurante Prueba S.A.',
-      slogan: 'Datos de ejemplo — No es un local real',
-      story: 'Este restaurante es una demostración de ScanGo. Todos los datos son ficticios y se crearon solo para probar la portada antes del menú.',
-      values: [
-        { text: 'Demo', badgeClass: 'cover-value-demo' },
-        { text: 'Prueba', badgeClass: 'cover-value-prueba' },
-        { text: 'Ejemplo', badgeClass: 'cover-value-ejemplo' }
-      ],
-      status: { isOpen: true, reason: 'Abierto (demo)', badgeClass: 'open' },
-      ctaHref: '/m/demo-restaurante-prueba',
-      ctaText: 'Ver menú de demo →',
-      whatsappHref: 'https://wa.me/59899113030?text=Hola,%20vi%20la%20portada%20de%20demo%20y%20quiero%20pedir',
-      skipHref: '/m/demo-restaurante-prueba',
-      locations: [
-        { name: 'Sucursal Centro (demo)', address: 'Calle Falsa 123, Montevideo', phone: '+598 99 111 222', menuHref: '/m/demo-restaurante-prueba?branch=centro' },
-        { name: 'Sucursal Pocitos (demo)', address: 'Avenida Siempre Viva 456, Montevideo', phone: '+598 99 333 444', menuHref: '/m/demo-restaurante-prueba?branch=pocitos' }
-      ]
-    };
-
-    const html = renderCoverPage(demoVm, 'theme-emerald');
-
-    res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600');
-    res.setHeader('ETag', '"demo-cover-v1"');
-    res.send(html);
-    return;
   }
 
   try {
