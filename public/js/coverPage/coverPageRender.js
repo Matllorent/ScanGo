@@ -7,7 +7,7 @@
  * Importable en Node para tests.
  */
 
-const escapeHtml = require('../utils/escapeHtmlBrowser');
+import { escapeHtml } from '../utils/escapeHtmlBrowser.js';
 
 // ── Seleccionar elementos del DOM ───────────────────────────────────────
 
@@ -220,8 +220,4 @@ function clearCoverPage() {
   delete document.body.dataset.coverRendered;
 }
 
-module.exports = {
-  renderCoverPage,
-  clearCoverPage,
-  _create
-};
+export { renderCoverPage, clearCoverPage, _create };

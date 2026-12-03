@@ -6,7 +6,7 @@
  */
 
 // Mapeo de temas de ScanGo a clases CSS de portada
-const THEME_MAP = {
+export const THEME_MAP = {
   // Clásicos
   'classic': 'theme-classic',
   'emerald': 'theme-emerald',
@@ -47,13 +47,8 @@ const THEME_MAP = {
  * @param {string|null|undefined} theme - tema del restaurante
  * @returns {string} - clase CSS (ej: theme-emerald)
  */
-function resolveCoverPageTheme(theme) {
+export function resolveCoverPageTheme(theme) {
   if (!theme || typeof theme !== 'string') return 'theme-emerald';
   const clean = theme.trim().toLowerCase();
   return THEME_MAP[clean] || 'theme-emerald';
 }
-
-module.exports = {
-  resolveCoverPageTheme,
-  THEME_MAP
-};
