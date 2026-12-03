@@ -45,6 +45,8 @@ const discoveryRouter = require('./routes/discovery');
 const publicRouter = require('./routes/public');
 const accountRouter = require('./routes/account');
 const reservationsRouter = require('./routes/reservations');
+const coverPageRouter = require('./routes/coverPage');
+const coverPageStudioRouter = require('./routes/studio/coverPage');
 const billingDunningRouter = require('./cron/billing-dunning');
 const telemetryRetentionRouter = require('./cron/telemetry-retention');
 const seoAuditCronRouter = require('./cron/seo-audit');
@@ -394,6 +396,8 @@ app.use('/api/ai', aiRouter);
 // Mismo parser amplio que /api/ai: POST /ai-import recibe páginas
 // escaneadas en base64 (ver dispatcher global de límites).
 app.use('/api/studio/ai-import', express.json({ limit: '25mb' }));
+// Portada de restaurante: rutas de Studio (van ANTES de studioRouter para que Express las matchee primero)
+app.use('/api/studio/cover-page', coverPageStudioRouter);
 app.use('/api/studio', studioRouter);
 app.use('/api/staff', staffRouter);
 app.use('/api/webhooks', webhooksRouter);
@@ -434,6 +438,9 @@ app.use('/api', healthRouter);
 app.use('/api', (req, res) => {
   return errorResponse(res, 'Ruta de API no encontrada', 404, null, 'NOT_FOUND');
 });
+
+// Portada pública de restaurante: /r/:slug → sirve la portada SSR o redirige al menú
+app.use('/r', coverPageRouter);
 
 // Fallback 404 (rutas NO-API sin match): en Vercel el CDN sirve public/404.html
 // automáticamente, pero en Express el default es un "Cannot GET" feo. Servimos
