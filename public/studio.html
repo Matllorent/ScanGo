@@ -1917,7 +1917,7 @@
                 <div class="studio-header">
                   <span>Configuración de portada</span>
                   <label class="toggle">
-                    <input type="checkbox" id="cover-toggle-enabled" onchange="coverPageEditor.toggleEnabled(this.checked)">
+                    <input type="checkbox" id="cover-toggle-enabled" data-js-change="coverPageEditor.toggleEnabled|this.checked">
                     <span style="margin-left:0.5rem;font-weight:600;">Activar portada</span>
                   </label>
                 </div>
@@ -1925,19 +1925,19 @@
                 <form id="cover-form">
                   <div class="form-group">
                     <label class="form-label">Foto de portada</label>
-                    <input type="text" id="cover-input-image" class="form-input" placeholder="https://tu-dominio.com/cover.jpg" value="" oninput="coverPageEditor.updateField('coverImage', this.value)">
+                    <input type="text" id="cover-input-image" class="form-input" placeholder="https://tu-dominio.com/cover.jpg" value="" data-js-input="coverPageEditor.updateField|coverImage|this.value" aria-label="Foto de portada">
                     <div class="validation-msg" id="cover-msg-image"></div>
                   </div>
 
                   <div class="form-group">
                     <label class="form-label">Eslogan (máx. 80 caracteres)</label>
-                    <input type="text" id="cover-input-slogan" class="form-input" maxlength="80" value="" placeholder="Ej: Pastas artesanales desde 1952" oninput="coverPageEditor.updateField('slogan', this.value)">
+                    <input type="text" id="cover-input-slogan" class="form-input" maxlength="80" value="" placeholder="Ej: Pastas artesanales desde 1952" data-js-input="coverPageEditor.updateField|slogan|this.value" aria-label="Eslogan">
                     <div class="validation-msg" id="cover-msg-slogan"></div>
                   </div>
 
                   <div class="form-group">
                     <label class="form-label">Historia (máx. 500 caracteres)</label>
-                    <textarea class="form-textarea" id="cover-input-story" maxlength="500" oninput="coverPageEditor.updateField('story', this.value)"></textarea>
+                    <textarea class="form-textarea" id="cover-input-story" maxlength="500" data-js-input="coverPageEditor.updateField|story|this.value" aria-label="Historia"></textarea>
                   </div>
 
                   <div class="form-group">
@@ -1949,34 +1949,34 @@
 
                   <div class="form-group">
                     <label class="form-label">Texto del botón CTA</label>
-                    <input type="text" id="cover-input-cta" class="form-input" value="Ver menú y pedir" oninput="coverPageEditor.updateField('ctaText', this.value)">
+                    <input type="text" id="cover-input-cta" class="form-input" value="Ver menú y pedir" data-js-input="coverPageEditor.updateField|ctaText|this.value" aria-label="Texto del botón CTA">
                   </div>
 
                   <div class="form-group">
                     <label class="form-label">URL del CTA (opcional, ruta relativa como /m/slug?branch=x)</label>
-                    <input type="text" id="cover-input-cta-url" class="form-input" value="" placeholder="/m/mi-slug" oninput="coverPageEditor.updateField('ctaUrl', this.value)">
+                    <input type="text" id="cover-input-cta-url" class="form-input" value="" placeholder="/m/mi-slug" data-js-input="coverPageEditor.updateField|ctaUrl|this.value" aria-label="URL del CTA">
                   </div>
 
                   <div class="toggle-group">
                     <label class="toggle">
-                      <input type="checkbox" id="cover-toggle-hours" checked onchange="coverPageEditor.updateField('showHours', this.checked)">
+                      <input type="checkbox" id="cover-toggle-hours" checked data-js-change="coverPageEditor.updateField|showHours|this.checked">
                       <span>Mostrar estado abierto/cerrado (dinámico)</span>
                     </label>
                     <label class="toggle">
-                      <input type="checkbox" id="cover-toggle-whatsapp" checked onchange="coverPageEditor.updateField('showWhatsApp', this.checked)">
+                      <input type="checkbox" id="cover-toggle-whatsapp" checked data-js-change="coverPageEditor.updateField|showWhatsApp|this.checked">
                       <span>Mostrar botón de WhatsApp</span>
                     </label>
                     <label class="toggle">
-                      <input type="checkbox" id="cover-toggle-locations" checked onchange="coverPageEditor.updateField('showLocations', this.checked)">
+                      <input type="checkbox" id="cover-toggle-locations" checked data-js-change="coverPageEditor.updateField|showLocations|this.checked">
                       <span>Mostrar sucursales</span>
                     </label>
                     <label class="toggle">
-                      <input type="checkbox" id="cover-toggle-noindex" onchange="coverPageEditor.updateField('noindex', this.checked)">
+                      <input type="checkbox" id="cover-toggle-noindex" data-js-change="coverPageEditor.updateField|noindex|this.checked">
                       <span>No indexar en Google (noindex)</span>
                     </label>
                   </div>
 
-                  <button type="button" id="cover-btn-save" class="btn-save" onclick="coverPageEditor.save()">Publicar portada</button>
+                  <button type="button" id="cover-btn-save" class="btn-save" data-js-click="coverPageEditor.save">Publicar portada</button>
                   <p id="cover-msg-save" class="cover-msg"></p>
                   <p class="cover-hint">La portada se actualiza al instante en <code id="cover-hint-url"></code></p>
                 </form>

@@ -6,8 +6,6 @@
  * Cero on*=, usa data-js-* + dom-bindings.
  */
 
-import { initCoverPage } from '../menu/coverPage/coverPage.js';
-
 // ── Estado del editor ───────────────────────────────────────────────────
 let state = {
   enabled: false,

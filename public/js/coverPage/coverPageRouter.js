@@ -135,7 +135,7 @@ function extractSlugFromPath(pathname) {
   return match ? match[1] : null;
 }
 
-module.exports = {
+export {
   runRouter,
   resolveSkipTarget,
   isCoverSkipped,

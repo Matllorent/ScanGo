@@ -121,4 +121,3 @@ if (typeof window !== 'undefined') {
 }
 
 export default coverPage;
-export { coverPage, initCoverPage as default };
