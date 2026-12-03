@@ -20,14 +20,15 @@ const router = express.Router();
 
 // SEO & OpenGraph Dynamic Public Menu Route
 router.get('/:slug', async (req, res) => {
-  const slug = (req.params.slug || '').toLowerCase();
-  // Demos por rubro: se resuelven sin DB (in-memory, siempre online).
-  let restaurant = db.findRestaurantBySlug(slug);
-  if (!restaurant) restaurant = await db.lazyLoadRestaurant(slug);
-  restaurant = restaurant || getDemoRestaurant(slug);
-  const menuHtmlPath = path.join(PUBLIC_DIR, 'menu.html');
+  try {
+    const slug = (req.params.slug || '').toLowerCase();
+    // Demos por rubro: se resuelven sin DB (in-memory, siempre online).
+    let restaurant = db.findRestaurantBySlug(slug);
+    if (!restaurant) restaurant = await db.lazyLoadRestaurant(slug);
+    restaurant = restaurant || getDemoRestaurant(slug);
+    const menuHtmlPath = path.join(PUBLIC_DIR, 'menu.html');
 
-  if (fs.existsSync(menuHtmlPath) && restaurant) {
+    if (fs.existsSync(menuHtmlPath) && restaurant) {
     let html = fs.readFileSync(menuHtmlPath, 'utf8');
     const appUrl = (process.env.APP_URL || 'https://scango.uy').replace(/\/+$/, '');
     const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({
@@ -296,6 +297,16 @@ router.get('/:slug', async (req, res) => {
   }
 
   res.sendFile(menuHtmlPath, SEND_FILE_OPTIONS);
+  } catch (e) {
+    // Fall-open: si algo falla en el SSR del menú, servir el HTML estático
+    // en lugar de error 500, para que el comensal siempre vea algo.
+    console.error('[MenuSSR] Error renderizando /m/:slug:', e.message);
+    try {
+      res.sendFile(menuHtmlPath, SEND_FILE_OPTIONS);
+    } catch {
+      res.status(500).send('Error interno');
+    }
+  }
 });
 
 module.exports = router;
