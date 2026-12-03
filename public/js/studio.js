@@ -244,6 +244,7 @@ import {
 } from './studio/dishEditor.js';
 
 import { switchTab as switchTabMod } from './studio/ui/tabs.js';
+import { initCoverPageEditor } from './studio/coverPageEditor.js';
 import { classifyGoogleReviewLink as classifyGoogleReviewLinkMod, buildReviewLink as buildReviewLinkMod } from './studio/googleReview.js';
 import { showConfirmDialog, closeConfirmDialog } from './studio/ui/confirmDialog.js';
 import { showSaveFeedback } from './studio/ui/saveFeedback.js';
@@ -2368,6 +2369,17 @@ export function switchTab(tabId, btn) {
   if (tabId === 'reservas') loadReservationsMod();
   if (tabId === 'notifications') { loadNotificationEvents(); loadRecentOrders(); }
   else { stopOrdersPolling(); }
+  if (tabId === 'coverpage') {
+    (async () => {
+      try {
+        const res = await fetch('/api/studio/cover-page');
+        if (res.ok) {
+          const data = await res.json();
+          initCoverPageEditor({ slug: restaurant?.slug || '', initialState: data.coverPage || {} });
+        }
+      } catch { /* silent */ }
+    })();
+  }
 }
 
 export function loadAnalytics() { loadAnalyticsMod(restaurant); }

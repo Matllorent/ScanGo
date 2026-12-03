@@ -23,6 +23,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <link rel="stylesheet" href="/css/studio.css">
   <link rel="stylesheet" href="/css/helpTooltips.css">
+  <link rel="stylesheet" href="/css/coverPage.css">
 </head>
 <body>
 
@@ -164,6 +165,10 @@
         <button class="tab-btn" data-js-click="switchTab|staff" title="Equipo — Mozos, cocina y QR de turno">
           <span class="tab-icon">👥</span>
           <span>Equipo</span>
+        </button>
+        <button class="tab-btn" data-js-click="switchTab|coverpage" title="Portada — Página de presentación antes del menú">
+          <span class="tab-icon">📄</span>
+          <span>Portada</span>
         </button>
       </nav>
 
@@ -1904,6 +1909,91 @@
           </div>
         </div>
 
+        <!-- TAB: PORTADA DEL RESTAURANTE -->
+        <div id="tab-coverpage" class="tab-pane" hidden>
+          <div class="form-section">
+            <div class="cover-editor-wrap">
+              <div class="cover-editor-form">
+                <div class="studio-header">
+                  <span>Configuración de portada</span>
+                  <label class="toggle">
+                    <input type="checkbox" id="cover-toggle-enabled" onchange="coverPageEditor.toggleEnabled(this.checked)">
+                    <span style="margin-left:0.5rem;font-weight:600;">Activar portada</span>
+                  </label>
+                </div>
+
+                <form id="cover-form">
+                  <div class="form-group">
+                    <label class="form-label">Foto de portada</label>
+                    <input type="text" id="cover-input-image" class="form-input" placeholder="https://tu-dominio.com/cover.jpg" value="" oninput="coverPageEditor.updateField('coverImage', this.value)">
+                    <div class="validation-msg" id="cover-msg-image"></div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label">Eslogan (máx. 80 caracteres)</label>
+                    <input type="text" id="cover-input-slogan" class="form-input" maxlength="80" value="" placeholder="Ej: Pastas artesanales desde 1952" oninput="coverPageEditor.updateField('slogan', this.value)">
+                    <div class="validation-msg" id="cover-msg-slogan"></div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label">Historia (máx. 500 caracteres)</label>
+                    <textarea class="form-textarea" id="cover-input-story" maxlength="500" oninput="coverPageEditor.updateField('story', this.value)"></textarea>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label">Valores / pilares (máx. 3)</label>
+                    <div id="cover-values-container" class="cover-values-chips">
+                      <!-- Chips renderados por JS -->
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label">Texto del botón CTA</label>
+                    <input type="text" id="cover-input-cta" class="form-input" value="Ver menú y pedir" oninput="coverPageEditor.updateField('ctaText', this.value)">
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label">URL del CTA (opcional, ruta relativa como /m/slug?branch=x)</label>
+                    <input type="text" id="cover-input-cta-url" class="form-input" value="" placeholder="/m/mi-slug" oninput="coverPageEditor.updateField('ctaUrl', this.value)">
+                  </div>
+
+                  <div class="toggle-group">
+                    <label class="toggle">
+                      <input type="checkbox" id="cover-toggle-hours" checked onchange="coverPageEditor.updateField('showHours', this.checked)">
+                      <span>Mostrar estado abierto/cerrado (dinámico)</span>
+                    </label>
+                    <label class="toggle">
+                      <input type="checkbox" id="cover-toggle-whatsapp" checked onchange="coverPageEditor.updateField('showWhatsApp', this.checked)">
+                      <span>Mostrar botón de WhatsApp</span>
+                    </label>
+                    <label class="toggle">
+                      <input type="checkbox" id="cover-toggle-locations" checked onchange="coverPageEditor.updateField('showLocations', this.checked)">
+                      <span>Mostrar sucursales</span>
+                    </label>
+                    <label class="toggle">
+                      <input type="checkbox" id="cover-toggle-noindex" onchange="coverPageEditor.updateField('noindex', this.checked)">
+                      <span>No indexar en Google (noindex)</span>
+                    </label>
+                  </div>
+
+                  <button type="button" id="cover-btn-save" class="btn-save" onclick="coverPageEditor.save()">Publicar portada</button>
+                  <p id="cover-msg-save" class="cover-msg"></p>
+                  <p class="cover-hint">La portada se actualiza al instante en <code id="cover-hint-url"></code></p>
+                </form>
+              </div>
+
+              <div class="cover-editor-preview">
+                <div class="preview-header">
+                  <span style="font-size:11px;color:var(--text-dim);font-weight:600;">Vista previa en vivo</span>
+                </div>
+                <div id="cover-preview-container" class="cover-preview-container">
+                  <!-- Preview renderizado por JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Legal & Compliance Footer in Studio (Google Play & Privacy Policies) -->
         <div style="padding: 14px 16px; border-top: 1px solid var(--border); font-size: 10px; color: var(--text-dim); display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; background: rgba(0,0,0,0.15);">
           <a href="/privacidad.html" target="_blank" rel="noopener" style="color: var(--text-dim); text-decoration: none;" data-js-mouseover-style-color="#fff" data-js-mouseout-style-color="var(--text-dim)">Privacidad</a> •
@@ -2756,5 +2846,6 @@
   <script type="module" src="/js/studio.js"></script>
 
   <script src="/js/dom-bindings.js"></script>
+  <script type="module" src="/js/studio/coverPageEditor.js"></script>
 </body>
 </html>

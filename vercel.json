@@ -249,6 +249,10 @@
       "dest": "/api/index.js"
     },
     {
+      "src": "/r/(.*)",
+      "dest": "/api/index.js"
+    },
+    {
       "src": "/(.*)",
       "dest": "/public/$1"
     }
