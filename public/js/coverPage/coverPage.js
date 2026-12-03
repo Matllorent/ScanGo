@@ -118,6 +118,12 @@ const coverPage = {
 
 if (typeof window !== 'undefined') {
   window.coverPage = coverPage;
+  // Auto-inicializar la portada al cargar la página /r/:slug.
+  // Ejecuta el router del cliente (saltar si hay ?mesa/?table/?pedir o ya se vio),
+  // obtiene el VM y renderiza con listeners de skip/CTA.
+  window.addEventListener('DOMContentLoaded', () => {
+    initCoverPage();
+  });
 }
 
 export default coverPage;

@@ -73,6 +73,7 @@ function renderCoverPage(vm, themeClass = 'theme-emerald') {
   <title>${escapeHtml(vm.title)}</title>
   <link rel="canonical" href="${escapeHtml(vm.canonical)}">
   <link rel="stylesheet" href="/css/coverPage.css">
+  <script type="module" src="/js/coverPage/coverPage.js"></script>
 </head>
 <body>
   <a href="${escapeHtml(vm.skipHref)}" class="cover-skip">Saltar al menú</a>
