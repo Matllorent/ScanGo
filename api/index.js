@@ -118,7 +118,15 @@ app.use((req, res, next) => {
 // respuestas se comprimen cuando el cliente envía Accept-Encoding. No hay
 // streaming/SSE en el proyecto, así que no hay conflicto con Content-Encoding.
 // threshold por defecto de compression (1KB): bodies más chicos no se comprimen.
-app.use(compression());
+// Compresión HTTP (gzip/brotli) para respuestas JSON de API.
+app.use((req, res, next) => {
+  try {
+    compression()(req, res, next);
+  } catch (e) {
+    console.error('[Compression] Error:', e.message);
+    next();
+  }
+});
 
 // CORS con allowlist explícita (fail-closed en producción): APP_URL,
 // PUBLIC_URL, ADMIN_URL y LANDING_URL (aceptan listas separadas por coma) +
@@ -138,11 +146,32 @@ function corsOrigin(origin, callback) {
   }
   return callback(null, false);
 }
-app.use(cors({ origin: corsOrigin, credentials: true }));
-app.use(cookieParser());
+app.use((req, res, next) => {
+  try {
+    cors({ origin: corsOrigin, credentials: true })(req, res, next);
+  } catch (e) {
+    console.error('[CORS] Error:', e.message);
+    next();
+  }
+});
+app.use((req, res, next) => {
+  try {
+    cookieParser()(req, res, next);
+  } catch (e) {
+    console.error('[CookieParser] Error:', e.message);
+    next();
+  }
+});
 // Anti-CSRF en profundidad: mutaciones con cookie de sesión exigen Origin
 // propio cuando el browser lo envía (ver api/middleware/originCheck.js).
-app.use(require('./middleware/originCheck'));
+app.use((req, res, next) => {
+  try {
+    require('./middleware/originCheck')(req, res, next);
+  } catch (e) {
+    console.error('[OriginCheck] Error:', e.message);
+    next();
+  }
+});
 // Límite global chico (1mb). Los payloads grandes (fotos base64 del import con
 // IA) usan el parser de 25mb solo en /api/studio/ai-import y /api/ai/* — ver
 // el dispatcher de abajo y los mounts explícitos antes de cada router.
@@ -155,11 +184,29 @@ function isLargePayloadPath(pathname) {
 }
 app.use((req, res, next) => {
   if (req.method !== 'GET' && req.method !== 'HEAD' && isLargePayloadPath(req.path || '')) {
-    return jsonLargeLimit(req, res, next);
+    try {
+      jsonLargeLimit(req, res, next);
+    } catch (e) {
+      console.error('[JSON large] Error:', e.message);
+      next();
+    }
+  } else {
+    try {
+      jsonStandardLimit(req, res, next);
+    } catch (e) {
+      console.error('[JSON std] Error:', e.message);
+      next();
+    }
   }
-  return jsonStandardLimit(req, res, next);
 });
-app.use(express.urlencoded({ extended: true, limit: '1mb' }));
+app.use((req, res, next) => {
+  try {
+    express.urlencoded({ extended: true, limit: '1mb' })(req, res, next);
+  } catch (e) {
+    console.error('[Urlencoded] Error:', e.message);
+    next();
+  }
+});
 
 app.use(async (req, res, next) => {
   if ((!req.path.startsWith('/api/') && !req.path.startsWith('/m/')) ||
@@ -167,15 +214,18 @@ app.use(async (req, res, next) => {
     return next();
   }
 
-  // db.ready con timeout: si la hidratación de Supabase se cuelga, no dejamos
-  // que el request se quede para siempre (Vercel devolvería 500 por timeout).
-  const readiness = await Promise.race([
-    db.ready,
-    new Promise((_, reject) => setTimeout(() => reject(new Error('DB ready timeout')), 8000))
-  ]).catch(err => {
+  // db.ready con timeout de 5s: si la hidratación de Supabase se cuelga,
+  // no dejamos que el request se quede para siempre (Vercel devolvería 500 por timeout).
+  let readiness;
+  try {
+    readiness = await Promise.race([
+      db.ready,
+      new Promise((_, reject) => setTimeout(() => reject(new Error('DB ready timeout')), 5000))
+    ]);
+  } catch (err) {
     console.warn('[DB] Readiness timeout/fallo, usando fallback:', err.message);
-    return { ready: true, mode: 'json-fallback', error: err.message };
-  });
+    readiness = { ready: true, mode: 'json-fallback', error: err.message };
+  }
 
   if (!readiness?.ready) {
     return res.status(503).json({
@@ -466,6 +516,19 @@ app.use((req, res) => {
 
 // Mount Global Error Handler Middleware
 app.use(errorHandler);
+
+// Handlers globales de errores no capturados: evitan que el proceso
+// se cuelgue silenciosamente en Vercel (FUNCTION_INVOCATION_FAILED).
+process.on('uncaughtException', (err) => {
+  console.error('[UNCAUGHT_EXCEPTION]', err.message);
+  console.error(err.stack);
+  sentry.captureException(err, { level: 'fatal' });
+});
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('[UNHANDLED_REJECTION]', String(reason));
+  if (reason && reason.stack) console.error(reason.stack);
+  sentry.captureException(new Error(String(reason)), { level: 'error' });
+});
 
 // Fallback for direct node execution (not when imported or in Vercel Serverless)
 if (require.main === module) {
