@@ -102,7 +102,16 @@ app.use(requestIdMiddleware);
 // Security headers: ver api/utils/securityHeaders.js (única fuente de verdad;
 // en producción Vercel aplica los mismos a los estáticos vía vercel.json).
 app.disable('x-powered-by');
-app.use(securityHeaders.securityHeadersMiddleware);
+// Security headers con try/catch: si algo falla al calcular la CSP
+// (p.ej. lectura de archivos inline para hashes), no rompe toda la app.
+app.use((req, res, next) => {
+  try {
+    securityHeaders.securityHeadersMiddleware(req, res, next);
+  } catch (e) {
+    console.error('[SecurityHeaders] Error:', e.message);
+    next();
+  }
+});
 
 // Compresión HTTP (gzip/brotli) para respuestas JSON de API. Va después de
 // los headers de seguridad y antes de los routers/body-parser: todas las
@@ -158,19 +167,24 @@ app.use(async (req, res, next) => {
     return next();
   }
 
-  try {
-    const readiness = await db.ready;
-    if (!readiness?.ready) {
-      return res.status(503).json({
-        success: false,
-        error: 'La persistencia no está disponible; intenta nuevamente en unos instantes.',
-        code: 'DATABASE_NOT_READY'
-      });
-    }
-    return next();
-  } catch (error) {
-    return res.status(503).json({ success: false, error: 'La base de datos no está disponible.', code: 'DATABASE_NOT_READY' });
+  // db.ready con timeout: si la hidratación de Supabase se cuelga, no dejamos
+  // que el request se quede para siempre (Vercel devolvería 500 por timeout).
+  const readiness = await Promise.race([
+    db.ready,
+    new Promise((_, reject) => setTimeout(() => reject(new Error('DB ready timeout')), 8000))
+  ]).catch(err => {
+    console.warn('[DB] Readiness timeout/fallo, usando fallback:', err.message);
+    return { ready: true, mode: 'json-fallback', error: err.message };
+  });
+
+  if (!readiness?.ready) {
+    return res.status(503).json({
+      success: false,
+      error: 'La persistencia no está disponible; intenta nuevamente en unos instantes.',
+      code: 'DATABASE_NOT_READY'
+    });
   }
+  return next();
 });
 
 
