@@ -271,12 +271,15 @@ router.get('/:slug', async (req, res) => {
     // escapeHtml() (ogTags, title) o por safeJsonLd (JSON.stringify + escape de <>& y \u2028\u2029);
     // la base `html` es el template estático de menu.html, sin interpolación de usuario.
     // CSP estricto del menú público (/m/*): sin 'unsafe-inline' en script-src ni
-    // script-src-attr (todo handler vía data-js-* + dom-bindings.js). El resto de
-    // headers ya vienen del middleware securityHeaders.
-    res.setHeader(
-      'Content-Security-Policy',
-      securityHeaders.getSecurityHeaders({ strictMenu: true })['Content-Security-Policy']
-    );
+    // script-src-attr (todo handler vía data-js-* + dom-bindings.js).
+    let cspValue = '';
+    try {
+      cspValue = securityHeaders.getSecurityHeaders({ strictMenu: true })['Content-Security-Policy'] || '';
+    } catch (cspErr) {
+      console.error('[MenuSSR] CSP error:', cspErr.message);
+      cspValue = "default-src 'self'; script-src-attr 'none'";
+    }
+    res.setHeader('Content-Security-Policy', cspValue);
     // ETag + CDN cache del SSR público: revalidación barata para crawlers/CDN
     // sin cambiar contenido ni CSP. La clave incluye updatedAt/createdAt para
     // invalidar al editar la carta, MÁS subscription.updatedAt: un flip de
@@ -293,18 +296,23 @@ router.get('/:slug', async (req, res) => {
     // (WhatsApp, Telegram, Facebook, etc.) lean los OG tags con los caracteres
     // especiales (ú, •, —, etc.) correctamente y sin mojibake.
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    return res.send(html); // nosemgrep: javascript.express.security.audit.xss.direct-response-write.direct-response-write
+    const finalHtml = html || '<html><body>Menu no disponible</body></html>';
+    return res.send(finalHtml); // nosemgrep: javascript.express.security.audit.xss.direct-response-write.direct-response-write
   }
 
   res.sendFile(menuHtmlPath, SEND_FILE_OPTIONS);
   } catch (e) {
-    // Fall-open: si algo falla en el SSR del menú, servir el HTML estático
+    // Fall-open absoluto: si algo falla en el SSR del menú, servir HTML mínimo
     // en lugar de error 500, para que el comensal siempre vea algo.
     console.error('[MenuSSR] Error renderizando /m/:slug:', e.message);
     try {
-      res.sendFile(menuHtmlPath, SEND_FILE_OPTIONS);
+      if (!res.headersSent) {
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.status(200).send('<html><body><script>window.location.replace("/m/'+ (req.params.slug || '') +'");</script></body></html>');
+      }
     } catch {
-      res.status(500).send('Error interno');
+      // Último recurso
+      try { if (!res.headersSent) res.status(500).send('Error interno'); } catch {}
     }
   }
 });

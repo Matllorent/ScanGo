@@ -42,21 +42,28 @@ let cachedHashes = null;
 function computeInlineScriptHashes() {
   if (cachedHashes) return cachedHashes;
   const hashes = [];
-  if (!fs.existsSync(PUBLIC_DIR)) return hashes;
-  for (const file of fs.readdirSync(PUBLIC_DIR)) {
-    if (!file.endsWith('.html')) continue;
-    const raw = fs.readFileSync(path.join(PUBLIC_DIR, file), 'utf8');
-    const re = /<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/g;
-    let m;
-    while ((m = re.exec(raw))) {
-      if (/type=["']application\/[\w.+-]+["']/.test(m[1])) continue; // ld+json / json
-      const before = raw.slice(0, m.index);
-      const commentDepth = (before.match(/<!--/g) || []).length - (before.match(/-->/g) || []).length;
-      if (commentDepth > 0) continue; // dentro de un comentario HTML → no ejecuta
-      const body = m[2].replace(/\r\n/g, '\n').replace(/\r/g, '\n'); // como hace el browser
-      const hash = crypto.createHash('sha256').update(body, 'utf8').digest('base64');
-      hashes.push(`'sha256-${hash}'`);
+  try {
+    if (!fs.existsSync(PUBLIC_DIR)) return hashes;
+    for (const file of fs.readdirSync(PUBLIC_DIR)) {
+      if (!file.endsWith('.html')) continue;
+      const raw = fs.readFileSync(path.join(PUBLIC_DIR, file), 'utf8');
+      const re = /<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/g;
+      let m;
+      // Límite de seguridad: no más de 100 matches por archivo para evitar loops infinitos
+      let matchCount = 0;
+      while ((m = re.exec(raw)) && matchCount++ < 100) {
+        if (/type=["']application\/[\w.+-]+["']/.test(m[1])) continue; // ld+json / json
+        const before = raw.slice(0, m.index);
+        const commentDepth = (before.match(/<!--/g) || []).length - (before.match(/-->/g) || []).length;
+        if (commentDepth > 0) continue; // dentro de un comentario HTML → no ejecuta
+        const body = m[2].replace(/\r\n/g, '\n').replace(/\r/g, '\n'); // como hace el browser
+        const hash = crypto.createHash('sha256').update(body, 'utf8').digest('base64');
+        hashes.push(`'sha256-${hash}'`);
+      }
     }
+  } catch (e) {
+    console.error('[SecurityHeaders] computeInlineScriptHashes error:', e.message);
+    // Retorna lo que se pudo calcular hasta ahora
   }
   cachedHashes = hashes;
   return hashes;
