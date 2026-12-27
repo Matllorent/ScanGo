@@ -1,7 +1,14 @@
 require('dotenv').config();
 
-// Validar variables de entorno críticas antes de arrancar
-require('../scripts/validate-env');
+// Validar variables de entorno críticas antes de arrancar. validateEnv()
+// solo reporta (nunca process.exit: al requerirlo acá, el exit del script
+// mataba la función serverless antes de crear la app). En producción los
+// errores bloquean el arranque con un throw legible en los logs.
+const { validateEnv } = require('../scripts/validate-env');
+const envValidation = validateEnv();
+if (process.env.NODE_ENV === 'production' && envValidation.errors.length > 0) {
+  throw new Error(`Variables de entorno inválidas en producción: ${envValidation.errors.join('; ')}`);
+}
 
 const express = require('express');
 const cors = require('cors');

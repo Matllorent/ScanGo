@@ -100,29 +100,41 @@ if (process.env.USER_FRESH_TTL_MS && !/^\d+$/.test(process.env.USER_FRESH_TTL_MS
 }
 
 // ── Reporte ─────────────────────────────────────────────────────────────────
-let hasOutput = false;
+// validateEnv() solo reporta y devuelve { errors, warnings }: NUNCA hace
+// process.exit(). Al ser requerido desde api/index.js, salir ahí mataba el
+// proceso antes de crear la app (en Vercel: FUNCTION_INVOCATION_FAILED en
+// todo /api/*, /m/* y /r/*, con lo estático andando). El exit vive solo en
+// el bloque CLI de abajo (require.main === module), así
+// `node scripts/validate-env.js` conserva su semántica de script.
+function validateEnv() {
+  let hasOutput = false;
 
-if (warnings.length > 0) {
-  hasOutput = true;
-  console.log('\n⚠️  Advertencias de entorno:');
-  for (const w of warnings) console.log(`   • ${w}`);
+  if (warnings.length > 0) {
+    hasOutput = true;
+    console.log('\n⚠️  Advertencias de entorno:');
+    for (const w of warnings) console.log(`   • ${w}`);
+  }
+
+  if (errors.length > 0) {
+    hasOutput = true;
+    console.log('\n❌ Errores de entorno:');
+    for (const e of errors) console.log(`   • ${e}`);
+  }
+
+  if (!hasOutput) {
+    console.log('✅ Variables de entorno OK');
+  } else if (errors.length > 0) {
+    console.log('\n🛑 Arranque bloqueado por errores de entorno.');
+  } else {
+    console.log('\n✅ Variables de entorno OK (con advertencias).');
+  }
+
+  return { errors: [...errors], warnings: [...warnings] };
 }
 
-if (errors.length > 0) {
-  hasOutput = true;
-  console.log('\n❌ Errores de entorno:');
-  for (const e of errors) console.log(`   • ${e}`);
+if (require.main === module) {
+  const { errors: cliErrors } = validateEnv();
+  process.exit(cliErrors.length > 0 ? 1 : 0);
 }
 
-if (!hasOutput) {
-  console.log('✅ Variables de entorno OK');
-  process.exit(0);
-}
-
-if (errors.length > 0) {
-  console.log('\n🛑 Arranque bloqueado por errores de entorno.');
-  process.exit(1);
-}
-
-console.log('\n✅ Variables de entorno OK (con advertencias).');
-process.exit(0);
+module.exports = { validateEnv };
