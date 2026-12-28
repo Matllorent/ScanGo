@@ -2817,20 +2817,176 @@
       text-align: center;
     }
 
+    /* ============================================================
+       FOOTBALL — La cancha (bar de fútbol / hamburguesería futbolera).
+       El fondo ES el campo: franjas de corte verticales + línea de medio
+       campo y círculo central en tiza, sobre verde césped. Las cards son
+       BLANCAS (papel del menú impreso sobre el pasto) con tinta oscura, y
+       el acento es el naranja del botón “+ Agregar”. Rediseño dic-2026
+       (antes: paleta oscura genérica sin morfología). La firma completa
+       vive en layout-classic (pairing del manifest); la cancha en sí se
+       pinta en todas las morfologías como fondo del tema.
+       ============================================================ */
     body.theme-football {
-      --bg-chalkboard: #0B1911;
-      --surface-card: #11281A;
-      --surface-card-hover: #193B26;
-      --chalk-gold: #E0E722;
-      --chalk-green: #25D366;
-      --chalk-muted: #D3EBD9;
-      --border-chalk: rgba(224, 231, 34, 0.28);
-      --border-gold: rgba(224, 231, 34, 0.58);
-      background-color: #0B1911;
-      background-image:
-        radial-gradient(circle at 50% 50%, transparent 80px, rgba(255,255,255,0.025) 81px, rgba(255,255,255,0.025) 83px, transparent 84px),
-        linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 60px;
+      --bg-chalkboard: #14532D;
+      --surface-card: #FFFFFF;
+      --surface-card-hover: #F2F7F2;
+      --chalk-gold: #F97316;
+      --chalk-gold-dim: rgba(249, 115, 22, 0.12);
+      --chalk-gold-ink: #C2410C;
+      --chalk-green: #16A34A;
+      --chalk-white: #14261A;
+      --chalk-muted: #3E5546;
+      --chalk-dim: #5C7263;
+      --border-chalk: rgba(20, 38, 26, 0.14);
+      --border-gold: rgba(249, 115, 22, 0.45);
+      background:
+        radial-gradient(circle at 50% 190px, transparent 116px, rgba(255, 255, 255, 0.20) 117px, rgba(255, 255, 255, 0.20) 121px, transparent 122px),
+        linear-gradient(90deg, transparent calc(50% - 1px), rgba(255, 255, 255, 0.22) calc(50% - 1px), rgba(255, 255, 255, 0.22) calc(50% + 1px), transparent calc(50% + 1px)),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 90px, rgba(0, 0, 0, 0.05) 90px 180px),
+        linear-gradient(180deg, #1E6B34 0%, #14532D 55%, #0C3B21 100%);
+      background-color: #14532D;
+    }
+    /* Footer viral sobre el césped: tinta clara (el --chalk-white del tema
+       es oscuro, para las cards blancas). */
+    body.theme-football .viral-footer,
+    body.theme-football .viral-footer a {
+      color: #EAF6EE;
+    }
+    /* Escuchar categoría flota sobre el césped (fuera de las cards): chip
+       blanco legible, no tinta naranja sobre verde. */
+    body.theme-football .btn-a11y-tts {
+      background: rgba(255, 255, 255, 0.94);
+      color: #14261A;
+      border: 1px solid rgba(20, 38, 26, 0.15);
+    }
+    /* ---- Firma morfológica football (SOLO layout-classic) ---- */
+    body.theme-football.layout-classic .menu-container {
+      background: transparent;
+      box-shadow: none;
+    }
+    /* Header de trasmisión: verde profundo con el título blanco en mayúsculas. */
+    body.theme-football.layout-classic .menu-header {
+      background: linear-gradient(90deg, #0B3D24 0%, #166534 62%, #15803D 100%);
+      border-bottom: 3px solid rgba(250, 204, 21, 0.85);
+      --chalk-white: #FFFFFF;
+      --chalk-muted: #CDEBD6;
+      --chalk-dim: #A7CDB4;
+    }
+    body.theme-football.layout-classic .restaurant-title {
+      color: #FFFFFF;
+      font-family: 'Montserrat', system-ui, sans-serif;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+    body.theme-football.layout-classic .restaurant-slogan {
+      color: #CDEBD6;
+      font-family: 'Montserrat', system-ui, sans-serif;
+      font-weight: 600;
+    }
+    /* Chips del header blancos sobre el verde (como la píldora de carrito del
+       mockup):legibles y consistentes con las cards. */
+    body.theme-football.layout-classic .menu-header .meta-chip {
+      background: rgba(255, 255, 255, 0.94) !important;
+      color: #14261A !important;
+      border-color: transparent;
+    }
+    /* Modales sobre papel: inputs blancos (el base usa --bg-chalkboard, acá
+       verde oscuro, y el textarea quedaba negro verdoso sobre el modal). */
+    body.theme-football.layout-classic .modal-box input,
+    body.theme-football.layout-classic .modal-box textarea,
+    body.theme-football.layout-classic .modal-box select {
+      background: #FFFFFF;
+      color: #14261A;
+      border-color: rgba(20, 38, 26, 0.25);
+    }
+    /* Buscador blanco dentro de la barra de controles blanca. */
+    body.theme-football.layout-classic .search-box {
+      background: #FFFFFF;
+      border: 1px solid rgba(20, 38, 26, 0.18);
+      color: #14261A;
+    }
+    /* Banner promo con marco dorado, como el cartel del entretiempo. */
+    body.theme-football.layout-classic .menu-banner-hero {
+      border: 2px solid rgba(250, 204, 21, 0.9);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    /* Barra de categorías = cartel de estadio: franja verde plena. */
+    body.theme-football.layout-classic .category-title {
+      background: linear-gradient(90deg, #166534, #15803D);
+      color: #FFFFFF;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-family: 'Montserrat', system-ui, sans-serif;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      box-shadow: 0 4px 12px rgba(6, 32, 18, 0.35);
+    }
+    body.theme-football.layout-classic .category-title::before {
+      content: "";
+      display: inline-block;
+      width: 15px;
+      height: 15px;
+      margin-right: 10px;
+      vertical-align: -2px;
+      border-radius: 50%;
+      border: 1.5px solid #FFFFFF;
+      background: radial-gradient(circle at 50% 45%, #FFFFFF 0 3px, #14261A 4px 5px, #FFFFFF 6px);
+    }
+    body.theme-football.layout-classic .category-badge-count {
+      color: #CDEBD6;
+    }
+    /* Cards blancas sobre el pasto, precio en tinta, botón naranja pill. */
+    body.theme-football.layout-classic .dish-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(20, 38, 26, 0.10);
+      border-radius: 14px;
+      box-shadow: 0 6px 18px rgba(6, 32, 18, 0.28);
+    }
+    body.theme-football.layout-classic .dish-price {
+      color: #14261A;
+      font-weight: 800;
+    }
+    body.theme-football.layout-classic .dish-card .btn-add {
+      background: #F97316;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      width: auto;
+      height: 34px;
+      padding: 0 13px;
+      font-weight: 800;
+      box-shadow: 0 3px 8px rgba(194, 65, 12, 0.40);
+    }
+    body.theme-football.layout-classic .dish-badge {
+      background: rgba(22, 163, 74, 0.12);
+      border: 1px solid rgba(22, 163, 74, 0.40);
+      color: #15803D;
+      font-weight: 700;
+    }
+    /* Stickies blancos: controles y barra del carrito como franja de TV. */
+    body.theme-football.layout-classic .controls-wrapper {
+      background: rgba(255, 255, 255, 0.97);
+      border-bottom: 3px solid #166534;
+    }
+    body.theme-football.layout-classic .cat-pill.active {
+      background: #166534;
+      border-color: #166534;
+      color: #FFFFFF;
+    }
+    body.theme-football.layout-classic .floating-cart-bar {
+      background: #FFFFFF;
+      color: #14261A;
+      border-top: 3px solid #166534;
+      box-shadow: 0 -6px 20px rgba(6, 32, 18, 0.35);
+    }
+    body.theme-football.layout-classic #cartTotalBadge {
+      background: #F97316;
+      color: #FFFFFF;
     }
 
     /* ============================================================

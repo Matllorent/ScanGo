@@ -92,7 +92,7 @@ async function runTests() {
   // Los temas con firma propia viven SOLO como body.theme-X.layout-classic en
   // menu.css: fuera de classic la firma no existe y el combo se ve roto. El
   // pairing los empareja con classic y los selectores no ofrecen otra cosa.
-  assert.strictEqual(manifest.CLASSIC_ONLY_THEME_IDS.length, 11, '11 temas con firma solo-classic');
+  assert.strictEqual(manifest.CLASSIC_ONLY_THEME_IDS.length, 12, '12 temas con firma solo-classic (football dic-2026)');
   for (const id of manifest.CLASSIC_ONLY_THEME_IDS) {
     assert.deepStrictEqual(manifest.THEME_PAIRINGS[id], { layouts: ['classic'], preferred: 'classic' }, `${id}: emparejado solo con classic`);
     assert.strictEqual(manifest.resolveLayoutForTheme(id, 'stories'), 'classic', `${id}×stories → classic (su pareja)`);
@@ -117,7 +117,7 @@ async function runTests() {
   assert.strictEqual(manifest.resolveLayoutForTheme('classic-blanco', 'neon'), 'classic', 'classic-blanco×neon resuelve a classic (preferida intacta)');
   assert.strictEqual(manifest.resolveLayoutForTheme('ticket', 'neon'), 'classic', 'ticket×neon resuelve a classic');
   assert.ok(manifest.themeAllowsLayout('ticket', 'ticker'), 'ticket×ticker permitido (header papel corregido en CSS)');
-  console.log('✓ Pairing tema↔morfología: 11 firmas solo-classic + paletas libres + fallbacks sin inventar');
+  console.log('✓ Pairing tema↔morfología: 12 firmas solo-classic + paletas libres + fallbacks sin inventar');
 
   // ── 3) Espejo ESM generado: anti-drift byte a byte + arrays idénticos ─────
   const generated = fs.readFileSync(TARGET, 'utf8');

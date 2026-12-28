@@ -403,16 +403,7 @@ export const THEME_PAIRINGS = {
   },
   "football": {
     "layouts": [
-      "classic",
-      "bento",
-      "minimalist",
-      "neon",
-      "billboard",
-      "ticker",
-      "sticker",
-      "delivery",
-      "stories",
-      "brutalist"
+      "classic"
     ],
     "preferred": "classic"
   },

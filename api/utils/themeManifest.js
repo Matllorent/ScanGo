@@ -87,7 +87,7 @@ const THEME_IDS = [...CLASSIC_THEME_IDS, ...HELADERIA_THEME_IDS, ...PERFUMERY_TH
  * en menu.css (la cancha de basketball, las facetas de emerald, la doble sombra
  * de explosivo, el LED, la tipografía corrida de moderna…): fuera de classic
  * pierden su identidad y quedan paleta suelta sobre una estructura ajena.
- * Esos 11 temas quedan emparejados con classic y los selectores (probador de
+ * Esos 12 temas quedan emparejados con classic y los selectores (probador de
  * la demo, Studio) no ofrecen otra morfología para ellos; elegir uno de estos
  * temas con otra morfología activa resuelve a su pareja (classic).
  * El resto son paletas puras (su CSS no está scopeado a un layout): valen en
@@ -96,7 +96,7 @@ const THEME_IDS = [...CLASSIC_THEME_IDS, ...HELADERIA_THEME_IDS, ...PERFUMERY_TH
  * todas las morfologías, preferida classic: nunca inventa una restricción.
  */
 const CLASSIC_ONLY_THEME_IDS = [
-  'emerald', 'moderna', 'explosivo', 'basketball', 'nordico', 'fuego', 'burger', 'veggie',
+  'emerald', 'moderna', 'explosivo', 'basketball', 'football', 'nordico', 'fuego', 'burger', 'veggie',
   'perfu-farmacia', 'perfu-noir', 'perfu-oud'
 ];
 
