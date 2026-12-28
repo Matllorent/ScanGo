@@ -2840,11 +2840,18 @@
       --chalk-dim: #5C7263;
       --border-chalk: rgba(20, 38, 26, 0.14);
       --border-gold: rgba(249, 115, 22, 0.45);
+      /* Foto de pasto real tileada (512px, 87KB) bajo tinte verde + marcas de
+         cancha en CSS: la foto pone la textura, el tinte y las franjas de
+         corte disimulan la repetición y mantienen el contraste del mockup.
+         Fuente: «Green grass texture (Unsplash)» de Marc Wilnauer,
+         Wikimedia Commons, licencia CC0 (public/images/football-grass.jpg). */
       background:
         radial-gradient(circle at 50% 190px, transparent 116px, rgba(255, 255, 255, 0.20) 117px, rgba(255, 255, 255, 0.20) 121px, transparent 122px),
         linear-gradient(90deg, transparent calc(50% - 1px), rgba(255, 255, 255, 0.22) calc(50% - 1px), rgba(255, 255, 255, 0.22) calc(50% + 1px), transparent calc(50% + 1px)),
-        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 90px, rgba(0, 0, 0, 0.05) 90px 180px),
-        linear-gradient(180deg, #1E6B34 0%, #14532D 55%, #0C3B21 100%);
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 90px, rgba(0, 0, 0, 0.07) 90px 180px),
+        linear-gradient(180deg, rgba(20, 83, 45, 0.42) 0%, rgba(18, 77, 42, 0.50) 55%, rgba(10, 54, 29, 0.60) 100%),
+        url('/images/football-grass.jpg');
+      background-size: auto, auto, auto, auto, 512px 512px;
       background-color: #14532D;
     }
     /* Footer viral sobre el césped: tinta clara (el --chalk-white del tema

@@ -621,6 +621,8 @@ function runFrontendStructureTests() {
   const menuCssSrc = read('public/css/menu.css');
   assert.ok(/body\.layout-delivery \.controls-wrapper\s*\{[^}]*background:\s*rgba\(243, 244, 246, 0\.97\)/.test(menuCssSrc), 'delivery: controls-wrapper con fondo sólido (nada se ve a través del sticky)');
   assert.ok(!/body\.layout-delivery \.controls-wrapper\s*\{[^}]*background:\s*transparent/.test(menuCssSrc), 'delivery: sin fondo transparente en la barra sticky');
+  assert.ok(fs.existsSync(path.join(root, 'public', 'images', 'football-grass.jpg')), 'football: la textura de pasto existe como asset propio');
+  assert.ok(menuCssSrc.includes("url('/images/football-grass.jpg')"), 'football: el fondo usa la foto de pasto tileada (CC0)');
   console.log('✓ §I contenido fuera del sticky + delivery con fondo sólido (sin solapes al scrollear)');
   console.log('✓ Studio: hasPhoto definida + CSS del editor de portada (chips/wrap/preview)');
 
