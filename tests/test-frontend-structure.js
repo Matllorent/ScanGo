@@ -623,8 +623,8 @@ function runFrontendStructureTests() {
   assert.ok(!/body\.layout-delivery \.controls-wrapper\s*\{[^}]*background:\s*transparent/.test(menuCssSrc), 'delivery: sin fondo transparente en la barra sticky');
   assert.ok(fs.existsSync(path.join(root, 'public', 'images', 'football-grass.jpg')), 'football: la textura de pasto existe como asset propio');
   assert.ok(menuCssSrc.includes("url('/images/football-grass.jpg')"), 'football: el fondo usa la foto de pasto tileada (CC0)');
-  assert.ok(fs.existsSync(path.join(root, 'public', 'images', 'football-crowd.jpg')), 'football: la textura de tribuna existe como asset propio');
-  assert.ok(menuCssSrc.includes("url('/images/football-crowd.jpg')") && menuCssSrc.includes('@media (min-width: 1024px)'), 'football: gradas laterales solo en pantallas anchas (móvil = cancha sola)');
+  assert.ok(!menuCssSrc.includes('football-crowd'), 'football: SIN tribuna foto tileada (la repetición se veía fea; cancha sola)');
+  assert.ok(menuCssSrc.includes('body.theme-football footer'), 'football: footer legal con contraste sobre el césped');
   console.log('✓ §I contenido fuera del sticky + delivery con fondo sólido (sin solapes al scrollear)');
   console.log('✓ Studio: hasPhoto definida + CSS del editor de portada (chips/wrap/preview)');
 
