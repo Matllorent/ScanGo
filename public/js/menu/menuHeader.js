@@ -25,7 +25,7 @@ import { computeOpenStatus, getClosingCountdown } from './openStatus.js';
 // Morfologías y paletas: espejo ESM generado del manifest canónico del
 // backend (api/utils/themeManifest.js). La paridad la garantiza
 // tests/test-theme-manifest.js; jamás editar este listado a mano.
-import { LAYOUTS, LAYOUT_IDS, IMAGE_MODES, CLASSIC_THEME_IDS, HELADERIA_THEME_IDS, PERFUMERY_THEME_IDS } from './themeManifest.js';
+import { LAYOUTS, LAYOUT_IDS, IMAGE_MODES, CLASSIC_THEME_IDS, HELADERIA_THEME_IDS, PERFUMERY_THEME_IDS, THEME_PAIRINGS } from './themeManifest.js';
 
     // === Open / Closed Real-time Status Badge (fuera de renderHeader) ===
     // Extraído del header para poder re-ejecutarse SIN re-renderizar todo:
@@ -109,7 +109,6 @@ import { LAYOUTS, LAYOUT_IDS, IMAGE_MODES, CLASSIC_THEME_IDS, HELADERIA_THEME_ID
       if (morphParam && validLayouts.includes(morphParam)) {
         layout = morphParam;
       }
-      const layoutClass = validLayouts.includes(layout) ? `layout-${layout}` : 'layout-classic';
       const validThemes = [...CLASSIC_THEME_IDS, ...HELADERIA_THEME_IDS, ...PERFUMERY_THEME_IDS];
       // GATING por rubro (espejo del sanitizer): heladería SOLO viste sus 12
       // temas y perfumería SOLO sus 2 — si el dato viene con un theme de otro
@@ -141,6 +140,16 @@ import { LAYOUTS, LAYOUT_IDS, IMAGE_MODES, CLASSIC_THEME_IDS, HELADERIA_THEME_ID
         }
       }
       const themeClass = validThemes.includes(effectiveTheme) ? `theme-${effectiveTheme}` : (bizTypeForTheme === 'perfumery' ? 'theme-perfu-farmacia' : 'theme-emerald');
+      // PAIRING tema↔morfología (manifest): los temas con firma propia solo se
+      // diseñaron para classic — en otra morfología pierden su identidad. La
+      // resolución aplica SOLO en preview (?theme=/?morph=): un combo YA
+      // guardado por un dueño real no se reescribe solo (su menú se respeta
+      // tal cual; el pairing rige al elegir en el probador/Studio).
+      if ((themeParam || morphParam) && THEME_PAIRINGS[effectiveTheme]) {
+        const pairing = THEME_PAIRINGS[effectiveTheme];
+        if (!pairing.layouts.includes(layout)) layout = pairing.preferred;
+      }
+      const layoutClass = validLayouts.includes(layout) ? `layout-${layout}` : 'layout-classic';
       document.body.className = `${themeClass} font-${ctx.getRestaurantData().themeFont || 'serif'} ${layoutClass}`;
 
       // === MOTOR DE PLANTILLAS: modo de imagen + sizing por popularidad

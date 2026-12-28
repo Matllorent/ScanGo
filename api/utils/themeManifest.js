@@ -80,6 +80,33 @@ const PERFUMERY_THEME_IDS = [
 const LAYOUT_IDS = LAYOUTS.map((l) => l.id);
 const THEME_IDS = [...CLASSIC_THEME_IDS, ...HELADERIA_THEME_IDS, ...PERFUMERY_THEME_IDS];
 
+/**
+ * PAIRING tema ↔ morfología (dic-2026): cada tema visual se diseñó con una
+ * morfología que le queda bien, y ofrecerle cualquier otra ROMPE su firma.
+ * Los temas con morfología propia viven SOLO como `body.theme-X.layout-classic`
+ * en menu.css (la cancha de basketball, las facetas de emerald, la doble sombra
+ * de explosivo, el LED, la tipografía corrida de moderna…): fuera de classic
+ * pierden su identidad y quedan paleta suelta sobre una estructura ajena.
+ * Esos 11 temas quedan emparejados con classic y los selectores (probador de
+ * la demo, Studio) no ofrecen otra morfología para ellos; elegir uno de estos
+ * temas con otra morfología activa resuelve a su pareja (classic).
+ * El resto son paletas puras (su CSS no está scopeado a un layout): valen en
+ * las 10 morfologías y su preferida es classic — salvo neon-tokyo, que nació
+ * para el Nightbar. Tema desconocido (ids de evento fuera del manifest) ⇒
+ * todas las morfologías, preferida classic: nunca inventa una restricción.
+ */
+const CLASSIC_ONLY_THEME_IDS = [
+  'emerald', 'moderna', 'explosivo', 'basketball', 'nordico', 'fuego', 'burger', 'veggie',
+  'perfu-farmacia', 'perfu-noir', 'perfu-oud'
+];
+
+const THEME_PAIRINGS = {};
+for (const id of THEME_IDS) {
+  THEME_PAIRINGS[id] = CLASSIC_ONLY_THEME_IDS.includes(id)
+    ? { layouts: ['classic'], preferred: 'classic' }
+    : { layouts: [...LAYOUT_IDS], preferred: id === 'neon-tokyo' ? 'neon' : 'classic' };
+}
+
 /** Devuelve la entrada del layout o null (id huérfano ⇒ null, nunca inventa). */
 function getLayout(id) {
   return LAYOUTS.find((l) => l.id === id) || null;
@@ -121,6 +148,25 @@ function isValidTheme(id) {
   return THEME_IDS.includes(id);
 }
 
+/** Pairing de un tema; id desconocido ⇒ todas las morfologías (sin inventar). */
+function getThemePairing(themeId) {
+  return THEME_PAIRINGS[themeId] || { layouts: [...LAYOUT_IDS], preferred: 'classic' };
+}
+
+function themeAllowsLayout(themeId, layoutId) {
+  return getThemePairing(themeId).layouts.includes(layoutId);
+}
+
+/**
+ * Resuelve la morfología EFECTIVA para un tema: la pedida si el tema la
+ * soporta; si no, su pareja preferida. Espejo de resolveImageMode: un combo
+ * no diseñado (tema-firma × otra morfología) nunca cuele al render.
+ */
+function resolveLayoutForTheme(themeId, layoutId) {
+  const pairing = getThemePairing(themeId);
+  return pairing.layouts.includes(layoutId) ? layoutId : pairing.preferred;
+}
+
 module.exports = {
   IMAGE_MODES,
   MENU_SIZING_MODES,
@@ -130,7 +176,12 @@ module.exports = {
   HELADERIA_THEME_IDS,
   PERFUMERY_THEME_IDS,
   THEME_IDS,
+  CLASSIC_ONLY_THEME_IDS,
+  THEME_PAIRINGS,
   getLayout,
+  getThemePairing,
+  themeAllowsLayout,
+  resolveLayoutForTheme,
   layoutSupportsImageMode,
   layoutSupportsMenuSizing,
   resolveImageMode,

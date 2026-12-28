@@ -62,7 +62,7 @@ import {
   saveReorderForSlug as saveReorderForSlugMod,
   resolvePrepEstimateForMode as resolvePrepEstimateForModeMod
 } from './menu/index.js';
-import { LAYOUT_IDS, CLASSIC_THEME_IDS, HELADERIA_THEME_IDS, PERFUMERY_THEME_IDS } from './menu/themeManifest.js';
+import { LAYOUT_IDS, CLASSIC_THEME_IDS, HELADERIA_THEME_IDS, PERFUMERY_THEME_IDS, THEME_PAIRINGS } from './menu/themeManifest.js';
 import { initModalA11y } from './modalA11y.js';
 import { applyViralFooter } from './utils/viralFooter.js';
 import {
@@ -368,11 +368,15 @@ Object.defineProperties(window, {
       }
       // Morfologías: el ?morph= es el mismo preview del dueño — la demo
       // solo dispara el param en la URL y renderHeader() aplica.
+      // PAIRING tema↔morfología: las píldoras que el tema actual no soporta
+      // (los temas con firma propia solo viven en Clásica) se deshabilitan —
+      // elegir un tema nunca deja un combo roto en pantalla.
       const morphs = document.getElementById('demoMorphPills');
       if (morphs) {
         morphs.textContent = '';
         let currentMorph = new URLSearchParams(window.location.search).get('morph');
         if (!currentMorph || !LAYOUT_IDS.includes(currentMorph)) currentMorph = restaurantData.layout || 'classic';
+        const pairing = THEME_PAIRINGS[currentTheme];
         for (const m of LAYOUT_IDS) {
           const b = document.createElement('button');
           b.type = 'button';
@@ -380,7 +384,13 @@ Object.defineProperties(window, {
           b.className = 'demo-theme-pill';
           b.setAttribute('aria-pressed', m === currentMorph ? 'true' : 'false');
           b.setAttribute('aria-label', 'Probar estilo de carta ' + (DEMO_LAYOUT_NAMES[m] || m));
-          b.setAttribute('data-js-click', 'setDemoMorph|' + m);
+          if (pairing && !pairing.layouts.includes(m)) {
+            b.disabled = true;
+            b.title = 'Este tema se diseñó para la carta clásica';
+            b.setAttribute('aria-label', (DEMO_LAYOUT_NAMES[m] || m) + ': no compatible con este tema (se diseñó para la clásica)');
+          } else {
+            b.setAttribute('data-js-click', 'setDemoMorph|' + m);
+          }
           morphs.appendChild(b);
         }
       }
@@ -424,6 +434,10 @@ Object.defineProperties(window, {
       if (!restaurantData || restaurantData.isDemo !== true) return;
       const m = String(morph || '');
       if (!LAYOUT_IDS.includes(m)) return; // lockdown: ids del manifest espejo
+      // Pairing: una píldora deshabilitada no debería disparar nada, pero el
+      // guard vive acá también (invocación por consola incluida).
+      const pairing = THEME_PAIRINGS[String(restaurantData.theme || '')];
+      if (pairing && !pairing.layouts.includes(m)) return;
       applyDemoPreviewParam((q) => q.set('morph', m));
     }
     function setDemoNeon(key) {
@@ -483,6 +497,15 @@ Object.defineProperties(window, {
       try {
         const url = new URL(window.location.href);
         url.searchParams.set('theme', t);
+        // Pairing: si la morfología activa no le queda al tema nuevo (su
+        // firma solo vive en classic), el combo se resuelve a su pareja —
+        // el probador nunca muestra un tema roto fuera de su morfología.
+        const pairing = THEME_PAIRINGS[t];
+        if (pairing) {
+          const curMorph = url.searchParams.get('morph');
+          const effectiveMorph = (curMorph && LAYOUT_IDS.includes(curMorph)) ? curMorph : (restaurantData.layout || 'classic');
+          if (!pairing.layouts.includes(effectiveMorph)) url.searchParams.set('morph', pairing.preferred);
+        }
         window.history.replaceState({}, '', url.toString());
       } catch (e) {}
       renderHeader();

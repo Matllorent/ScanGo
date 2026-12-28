@@ -88,6 +88,28 @@ async function runTests() {
   assert.strictEqual(manifest.layoutSupportsMenuSizing('brutalist', 'popularity'), true, 'brutalist soporta popularidad');
   console.log('✓ Helpers de resolución: combos no soportados caen al default (nada cuele)');
 
+  // ── 2b) Pairing tema↔morfología: cada tema con su morfología pareja ───────
+  // Los temas con firma propia viven SOLO como body.theme-X.layout-classic en
+  // menu.css: fuera de classic la firma no existe y el combo se ve roto. El
+  // pairing los empareja con classic y los selectores no ofrecen otra cosa.
+  assert.strictEqual(manifest.CLASSIC_ONLY_THEME_IDS.length, 11, '11 temas con firma solo-classic');
+  for (const id of manifest.CLASSIC_ONLY_THEME_IDS) {
+    assert.deepStrictEqual(manifest.THEME_PAIRINGS[id], { layouts: ['classic'], preferred: 'classic' }, `${id}: emparejado solo con classic`);
+    assert.strictEqual(manifest.resolveLayoutForTheme(id, 'stories'), 'classic', `${id}×stories → classic (su pareja)`);
+    assert.strictEqual(manifest.resolveLayoutForTheme(id, 'classic'), 'classic', `${id}×classic se respeta`);
+    assert.strictEqual(manifest.themeAllowsLayout(id, 'classic'), true, `${id} permite classic`);
+    assert.strictEqual(manifest.themeAllowsLayout(id, 'neon'), false, `${id} no permite neon`);
+  }
+  for (const id of manifest.THEME_IDS) {
+    assert.ok(manifest.THEME_PAIRINGS[id], `${id} tiene pairing declarado`);
+    assert.ok(manifest.THEME_PAIRINGS[id].layouts.includes(manifest.THEME_PAIRINGS[id].preferred), `${id}: la preferida está entre las permitidas`);
+  }
+  assert.strictEqual(manifest.resolveLayoutForTheme('ticket', 'minimalist'), 'minimalist', 'paleta pura (ticket): vale en minimalist');
+  assert.strictEqual(manifest.resolveLayoutForTheme('neon-tokyo', 'banana'), 'neon', 'neon-tokyo: layout desconocido → su preferida neon');
+  assert.strictEqual(manifest.resolveLayoutForTheme('tema-fantasma', 'stories'), 'stories', 'tema desconocido: sin restricción inventada');
+  assert.deepStrictEqual(manifest.getThemePairing('no-existe').layouts, manifest.LAYOUT_IDS, 'desconocido → todas las morfologías');
+  console.log('✓ Pairing tema↔morfología: 11 firmas solo-classic + paletas libres + fallbacks sin inventar');
+
   // ── 3) Espejo ESM generado: anti-drift byte a byte + arrays idénticos ─────
   const generated = fs.readFileSync(TARGET, 'utf8');
   assert.strictEqual(generated, buildManifestEsm(), 'el espejo ESM commiteado coincide con el canónico (regenerar: node scripts/regen-theme-manifest.js)');
@@ -101,6 +123,7 @@ async function runTests() {
   assert.deepStrictEqual(fe.CLASSIC_THEME_IDS, manifest.CLASSIC_THEME_IDS, 'CLASSIC_THEME_IDS idéntico');
   assert.deepStrictEqual(fe.HELADERIA_THEME_IDS, manifest.HELADERIA_THEME_IDS, 'HELADERIA_THEME_IDS idéntico');
   assert.deepStrictEqual(fe.PERFUMERY_THEME_IDS, manifest.PERFUMERY_THEME_IDS, 'PERFUMERY_THEME_IDS idéntico');
+  assert.deepStrictEqual(fe.THEME_PAIRINGS, manifest.THEME_PAIRINGS, 'THEME_PAIRINGS idéntico canónico ↔ espejo');
   console.log('✓ Espejo ESM generado sin drift (contenido + arrays == canónico)');
 
   // ── 4) Sanitizer: allowlists del manifest + campos nuevos ─────────────────
@@ -195,6 +218,7 @@ async function runTests() {
   assert.ok(studioJs.includes("from './menu/themeManifest.js'"), 'studio.js importa el manifest generado (fuente única de capacidades)');
   assert.ok(studioJs.includes('updateLayoutCapabilityRows'), 'studio.js muestra/oculta filas según la morfología elegida');
   assert.ok(studioJs.includes('restaurant.imageMode') && studioJs.includes('restaurant.menuSizing'), 'studio.js guarda/carga los campos nuevos');
+  assert.ok(studioJs.includes('THEME_PAIRINGS') && studioJs.includes('syncLayoutOptionsForTheme'), 'studio.js cablea el pairing tema↔morfología desde el espejo');
   console.log('✓ Studio: options == manifest, filas con label y wiring desde el espejo ESM');
 
   // ── 7) menu.css: una clase base por morfología + image/sizing ─────────────
@@ -231,7 +255,10 @@ async function runTests() {
   assert.ok(renderSrc.includes('data-pop-tier'), 'menuRender emite data-pop-tier en las cartas');
   assert.ok(renderSrc.includes('category-hero-img'), 'menuRender inyecta la foto protagonista por categoría');
   const menuJsThemesSrc = read('public/js/menu.js');
-  assert.ok(menuJsThemesSrc.includes("import { LAYOUT_IDS, CLASSIC_THEME_IDS, HELADERIA_THEME_IDS, PERFUMERY_THEME_IDS } from './menu/themeManifest.js'"), 'menu.js importa las listas de temas del ESPEJO (sin copias locales que se revisen a mano)');
+  assert.ok(menuJsThemesSrc.includes("import { LAYOUT_IDS, CLASSIC_THEME_IDS, HELADERIA_THEME_IDS, PERFUMERY_THEME_IDS, THEME_PAIRINGS } from './menu/themeManifest.js'"), 'menu.js importa las listas de temas del ESPEJO (sin copias locales que se revisen a mano)');
+  assert.ok(headerModSrc.includes('THEME_PAIRINGS') && headerModSrc.includes('pairing.layouts.includes'), 'menuHeader resuelve el pairing en preview (?theme=/?morph=)');
+  assert.ok(menuJsThemesSrc.includes('THEME_PAIRINGS') && menuJsThemesSrc.includes('b.disabled = true') && menuJsThemesSrc.includes('pairing.layouts.includes(m)'), 'probador demo: píldoras de morfología incompatibles deshabilitadas por pairing + guard en setDemoMorph');
+  assert.ok(menuCss.includes('.demo-theme-pill:disabled'), 'menu.css estiliza la píldora deshabilitada del probador');
   // Gating por rubro en la demo/probador: la perfumería SOLO ve sus paletas
   assert.ok(menuJsThemesSrc.includes("bizType === 'perfumery'") && menuJsThemesSrc.includes('PERFUMERY_THEME_IDS'), 'demoAllowedThemes() da la perfumería SOLO sus paletas (slope de heladería intacto)');
   assert.ok(!/const CLASSIC_THEMES = \[/.test(menuJsThemesSrc) && !/HELADERIA_THEMES_MENU\s*=/.test(menuJsThemesSrc), 'sin array de temas hardcodeado en menu.js (drift por paleta nueva = tema invisible en la demo)');

@@ -20,7 +20,7 @@ import {
 // Manifest del motor de plantillas (espejo ESM generado del canónico del
 // backend): capacidades por morfología para mostrar/ocultar las filas de
 // imageMode y menuSizing. Paridad garantizada por tests/test-theme-manifest.js.
-import { LAYOUTS, IMAGE_MODES, MENU_SIZING_MODES } from './menu/themeManifest.js';
+import { LAYOUTS, IMAGE_MODES, MENU_SIZING_MODES, THEME_PAIRINGS } from './menu/themeManifest.js';
 import { sanitizePickupConfig } from './utils/pickupSlots.js';
 import {
   normalizeMenuSlug,
@@ -1111,6 +1111,31 @@ export async function confirmAccountDeletion() {
  * Las options del selector de layout llevan data-image-modes/data-sizing
  * como documentación viva; la fuente de verdad es el manifest importado.
  */
+/**
+ * Pairing tema↔morfología (manifest): las opciones de morfología que el tema
+ * no soporta se deshabilitan en el select (los temas con firma propia solo
+ * viven en classic). El snap a la pareja ocurre SOLO cuando el dueño cambia
+ * de tema (`snap` + cambio detectado): un combo ya guardado se respeta tal
+ * cual al cargar (sus opciones incompatibles se ven deshabilitadas, pero el
+ * valor elegido no se reescribe hasta que el dueño elige otro tema).
+ */
+let pairedThemeSeen = null;
+export function syncLayoutOptionsForTheme(themeId, { snap = false } = {}) {
+  const layoutSel = document.getElementById('inputMenuLayout');
+  if (!layoutSel) return false;
+  const pairing = THEME_PAIRINGS[themeId];
+  for (const opt of layoutSel.options) {
+    opt.disabled = Boolean(pairing && !pairing.layouts.includes(opt.value));
+  }
+  const themeChanged = pairedThemeSeen !== themeId;
+  pairedThemeSeen = themeId;
+  if (snap && themeChanged && pairing && !pairing.layouts.includes(layoutSel.value)) {
+    layoutSel.value = pairing.preferred;
+    return true;
+  }
+  return false;
+}
+
 export function updateLayoutCapabilityRows() {
   const layoutSel = document.getElementById('inputMenuLayout');
   const layoutId = layoutSel ? layoutSel.value : 'classic';
@@ -1290,6 +1315,14 @@ export function updateLiveState() {
       el('inputThemeBg').value = nextTheme;
     }
     restaurant.theme = nextTheme;
+    // Pairing tema↔morfología: al cambiar de tema, la morfología salta a su
+    // pareja si la actual no le queda; las opciones incompatibles quedan
+    // deshabilitadas en el select (sin tocar combos guardados al cargar).
+    if (syncLayoutOptionsForTheme(nextTheme, { snap: true })) {
+      const pairedLayoutSel = el('inputMenuLayout');
+      if (pairedLayoutSel) restaurant.layout = pairedLayoutSel.value || 'classic';
+      updateLayoutCapabilityRows();
+    }
   }
   if (el('inputThemeFont')) restaurant.themeFont = el('inputThemeFont').value;
 
@@ -1937,6 +1970,9 @@ export function renderStudioUI() {
   }
   updateLayoutCapabilityRows();
   if (el('inputThemeBg')) el('inputThemeBg').value = restaurant.theme || 'smash-urban';
+  // Pairing al cargar: deshabilitar morfologías incompatibles con el tema
+  // guardado SIN reescribir el combo (snap solo al cambiar de tema).
+  syncLayoutOptionsForTheme(el('inputThemeBg')?.value || restaurant.theme || 'smash-urban');
   if (el('inputThemeFont')) el('inputThemeFont').value = restaurant.themeFont || 'serif';
   // Color libre: opción 'custom' del select + picker/text con el hex guardado.
   const storedCustomRaw = String(restaurant.neonCustomColor || '').trim();
