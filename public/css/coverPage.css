@@ -30,6 +30,13 @@
   --cover-accent-ink: var(--chalk-gold-ink, color-mix(in srgb, var(--chalk-gold, #ECC94B) 64%, var(--chalk-white, #FAFDFB)));
 }
 
+/* Fuego: su --chalk-gold-ink (#201812) es la tinta para ir SOBRE la brasa
+   (botones ember), no texto de acento sobre el fondo oscuro del tema —
+   ahí manda el propio ember, legible sobre carbón (~6.6:1). */
+body.theme-fuego .cover-page {
+  --cover-accent-ink: var(--chalk-gold);
+}
+
 body:has(> .cover-page) {
   /* menu.css deja padding-bottom:90px para la barra flotante del carrito
      del menú: en la portada es una banda vacía al final de la página. */
@@ -50,8 +57,11 @@ body:has(> .cover-page) {
   position: relative;
   height: clamp(260px, 46vh, 520px);
   overflow: hidden;
-  /* Detrás de la foto (o si la foto no carga): degradé del propio tema */
-  background: linear-gradient(160deg, var(--surface-card, #1D2824), var(--bg-chalkboard, #151D1A));
+  /* Transparente a propósito: la foto se funde abajo con máscara (ver
+     .cover-hero-img) y lo que se ve a través del fundido ES el fondo del
+     tema — el patrón (facetas, cancha, brasas) continúa sin costura.
+     Sin foto, el placeholder pinta su propio degradé del tema. */
+  background: transparent;
 }
 
 .cover-hero-img {
@@ -61,6 +71,11 @@ body:has(> .cover-page) {
   height: 100%;
   object-fit: cover;
   display: block;
+  /* El borde inferior de la imagen NO es una línea: la foto se desvanece
+     en el último cuarto y el fondo del tema aparece a través de ella,
+     así foto y fondo se unen en un solo plano (sin corte seco). */
+  -webkit-mask-image: linear-gradient(to bottom, #000 74%, transparent 99%);
+  mask-image: linear-gradient(to bottom, #000 74%, transparent 99%);
 }
 
 .cover-hero--noimg .cover-hero-img {
@@ -73,13 +88,18 @@ body:has(> .cover-page) {
   background:
     radial-gradient(ellipse 60% 50% at 30% 20%, var(--chalk-gold-dim, rgba(236, 201, 75, 0.15)), transparent 70%),
     linear-gradient(160deg, var(--surface-card, #1D2824), var(--bg-chalkboard, #151D1A));
+  /* Mismo fundido que la foto: el degradé se disuelve en el fondo del tema. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 74%, transparent 99%);
+  mask-image: linear-gradient(to bottom, #000 74%, transparent 99%);
 }
 
 .cover-hero-fade {
   position: absolute;
   inset: auto 0 0;
-  height: 34%;
-  background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.22));
+  height: 42%;
+  /* Sombra suave de profundidad sobre el fundido, que VUELVE a transparente
+     en el borde inferior: nunca deja una línea propia al final del hero. */
+  background: linear-gradient(to bottom, transparent 62%, rgba(0, 0, 0, 0.14) 92%, transparent 100%);
   pointer-events: none;
 }
 

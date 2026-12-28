@@ -24,7 +24,9 @@
  */
 
 const assert = require('assert');
+const fs = require('fs');
 const http = require('http');
+const path = require('path');
 const jwt = require('jsonwebtoken');
 const db = require('../src/db/db');
 const {
@@ -399,6 +401,14 @@ async function runTests() {
   assert.ok(resDemoCover.body.includes('Milanesa napolitana clásica'), 'portada demo: la milanesa del chef aparece');
   assert.ok(resDemoCover.body.includes('Cómo llegar'), 'portada demo: link de cómo llegar');
   assert.ok(resDemoCover.body.includes('layout-classic'), 'portada demo: body con layout');
+  assert.ok(resDemoCover.body.includes('theme-fuego'), 'portada demo: Lo de Marta estrena con tema fuego (horno cálido, no esmeralda)');
+
+  // Fundido foto→fondo: la unión imagen/fondo no es una línea seca — la foto
+  // se desvanece con máscara sobre el hero transparente y el fondo del tema
+  // (patrón incluido) aparece a través de ella.
+  const coverCss = fs.readFileSync(path.join(__dirname, '..', 'public', 'css', 'coverPage.css'), 'utf8');
+  assert.ok(/\.cover-hero-img\s*\{[^}]*mask-image:\s*linear-gradient\(to bottom, #000 74%, transparent 99%\)/.test(coverCss), 'hero: la foto se funde en el fondo del tema con máscara');
+  assert.ok(/\.cover-hero\s*\{[^}]*background:\s*transparent/.test(coverCss), 'hero transparente: el fondo del tema se ve a través del fundido');
 
   for (const [slug, nombre] of [
     ['demo-heladeria', 'Heladería La Plaza'],

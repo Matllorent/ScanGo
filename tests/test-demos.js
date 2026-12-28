@@ -270,6 +270,7 @@ async function runTests() {
     assert.ok(!JSON.stringify(listDemoRestaurants()).includes(oldName), `catálogo sin el nombre viejo "${oldName}"`);
   }
   assert.strictEqual(getDemoRestaurant('restaurant').branches.length, 2, 'Lo de Marta: 2 sucursales demo (Centro/Pocitos)');
+  assert.strictEqual(getDemoRestaurant('restaurant').theme, 'fuego', 'Lo de Marta: tema por defecto fuego (horno cálido; no esmeralda)');
   assert.ok(!getDemoRestaurant('restaurant').name.includes('Trattoria'), 'sin trattoria de puerto');
   console.log('✓ §11 nombres de barrio + Ver portada por demo + coverPage publicable (4/4)');
 

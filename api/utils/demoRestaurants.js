@@ -87,7 +87,9 @@ function demoRestaurant() {
     businessType: 'restaurant',
     allowIceCreamWizard: false,
     allowPerfumery: false,
-    theme: 'emerald',
+    // Horno/olla cálido (carbón + brasa), a tono con la cantina de pastas:
+    // ya no el esmeralda facetado, que se lee frío contra la foto.
+    theme: 'fuego',
     phone: '59899000111',
     address: '18 de Julio 1409, Montevideo',
     bannerUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Japanese-style_spaghetti_in_Shirokane.jpg/500px-Japanese-style_spaghetti_in_Shirokane.jpg',
