@@ -353,6 +353,11 @@ Object.defineProperties(window, {
       if (!pills) return;
       const current = document.body.className.match(/theme-([a-z0-9-]+)/);
       const currentTheme = current ? current[1] : (restaurantData.theme || 'emerald');
+      // Morfología efectiva actual (param ?morph= o la del local): el pairing
+      // rige en AMBOS sentidos — un tema cuya pareja no incluye esta
+      // morfología se ofrece deshabilitado (no es una opción real acá).
+      let currentMorph = new URLSearchParams(window.location.search).get('morph');
+      if (!currentMorph || !LAYOUT_IDS.includes(currentMorph)) currentMorph = restaurantData.layout || 'classic';
       pills.textContent = '';
       for (const t of demoAllowedThemes()) {
         const b = document.createElement('button');
@@ -363,7 +368,14 @@ Object.defineProperties(window, {
         // Estados (hover/focus/activo) en la clase .demo-theme-pill del CSS
         // del panel: superficie fija tema-agnóstica, nunca crema-sobre-crema.
         b.className = 'demo-theme-pill';
-        b.setAttribute('data-js-click', 'setDemoTheme|' + t);
+        const themePairing = THEME_PAIRINGS[t];
+        if (themePairing && !themePairing.layouts.includes(currentMorph)) {
+          b.disabled = true;
+          b.title = 'No encaja con esta morfología';
+          b.setAttribute('aria-label', (THEME_SHORT_NAMES[t] || t) + ': no compatible con la morfología actual');
+        } else {
+          b.setAttribute('data-js-click', 'setDemoTheme|' + t);
+        }
         pills.appendChild(b);
       }
       // Morfologías: el ?morph= es el mismo preview del dueño — la demo
@@ -374,8 +386,6 @@ Object.defineProperties(window, {
       const morphs = document.getElementById('demoMorphPills');
       if (morphs) {
         morphs.textContent = '';
-        let currentMorph = new URLSearchParams(window.location.search).get('morph');
-        if (!currentMorph || !LAYOUT_IDS.includes(currentMorph)) currentMorph = restaurantData.layout || 'classic';
         const pairing = THEME_PAIRINGS[currentTheme];
         for (const m of LAYOUT_IDS) {
           const b = document.createElement('button');

@@ -6739,16 +6739,14 @@
     body.has-hero-banner .restaurant-slogan {
       text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
     }
-    /* Tema ticket: cuando hay banner, el fondo sólido claro (#FAF6EE)
-       del tema tapa la imagen. Se usa fondo transparente + gradiente oscuro
-       para que el cartel de información se integre con la portada. */
+    /* Tema ticket con banner: el header es el papel del recibo (#FAF6EE
+       sólido, como sin banner). El intento anterior —gradiente oscuro
+       integrándose con la foto— dejaba el título oscuro del tema invisible
+       sobre tinta oscura (bug visto en ticker×ticket y en classic). */
     body.theme-ticket.has-hero-banner .menu-header {
-      background: linear-gradient(
-        180deg,
-        rgba(28, 25, 23, 0.45) 0%,
-        rgba(28, 25, 23, 0.25) 45%,
-        transparent 100%
-      );
+      background: #FAF6EE;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
       border: none;
       border-top: none;
       padding-top: 40px;
@@ -6757,6 +6755,7 @@
     body.theme-ticket.has-hero-banner .restaurant-slogan,
     body.theme-ticket.has-hero-banner .restaurant-meta-bar {
       color: #1C1917;
+      text-shadow: none;
     }
     body.theme-ticket.has-hero-banner .status-pill {
       background: rgba(250, 246, 238, 0.85) !important;
@@ -7102,6 +7101,11 @@
       --neon-rgb: 0, 245, 212;
       --chalk-gold: var(--neon);
       --border-chalk: rgba(var(--neon-rgb), 0.25);
+      /* Tintas secundarias legibles sobre el fondo oscuro: sin este re-scope,
+         los temas claros (definidos antes que este bloque) dejaban las
+         descripciones en ~3:1 (--dish-desc usa --chalk-dim oscuro del tema). */
+      --chalk-muted: #B9C8C0;
+      --chalk-dim: #93A99E;
       background-color: #070B0A;
     }
     body.layout-neon.neon-mint { --neon: #00F5D4; --neon-rgb: 0, 245, 212; }

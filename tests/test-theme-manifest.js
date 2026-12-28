@@ -108,6 +108,15 @@ async function runTests() {
   assert.strictEqual(manifest.resolveLayoutForTheme('neon-tokyo', 'banana'), 'neon', 'neon-tokyo: layout desconocido → su preferida neon');
   assert.strictEqual(manifest.resolveLayoutForTheme('tema-fantasma', 'stories'), 'stories', 'tema desconocido: sin restricción inventada');
   assert.deepStrictEqual(manifest.getThemePairing('no-existe').layouts, manifest.LAYOUT_IDS, 'desconocido → todas las morfologías');
+  // Exclusiones medidas en navegador (contraste WCAG dic-2026): título/plato/
+  // descripción < 4.5 contra el fondo efectivo. El resto de la matriz
+  // (minimalist/brutalist × paletas, neón tras re-scope de tintas) pasó.
+  assert.deepStrictEqual(manifest.THEME_LAYOUT_EXCLUSIONS, { 'classic-blanco': ['neon'], ticket: ['neon'] }, 'exclusiones medidas declaradas');
+  assert.ok(!manifest.themeAllowsLayout('classic-blanco', 'neon'), 'classic-blanco×neon excluido (título/plato ~1.0 medido)');
+  assert.ok(!manifest.themeAllowsLayout('ticket', 'neon'), 'ticket×neon excluido (título 1.0 sin banner / desc 2.4 medido)');
+  assert.strictEqual(manifest.resolveLayoutForTheme('classic-blanco', 'neon'), 'classic', 'classic-blanco×neon resuelve a classic (preferida intacta)');
+  assert.strictEqual(manifest.resolveLayoutForTheme('ticket', 'neon'), 'classic', 'ticket×neon resuelve a classic');
+  assert.ok(manifest.themeAllowsLayout('ticket', 'ticker'), 'ticket×ticker permitido (header papel corregido en CSS)');
   console.log('✓ Pairing tema↔morfología: 11 firmas solo-classic + paletas libres + fallbacks sin inventar');
 
   // ── 3) Espejo ESM generado: anti-drift byte a byte + arrays idénticos ─────
@@ -232,6 +241,8 @@ async function runTests() {
     assert.ok(menuCss.includes(selector), `menu.css estiliza el modo de imagen (${selector})`);
   }
   assert.ok(menuCss.includes('body.sizing-popularity'), 'menu.css estiliza body.sizing-popularity');
+  assert.ok(/body\.layout-neon \{[^}]*--chalk-dim:\s*#93A99E/.test(menuCss), 'neon: tintas secundarias claras re-scopeadas (descripciones legibles en temas claros)');
+  assert.ok(/body\.theme-ticket\.has-hero-banner \.menu-header \{\s*background:\s*#FAF6EE/.test(menuCss), 'ticket con banner: header papel sólido (el título oscuro no queda invisible)');
   assert.ok(menuCss.includes('[data-pop-tier="2"]'), 'el tier grande se ancha con data-pop-tier');
   assert.ok(menuCss.includes('.category-hero-img'), 'la foto protagonista por categoría tiene sus estilos');
   assert.ok(menuCss.includes('--bg-chalkboard: #F7F4ED'), 'Fine Dining usa marfil (la promesa de minimalist)');
@@ -258,6 +269,8 @@ async function runTests() {
   assert.ok(menuJsThemesSrc.includes("import { LAYOUT_IDS, CLASSIC_THEME_IDS, HELADERIA_THEME_IDS, PERFUMERY_THEME_IDS, THEME_PAIRINGS } from './menu/themeManifest.js'"), 'menu.js importa las listas de temas del ESPEJO (sin copias locales que se revisen a mano)');
   assert.ok(headerModSrc.includes('THEME_PAIRINGS') && headerModSrc.includes('pairing.layouts.includes'), 'menuHeader resuelve el pairing en preview (?theme=/?morph=)');
   assert.ok(menuJsThemesSrc.includes('THEME_PAIRINGS') && menuJsThemesSrc.includes('b.disabled = true') && menuJsThemesSrc.includes('pairing.layouts.includes(m)'), 'probador demo: píldoras de morfología incompatibles deshabilitadas por pairing + guard en setDemoMorph');
+  assert.ok(menuJsThemesSrc.includes('no compatible con la morfología actual'), 'probador demo: píldoras de TEMA incompatibles con la morfología actual deshabilitadas (viceversa)');
+  assert.ok(studioJs.includes('syncThemeForLayoutChange') && studioJs.includes('themePairing.layouts.includes(layoutForPairing)'), 'studio.js: temas deshabilitados por pairing + snap de tema al cambiar de morfología');
   assert.ok(menuCss.includes('.demo-theme-pill:disabled'), 'menu.css estiliza la píldora deshabilitada del probador');
   // Gating por rubro en la demo/probador: la perfumería SOLO ve sus paletas
   assert.ok(menuJsThemesSrc.includes("bizType === 'perfumery'") && menuJsThemesSrc.includes('PERFUMERY_THEME_IDS'), 'demoAllowedThemes() da la perfumería SOLO sus paletas (slope de heladería intacto)');

@@ -107,6 +107,31 @@ for (const id of THEME_IDS) {
     : { layouts: [...LAYOUT_IDS], preferred: id === 'neon-tokyo' ? 'neon' : 'classic' };
 }
 
+/**
+ * Exclusiones puntuales medidas en navegador (dic-2026, contraste WCAG de
+ * título/plato/descripción contra el fondo efectivo, tema × morfología):
+ *  - classic-blanco × neon: título 1.0 / plato 1.1 (tinta oscura sobre el
+ *    fondo oscuro forzado del Nightbar; su bloque va DESPUÉS del layout y
+ *    pisa sus vars) — ilegible.
+ *  - ticket × neon: título 1.0 sin banner (el header oscuro del Nightbar
+ *    gana sobre el papel del ticket) y descripción 2.4 aun con banner.
+ * El resto de la matriz medida pasó: minimalist/brutalist con las 17
+ * paletas de restaurante (≥14:1 título/plato), heladería × minimalist y
+ * brutalist, y neón tras re-scopear --chalk-muted/--chalk-dim claras en
+ * layout-neon (descripciones 2.8–4.4 → 7.3). Los selectores solo ofrecen
+ * morfología/tema si el pairing lo permite (en ambos sentidos).
+ */
+const THEME_LAYOUT_EXCLUSIONS = {
+  'classic-blanco': ['neon'],
+  ticket: ['neon']
+};
+for (const [id, excluded] of Object.entries(THEME_LAYOUT_EXCLUSIONS)) {
+  const pairing = THEME_PAIRINGS[id];
+  if (!pairing) continue;
+  pairing.layouts = pairing.layouts.filter((l) => !excluded.includes(l));
+  if (!pairing.layouts.includes(pairing.preferred)) pairing.preferred = pairing.layouts[0];
+}
+
 /** Devuelve la entrada del layout o null (id huérfano ⇒ null, nunca inventa). */
 function getLayout(id) {
   return LAYOUTS.find((l) => l.id === id) || null;
@@ -177,6 +202,7 @@ module.exports = {
   PERFUMERY_THEME_IDS,
   THEME_IDS,
   CLASSIC_ONLY_THEME_IDS,
+  THEME_LAYOUT_EXCLUSIONS,
   THEME_PAIRINGS,
   getLayout,
   getThemePairing,

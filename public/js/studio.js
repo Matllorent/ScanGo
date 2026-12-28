@@ -628,6 +628,10 @@ export function filterThemeOptionsByBusinessType() {
   const isHeladeria = bizType === 'heladeria';
   const isPerfumery = bizType === 'perfumery';
   let corrected = false;
+  // Pairing viceversa: el tema también se deshabilita si su pareja NO incluye
+  // la morfología actual (manifest): solo se ofrecen opciones reales.
+  const layoutSelForPairing = document.getElementById('inputMenuLayout');
+  const layoutForPairing = layoutSelForPairing?.value || restaurant?.layout || 'classic';
   Array.from(themeSelect.options).forEach(opt => {
     if (!opt.value) return; // optgroup labels no son options reales
     const isHela = HELADERIA_THEMES.includes(opt.value);
@@ -635,7 +639,8 @@ export function filterThemeOptionsByBusinessType() {
     // Cada rubro ve solo lo suyo: heladería ↔ perfumería ↔ clásicos.
     const hide = isHeladeria ? !isHela : (isPerfumery ? !isPerfu : (isHela || isPerfu));
     opt.hidden = hide;
-    opt.disabled = hide;
+    const themePairing = THEME_PAIRINGS[opt.value];
+    opt.disabled = hide || Boolean(themePairing && !themePairing.layouts.includes(layoutForPairing));
   });
   // Corrección automática: heladería con theme de otro rubro → fiesta.
   if (isHeladeria && restaurant && !HELADERIA_THEMES.includes(restaurant.theme)) {
@@ -1136,6 +1141,35 @@ export function syncLayoutOptionsForTheme(themeId, { snap = false } = {}) {
   return false;
 }
 
+let pairedLayoutSeen = null;
+/**
+ * Pairing viceversa (tema según morfología): si el DUEÑO cambia la morfología
+ * y el tema actual no le queda, el tema salta al primer compatible visible
+ * del select (neon → neon-tokyo; si no, el primero del rubro que encaje).
+ * Al cargar NO salta (el combo guardado se respeta): solo con cambio real
+ * de morfología, espejo de syncLayoutOptionsForTheme.
+ */
+export function syncThemeForLayoutChange(layoutId, { snapTheme = true } = {}) {
+  const themeSel = document.getElementById('inputThemeBg');
+  if (!themeSel) return false;
+  const changed = pairedLayoutSeen !== layoutId;
+  pairedLayoutSeen = layoutId;
+  if (!snapTheme || !changed) return false;
+  const pairing = THEME_PAIRINGS[themeSel.value];
+  if (!pairing || pairing.layouts.includes(layoutId)) return false;
+  const prefer = layoutId === 'neon' ? ['neon-tokyo'] : [];
+  const candidates = [...prefer, ...Array.from(themeSel.options).map((o) => o.value)];
+  for (const id of candidates) {
+    const p = THEME_PAIRINGS[id];
+    const opt = Array.from(themeSel.options).find((o) => o.value === id);
+    if (p && p.layouts.includes(layoutId) && opt && !opt.hidden) {
+      themeSel.value = id;
+      return true;
+    }
+  }
+  return false;
+}
+
 export function updateLayoutCapabilityRows() {
   const layoutSel = document.getElementById('inputMenuLayout');
   const layoutId = layoutSel ? layoutSel.value : 'classic';
@@ -1287,6 +1321,11 @@ export function updateLiveState() {
 
   const layoutSelect = el('inputMenuLayout');
   if (layoutSelect) restaurant.layout = layoutSelect.value || 'classic';
+  // Pairing viceversa: morfología nueva sin tema compatible → el tema salta
+  // a uno que encaje (el bloque de tema de abajo lo recoge del select).
+  if (syncThemeForLayoutChange(restaurant.layout)) {
+    restaurant.theme = el('inputThemeBg')?.value || restaurant.theme;
+  }
   // Barra de filtros: allowlist, default fija.
   const filterBarSelect = el('inputFilterBarMode');
   if (filterBarSelect) {
@@ -1973,6 +2012,9 @@ export function renderStudioUI() {
   // Pairing al cargar: deshabilitar morfologías incompatibles con el tema
   // guardado SIN reescribir el combo (snap solo al cambiar de tema).
   syncLayoutOptionsForTheme(el('inputThemeBg')?.value || restaurant.theme || 'smash-urban');
+  // Inicializar el rastreo de morfología SIN snap (el combo guardado se
+  // respeta hasta que el dueño cambie el layout de verdad).
+  syncThemeForLayoutChange(layoutSelect?.value || restaurant.layout || 'classic', { snapTheme: false });
   if (el('inputThemeFont')) el('inputThemeFont').value = restaurant.themeFont || 'serif';
   // Color libre: opción 'custom' del select + picker/text con el hex guardado.
   const storedCustomRaw = String(restaurant.neonCustomColor || '').trim();
