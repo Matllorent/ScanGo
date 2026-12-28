@@ -602,6 +602,26 @@ function runFrontendStructureTests() {
   assert.ok(studioHtmlSrc.includes('id="cover-preview-container"'), 'el HTML trae el contenedor real de la preview');
   const coverEditorSrc = read('public/js/studio/coverPageEditor.js');
   assert.ok(coverEditorSrc.includes('#cover-preview-container'), 'el editor apunta al contenedor real (no a ids fantasma)');
+
+  // ── §I) Contenido fuera de la barra sticky ────────────────────────────────
+  // Bug dic-2026: chef specials, itinerario y hero de invitado vivían DENTRO de
+  // .controls-wrapper (sticky). En billboard/ticker/sticker/delivery (donde el
+  // carrusel del chef se muestra) la barra pinneada medía ~650px, y en delivery
+  // además era transparente: las cards se veían a través de buscador/tray/píldoras
+  // al scrollear (solapamiento total). Esos bloques son contenido: scrollean.
+  const menuHtmlSrc = read('public/menu.html');
+  const idxGuest = menuHtmlSrc.indexOf('id="guestInviteHero"');
+  const idxWrapper = menuHtmlSrc.indexOf('class="controls-wrapper"');
+  const idxDietary = menuHtmlSrc.indexOf('id="dietaryFilterPills"');
+  const idxChef = menuHtmlSrc.indexOf('id="chefSpecialsSection"');
+  const idxItin = menuHtmlSrc.indexOf('id="weddingItinerarySection"');
+  assert.ok(idxGuest > -1 && idxGuest < idxWrapper, 'hero de invitado FUERA (antes) de la barra sticky');
+  assert.ok(idxChef > idxDietary && idxItin > idxChef, 'chef specials e itinerario FUERA (después) de la barra sticky');
+  assert.ok(idxWrapper > -1 && idxDietary > idxWrapper, 'los controles siguen dentro del wrapper');
+  const menuCssSrc = read('public/css/menu.css');
+  assert.ok(/body\.layout-delivery \.controls-wrapper\s*\{[^}]*background:\s*rgba\(243, 244, 246, 0\.97\)/.test(menuCssSrc), 'delivery: controls-wrapper con fondo sólido (nada se ve a través del sticky)');
+  assert.ok(!/body\.layout-delivery \.controls-wrapper\s*\{[^}]*background:\s*transparent/.test(menuCssSrc), 'delivery: sin fondo transparente en la barra sticky');
+  console.log('✓ §I contenido fuera del sticky + delivery con fondo sólido (sin solapes al scrollear)');
   console.log('✓ Studio: hasPhoto definida + CSS del editor de portada (chips/wrap/preview)');
 
   console.log('\n🎉 ¡TODAS LAS PRUEBAS DE ESTRUCTURA FRONTEND PASARON AL 100%!');

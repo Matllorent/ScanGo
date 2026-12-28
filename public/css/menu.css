@@ -8464,10 +8464,13 @@
       padding: 14px 14px 24px 14px !important;
     }
     body.layout-delivery .controls-wrapper {
-      background: transparent !important;
+      /* OJO: fondo SÓLIDO. El wrapper es sticky (base): con fondo transparente
+         las cards se veían a través de la barra al scrollear (buscador, tray y
+         píldoras flotando sobre los platos). Mismo tono que .category-nav-wrapper. */
+      background: rgba(243, 244, 246, 0.97) !important;
       border-bottom: none !important;
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
+      backdrop-filter: blur(10px) !important;
+      -webkit-backdrop-filter: blur(10px) !important;
       padding: 4px 0 8px 0 !important;
       margin-bottom: 12px !important;
     }
