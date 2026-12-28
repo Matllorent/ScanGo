@@ -167,7 +167,11 @@ async function runTests() {
     const ok1 = await fetch(`${base}/api/cron/review-nudge`, { headers: { 'x-cron-secret': process.env.CRON_SECRET } });
     assert.strictEqual(ok1.status, 200, 'review-nudge con secreto → 200');
 
-    const ok2 = await fetch(`${base}/api/cron/birthday-nudge?restaurantId=${rest2.id}&nowMs=${NOW}`, { headers: { 'x-cron-secret': process.env.CRON_SECRET } });
+    // OJO: sin nowMs del cumpleañero — esta llamada de seguridad NO debe
+    // enviar ni marcar dedupe del seed de §3 (si lo hiciera, la corrida 1 de
+    // §3 ya nace dedupada según el timing del marcador async). Día siguiente
+    // al cumple: no hay candidato, solo se verifica el 200 con secreto.
+    const ok2 = await fetch(`${base}/api/cron/birthday-nudge?restaurantId=${rest2.id}&nowMs=${NOW + 86400000}`, { headers: { 'x-cron-secret': process.env.CRON_SECRET } });
     assert.strictEqual(ok2.status, 200, 'birthday-nudge con secreto → 200');
 
     const ok3 = await fetch(`${base}/api/cron/reservation-reminders`, { headers: { 'x-cron-secret': process.env.CRON_SECRET } });

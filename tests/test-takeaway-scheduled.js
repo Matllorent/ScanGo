@@ -986,6 +986,27 @@ async function runTests() {
     assert.strictEqual(prepAfter.all.p50, 20, 'y no mueven el p50');
     assert.strictEqual(prepAfter.all.p90, 20);
 
+    // El alta HTTP deriva el lead con el reloj REAL del server (no el
+    // congelado): las muestras de arriba son del 29-oct y hoy quedan fuera
+    // de la ventana de 7 días → PRE_ORDERS_DISABLED. Se siembra el MISMO set
+    // anclado a Date.now() para el camino real; las asserts de servicio con
+    // reloj congelado no se enteran (su ventana termina el 29-oct 12:00Z y
+    // estas filas son futuras para ese reloj). Y se limpia la caché del
+    // bundle: el probe de menú del fixture pudo cachear allowed:false 60s.
+    const REAL_NOW = Date.now();
+    for (let i = 0; i < 20; i++) {
+      const created = new Date(REAL_NOW - (i + 2) * 10 * MIN).toISOString();
+      await seedOrder(r5.restaurant, {
+        dishId: r5.dishId,
+        status: 'delivered',
+        order_mode: 'TAKEAWAY',
+        created_at: created,
+        status_updated_at: new Date(T(created) + 20 * MIN).toISOString()
+      });
+    }
+    prepService.clearPrepEstimateCache();
+    pickupService.clearPickupBundleCache();
+
     // El alta de R5 con la grilla derivada funciona de punta a punta.
     const slotsR5 = gridFor(r5.restaurant, { prepEstimateByMode: { TAKEAWAY: { p50: 20 } } });
     const postR5 = await request('POST', '/api/orders', orderBody(r5.restaurant, r5.dishId, { scheduledFor: slotsR5[1].scheduledFor }));

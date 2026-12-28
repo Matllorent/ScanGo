@@ -2,137 +2,85 @@
  * api/routes/coverPage.js
  * ───────────────────────
  * Rutas públicas de la Portada de Restaurante.
- * GET /r/:slug → sirve la portada SSR o redirige al menú si no está activa.
- * GET /api/cover-page/:slug → datos ligeros (JSON) para frontend/hidratación.
+ * GET /r/:slug          → portada SSR, o redirect 302 a /m/:slug si no hay.
+ * GET /api/cover-page/:slug → JSON liviano del view model (hidratación).
+ *
+ * No hay demo especial "de portada": los 4 rubros demo tienen su portada
+ * configurada en el catálogo (ver demoRestaurants.js) y /r/demo-* la sirve
+ * igual que un local real. El slug legacy 'demo-restaurante-prueba'
+ * redirige a la demo de restaurante (links viejos compartidos).
  */
 
 const express = require('express');
-const router = express.Router();
-const db = require('../../src/db/db');
-const { buildCoverPageViewModel } = require('../utils/coverPage');
+const path = require('path');
 const { renderCoverPage } = require('../utils/coverPageRenderer');
 const coverPageService = require('../services/coverPageService');
-const { invalidateMenuCache } = require('../middleware/cache');
+
+const LEGACY_DEMO_SLUG = 'demo-restaurante-prueba';
+const LEGACY_DEMO_TARGET = '/r/demo-restaurante?portada=1';
 
 // ── GET /r/:slug ────────────────────────────────────────────────────────
+const router = express.Router();
 router.get('/:slug', async (req, res) => {
   const slug = req.params.slug;
   if (!slug || !/^[a-z0-9-]+$/.test(slug)) {
-    return res.status(404).send('No encontrado');
+    // La misma 404 del sitio (nunca texto plano en producción).
+    return res.status(404).sendFile(path.join(__dirname, '../../public/404.html'));
   }
 
-  // ── Demo público con datos claramente falsos ──────────────────────────
-  if (slug === 'demo-restaurante-prueba') {
-    try {
-      const params = new URLSearchParams(req.query);
-      if (params.has('mesa') || params.has('table') || params.has('pedir')) {
-        return res.redirect(302, `/m/demo-restaurante-prueba${req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : ''}`);
-      }
-
-      const demoVm = {
-        slug: 'demo-restaurante-prueba',
-        canonical: '/m/demo-restaurante-prueba',
-        title: 'Restaurante Prueba S.A. — Portada · ScanGo (DEMO)',
-        description: 'Este es un restaurante de ejemplo con datos falsos. No es un local real.',
-        noindex: true,
-        coverImage: 'https://images.unsplash.com/photo-1556912076-8b724777127c?auto=format&fit=crop&w=1200&q=80',
-        restaurantName: 'Restaurante Prueba S.A.',
-        slogan: 'Datos de ejemplo — No es un local real',
-        story: 'Este restaurante es una demostración de ScanGo. Todos los datos son ficticios y se crearon solo para probar la portada antes del menú.',
-        values: [
-          { text: 'Demo', badgeClass: 'cover-value-demo' },
-          { text: 'Prueba', badgeClass: 'cover-value-prueba' },
-          { text: 'Ejemplo', badgeClass: 'cover-value-ejemplo' }
-        ],
-        status: { isOpen: true, reason: 'Abierto (demo)', badgeClass: 'open' },
-        ctaHref: '/m/demo-restaurante-prueba',
-        ctaText: 'Ver menú de demo →',
-        whatsappHref: 'https://wa.me/59899113030?text=Hola,%20vi%20la%20portada%20de%20demo%20y%20quiero%20pedir',
-        skipHref: '/m/demo-restaurante-prueba',
-        locations: [
-          { name: 'Sucursal Centro (demo)', address: 'Calle Falsa 123, Montevideo', phone: '+598 99 111 222', menuHref: '/m/demo-restaurante-prueba?branch=centro' },
-          { name: 'Sucursal Pocitos (demo)', address: 'Avenida Siempre Viva 456, Montevideo', phone: '+598 99 333 444', menuHref: '/m/demo-restaurante-prueba?branch=pocitos' }
-        ]
-      };
-
-      const html = renderCoverPage(demoVm, 'theme-emerald');
-
-      res.setHeader('Content-Type', 'text/html; charset=utf-8');
-      res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600');
-      res.setHeader('ETag', '"demo-cover-v1"');
-      res.send(html);
-      return;
-    } catch (e) {
-      console.error('[CoverPage] Error renderizando demo:', e.message);
-      return res.redirect(302, `/m/${slug}`);
-    }
+  if (slug === LEGACY_DEMO_SLUG) {
+    return res.redirect(302, LEGACY_DEMO_TARGET);
   }
 
   try {
-    // Saltar portada si el comensal viene con ?mesa=, ?table= o ?pedir=1
+    // Saltar la portada si el comensal viene de un QR de mesa (?mesa/?table)
+    // o pidió directo (?pedir): el menú necesita esos params, se conservan.
     const params = new URLSearchParams(req.query);
     if (params.has('mesa') || params.has('table') || params.has('pedir')) {
-      return res.redirect(302, `/m/${slug}${req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : ''}`);
+      const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+      return res.redirect(302, `/m/${slug}${qs}`);
     }
 
     const vm = await coverPageService.getCoverPageViewModel(slug, { nowMs: Date.now() });
-
     if (!vm) {
-      // No hay portada activa o no es publicable → redirigir al menú directo
+      // Sin portada activa/publicable → el menú directo (nunca un error).
       return res.redirect(302, `/m/${slug}`);
     }
 
-    // ETag basado en updatedAt del restaurante + updatedAt de coverPage
-    const restaurant = await _getRestaurant(slug);
-    const etag = `"${(restaurant && restaurant.updatedAt) || ''}|${(restaurant && restaurant.profile && restaurant.profile.coverPage && restaurant.profile.coverPage.updatedAt) || ''}"`;
-
+    const etag = `"${vm.slug}|${vm.updatedAt || ''}|${vm.themeClass || ''}"`;
     if (req.headers['if-none-match'] === etag) {
       return res.status(304).send();
     }
 
-    // Determinar tema del restaurante
-    const theme = (restaurant && restaurant.theme) || 'emerald';
-    const themeClass = `theme-${theme}`;
-
-    const html = renderCoverPage(vm, themeClass);
-
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600');
     res.setHeader('ETag', etag);
-    res.send(html);
+    return res.send(renderCoverPage(vm));
   } catch (e) {
-    // Fall-open: si algo falla, servir el menú directo en lugar de error
+    // Fall-open: si algo falla, menú directo en lugar de error.
     return res.redirect(302, `/m/${slug}`);
   }
 });
 
 // ── GET /api/cover-page/:slug ───────────────────────────────────────────
-router.get('/:slug', async (req, res) => {
+const jsonRouter = express.Router();
+jsonRouter.get('/:slug', async (req, res) => {
   const slug = req.params.slug;
-  if (!slug) return res.status(404).json({ error: 'No encontrado' });
-
+  if (!slug || !/^[a-z0-9-]+$/.test(slug)) {
+    return res.status(404).json({ success: false, error: 'No encontrado' });
+  }
+  if (slug === LEGACY_DEMO_SLUG) {
+    return res.redirect(302, `/api/cover-page/demo-restaurante`);
+  }
   try {
     const vm = await coverPageService.getCoverPageViewModel(slug, { nowMs: Date.now() });
-    if (!vm) return res.status(404).json({ error: 'Portada no disponible' });
-
-    res.json({ success: true, vm });
+    if (!vm) return res.status(404).json({ success: false, error: 'Portada no disponible' });
+    return res.json({ success: true, vm });
   } catch (e) {
-    res.status(500).json({ error: 'Error interno' });
+    return res.status(500).json({ success: false, error: 'Error interno' });
   }
 });
 
-// ── Helpers ─────────────────────────────────────────────────────────────
-
-async function _getRestaurant(slug) {
-  if (!db) return null;
-  if (typeof db.findRestaurantBySlug === 'function') return db.findRestaurantBySlug(slug);
-  if (typeof db.lazyLoadRestaurant === 'function') {
-    try {
-      const r = await db.lazyLoadRestaurant(slug);
-      return r && r.restaurant ? r.restaurant : null;
-    } catch { return null; }
-  }
-  return null;
-}
-
 module.exports = router;
+module.exports.jsonRouter = jsonRouter;
+module.exports.LEGACY_DEMO_SLUG = LEGACY_DEMO_SLUG;

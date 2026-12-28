@@ -22,6 +22,10 @@
  *  10. Demo vitrina: probador de temas en vivo en /m/demo-* (solo demos,
  *     lockdown por rubro), editor del Studio bloqueado salvo tema, y nombres
  *     cortos en el selector de estética.
+ *  11. Nombres de barrio + portada por demo: cada tarjeta ofrece
+ *     "Ver portada" (/r/<slug>?portada=1) además del menú; ya no existe la
+ *     tarjeta "Restaurante Prueba S.A." ni los nombres inventados tipo
+ *     trattoria; cada demo trae coverPage configurada y publicable.
  *
  * Cero mocks: server HTTP real + catálogo in-memory (sin data/*.json).
  */
@@ -240,13 +244,42 @@ async function runTests() {
   assert.ok(studioJs.includes('function refreshDemoViewMenuLink('), 'el link Ver menú arrastra el ?theme=');
   console.log('✓ Demo vitrina: probador de temas en el menú + editor bloqueado + nombres cortos');
 
-  console.log('✅ 10/10 secciones de demos OK');
+  // ── 11) Nombres mundanos + botón "Ver portada" por demo ──
+  const { buildCoverPageViewModel } = require('../api/utils/coverPage');
+  const expectedNames = {
+    restaurant: 'Lo de Marta',
+    heladeria: 'Heladería La Plaza',
+    perfumery: 'Perfumería Norma',
+    events: 'Boda Martina & Santi'
+  };
+  for (const meta of listDemoRestaurants()) {
+    assert.strictEqual(meta.name, expectedNames[meta.type], `${meta.type}: nombre de barrio (${expectedNames[meta.type]})`);
+    assert.ok(landing.includes(expectedNames[meta.type].replace(/&/g, '&amp;')), `landing muestra "${expectedNames[meta.type]}"`);
+    assert.ok(landing.includes(`/r/${meta.slug}?portada=1`), `landing: botón Ver portada de ${meta.slug}`);
+    assert.ok(landing.includes(`/m/${meta.slug}`), `landing: botón Ver menú de ${meta.slug}`);
+    const demo = getDemoRestaurant(meta.type);
+    assert.strictEqual(demo.name, expectedNames[meta.type], `${meta.type}: el catálogo usa el mismo nombre`);
+    assert.ok(demo.coverPage && demo.coverPage.enabled === true, `${meta.type}: coverPage habilitada`);
+    const vm = buildCoverPageViewModel(demo, { nowMs: Date.now() });
+    assert.ok(vm, `${meta.type}: portada publicable desde el catálogo`);
+    assert.strictEqual(vm.restaurantName, expectedNames[meta.type], `${meta.type}: VM con nombre de barrio`);
+    assert.strictEqual(vm.canonical, `/r/${meta.slug}`, `${meta.type}: canonical /r/`);
+  }
+  for (const oldName of ['La Trattoria del Puerto', 'Heladería Frescura', 'Casa Aromas', 'Restaurante Prueba S.A.', 'demo-restaurante-prueba', 'Ver portada →']) {
+    assert.ok(!landing.includes(oldName), `landing sin el nombre viejo "${oldName}"`);
+    assert.ok(!JSON.stringify(listDemoRestaurants()).includes(oldName), `catálogo sin el nombre viejo "${oldName}"`);
+  }
+  assert.strictEqual(getDemoRestaurant('restaurant').branches.length, 2, 'Lo de Marta: 2 sucursales demo (Centro/Pocitos)');
+  assert.ok(!getDemoRestaurant('restaurant').name.includes('Trattoria'), 'sin trattoria de puerto');
+  console.log('✓ §11 nombres de barrio + Ver portada por demo + coverPage publicable (4/4)');
+
+  console.log('✅ 11/11 secciones de demos OK');
 }
 
 module.exports = { runTests };
 
 if (require.main === module) {
   runTests()
-    .then(() => { console.log('\n✅ test-demos: demos por rubro + Studio OK (10/10)'); process.exit(0); })
+    .then(() => { console.log('\n✅ test-demos: demos por rubro + Studio OK (11/11)'); process.exit(0); })
     .catch(err => { console.error('\n❌ test-demos falló:', err.message); process.exit(1); });
 }

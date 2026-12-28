@@ -16,15 +16,11 @@ function resolveSkipTarget(url = typeof location !== 'undefined' ? location.href
     const u = new URL(url);
     const params = u.searchParams;
 
-    // Parámetros que saltan la portada y van directo al menú
+    // Parámetros que saltan la portada y van directo al menú. Se CONSERVAN
+    // todos (el menú necesita ?mesa= para el carrito grupal, ?branch=, etc.).
     if (params.has('mesa') || params.has('table') || params.has('pedir')) {
-      const slug = u.pathname.replace(/^\/r\//, '').replace(/\/$/, '');
-      const remaining = [...params.entries()]
-        .filter(([k]) => k !== 'mesa' && k !== 'table' && k !== 'pedir')
-        .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
-        .join('&');
-      const query = remaining ? `?${remaining}` : '';
-      return `/m/${slug}${query}`;
+      const slug = u.pathname.replace(/^\/(?:r|m)\//, '').replace(/\/$/, '');
+      return `/m/${slug}${u.search}`;
     }
 
     return null;
@@ -41,9 +37,33 @@ function resolveSkipTarget(url = typeof location !== 'undefined' ? location.href
 function isCoverSkipped(slug) {
   if (typeof localStorage === 'undefined') return false;
   try {
-    return localStorage.getItem(`scango_cover_skipped_${slug}`) === 'true';
+    if (localStorage.getItem(`scango_cover_skipped_${slug}`) !== 'true') return false;
+    // La marca vence a los 30 días (markCoverSkipped guarda la expiración):
+    // vencida, la portada vuelve a mostrarse una vez.
+    const exp = Number(localStorage.getItem(`scango_cover_skipped_${slug}_exp`));
+    if (Number.isFinite(exp) && exp > 0 && Date.now() > exp) {
+      localStorage.removeItem(`scango_cover_skipped_${slug}`);
+      localStorage.removeItem(`scango_cover_skipped_${slug}_exp`);
+      return false;
+    }
+    return true;
   } catch {
     return false;
+  }
+}
+
+/**
+ * Limpia la marca de "ya saltó" (p. ej. cuando el comensal pide ver la
+ * portada explícitamente con ?portada=1).
+ * @param {string} slug
+ */
+function clearCoverSkipped(slug) {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    localStorage.removeItem(`scango_cover_skipped_${slug}`);
+    localStorage.removeItem(`scango_cover_skipped_${slug}_exp`);
+  } catch {
+    /* silent */
   }
 }
 
@@ -70,15 +90,17 @@ function purgeExpiredSkips() {
   if (typeof localStorage === 'undefined') return;
   try {
     const now = Date.now();
+    // Juntar las claves ANTES de borrar: removeItem desplaza los índices.
+    const keys = [];
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (key && key.startsWith('scango_cover_skipped_') && key.endsWith('_exp')) {
-        const exp = Number(localStorage.getItem(key));
-        if (!isNaN(exp) && now > exp) {
-          const slugKey = key.replace('_exp', '');
-          localStorage.removeItem(slugKey);
-          localStorage.removeItem(key);
-        }
+      if (key && key.startsWith('scango_cover_skipped_') && key.endsWith('_exp')) keys.push(key);
+    }
+    for (const key of keys) {
+      const exp = Number(localStorage.getItem(key));
+      if (!isNaN(exp) && now > exp) {
+        localStorage.removeItem(key.replace('_exp', ''));
+        localStorage.removeItem(key);
       }
     }
   } catch {
@@ -105,21 +127,29 @@ function runRouter(opts = {}) {
   const slug = opts.slug || extractSlugFromPath(location.pathname);
   if (!slug) return { skip: false, target: null };
 
+  // 0. Intención explícita de ver la portada (?portada=1, p. ej. el botón
+  //    "Ver portada" de las demos): gana siempre y limpia la marca, para
+  //    que mirar la demo dos veces no termine en un redirect sorpresa.
+  try {
+    const u0 = new URL(location.href);
+    if (u0.searchParams.has('portada')) {
+      clearCoverSkipped(slug);
+      return { skip: false, target: null };
+    }
+  } catch { /* sin URL válida seguimos el flujo normal */ }
+
   // 1. Si hay parámetros de salto directo (?mesa, ?table, ?pedir)
   const skipTarget = resolveSkipTarget(location.href);
   if (skipTarget) {
     return { skip: true, target: skipTarget };
   }
 
-  // 2. Si ya saltó la portada antes (localStorage)
+  // 2. Si ya saltó/vio la portada antes (localStorage, con expiración)
   if (isCoverSkipped(slug)) {
     const u = new URL(location.href);
-    const params = [...u.searchParams.entries()]
-      .filter(([k]) => k !== 'mesa' && k !== 'table' && k !== 'pedir')
-      .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
-      .join('&');
-    const query = params ? `?${params}` : '';
-    return { skip: true, target: `/m/${slug}${query}` };
+    u.searchParams.delete('portada');
+    const query = u.searchParams.toString();
+    return { skip: true, target: `/m/${slug}${query ? `?${query}` : ''}` };
   }
 
   return { skip: false, target: null };
@@ -140,5 +170,6 @@ export {
   resolveSkipTarget,
   isCoverSkipped,
   markCoverSkipped,
+  clearCoverSkipped,
   extractSlugFromPath
 };

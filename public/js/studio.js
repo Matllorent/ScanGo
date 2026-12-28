@@ -2375,7 +2375,7 @@ export function switchTab(tabId, btn) {
         const res = await fetch('/api/studio/cover-page');
         if (res.ok) {
           const data = await res.json();
-          initCoverPageEditor({ slug: restaurant?.slug || '', initialState: data.coverPage || {} });
+          initCoverPageEditor({ slug: restaurant?.slug || '', restaurantName: restaurant?.name || '', initialState: data.coverPage || {} });
         }
       } catch { /* silent */ }
     })();

@@ -10,6 +10,7 @@
 let state = {
   enabled: false,
   coverImage: '',
+  coverImagePosition: 'center',
   slogan: '',
   story: '',
   values: [],
@@ -22,6 +23,7 @@ let state = {
 };
 
 let slug = '';
+let restaurantName = 'Mi restaurante';
 let debounceTimer = null;
 
 // ── Selectores DOM ──────────────────────────────────────────────────────
@@ -30,6 +32,7 @@ const sel = {
   toggle: '#cover-toggle-enabled',
   form: '#cover-form',
   inputImage: '#cover-input-image',
+  inputPosition: '#cover-input-position',
   inputSlogan: '#cover-input-slogan',
   inputStory: '#cover-input-story',
   inputCtaText: '#cover-input-cta',
@@ -40,14 +43,10 @@ const sel = {
   toggleNoindex: '#cover-toggle-noindex',
   btnSave: '#cover-btn-save',
   msgSave: '#cover-msg-save',
-  preview: '#cover-preview',
-  previewImage: '#cover-preview-img',
-  previewTitle: '#cover-preview-title',
-  previewSlogan: '#cover-preview-slogan',
-  previewStory: '#cover-preview-story',
-  previewValues: '#cover-preview-values',
-  previewBadge: '#cover-preview-badge',
-  previewStatus: '#cover-preview-status',
+  // El contenedor REAL del HTML del Studio (la versión anterior buscaba
+  // '#cover-preview' y siete ids más que no existían: la preview nunca
+  // se renderizaba). Ahora la preview se construye adentro de este nodo.
+  preview: '#cover-preview-container',
   valuesContainer: '#cover-values-container'
 };
 
@@ -59,7 +58,28 @@ const sel = {
  */
 export function initCoverPageEditor(opts = {}) {
   slug = opts.slug || '';
-  state = { ...opts.initialState };
+  restaurantName = opts.restaurantName || 'Mi restaurante';
+  // Defaults primero: un initialState parcial (guardado viejo) no puede
+  // dejar `values`/`ctaText` en undefined y romper el render.
+  state = {
+    enabled: false,
+    coverImage: '',
+    coverImagePosition: 'center',
+    slogan: '',
+    story: '',
+    values: [],
+    noindex: true,
+    ctaText: 'Ver menú y pedir',
+    ctaUrl: '',
+    showHours: true,
+    showWhatsApp: true,
+    showLocations: true,
+    ...(opts.initialState || {})
+  };
+  if (!Array.isArray(state.values)) state.values = [];
+  if (!['center', 'top', 'bottom', 'left', 'right'].includes(state.coverImagePosition)) {
+    state.coverImagePosition = 'center';
+  }
 
   _bindEvents();
   _renderForm();
@@ -85,6 +105,7 @@ function _bindEvents() {
 
   const inputs = [
     { id: sel.inputImage, key: 'coverImage' },
+    { id: sel.inputPosition, key: 'coverImagePosition' },
     { id: sel.inputSlogan, key: 'slogan' },
     { id: sel.inputStory, key: 'story' },
     { id: sel.inputCtaText, key: 'ctaText' },
@@ -170,6 +191,7 @@ function _renderForm() {
 
   const inputs = [
     { id: sel.inputImage, key: 'coverImage' },
+    { id: sel.inputPosition, key: 'coverImagePosition' },
     { id: sel.inputSlogan, key: 'slogan' },
     { id: sel.inputStory, key: 'story' },
     { id: sel.inputCtaText, key: 'ctaText' },
@@ -195,7 +217,7 @@ function _renderForm() {
 
   // Habilitar/deshabilitar formulario según enabled
   const disabled = !state.enabled;
-  document.querySelectorAll(`${sel.inputImage}, ${sel.inputSlogan}, ${sel.inputStory}, ${sel.inputCtaText}, ${sel.inputCtaUrl}`).forEach(el => {
+  document.querySelectorAll(`${sel.inputImage}, ${sel.inputPosition}, ${sel.inputSlogan}, ${sel.inputStory}, ${sel.inputCtaText}, ${sel.inputCtaUrl}`).forEach(el => {
     el.disabled = disabled;
   });
   document.querySelectorAll(`${sel.toggleHours}, ${sel.toggleWhatsApp}, ${sel.toggleLocations}, ${sel.toggleNoindex}`).forEach(el => {
@@ -235,82 +257,77 @@ function _renderValueChips() {
 }
 
 /**
- * Renderiza el preview en vivo.
+ * Renderiza la preview en vivo construyendo el DOM adentro del
+ * contenedor real (#cover-preview-container), con las MISMAS clases
+ * que la portada pública SSR (.cover-hero/.cover-title/.cover-value-pill…)
+ * así lo que se ve en el Studio es lo que ve el comensal.
+ * 100% DOM API (createElement/textContent), cero innerHTML con datos.
  */
 function _renderPreview() {
   const preview = document.querySelector(sel.preview);
   if (!preview) return;
+  if (!state.enabled) {
+    preview.replaceChildren();
+    return;
+  }
 
-  const enabled = state.enabled;
-  preview.style.display = enabled ? 'block' : 'none';
-  if (!enabled) return;
-
-  // Construir VM mínimo para el preview
-  const vm = {
-    slug,
-    restaurantName: document.title || 'Mi restaurante',
-    slogan: state.slogan || '',
-    story: state.story || '',
-    values: state.values.map(v => ({ text: v, badgeClass: `cover-value-${v.toLowerCase().replace(/[^a-z0-9]/g, '-')}` })),
-    coverImage: state.coverImage || '',
-    ctaText: state.ctaText || 'Ver menú y pedir',
-    ctaHref: state.ctaUrl || `/m/${slug}`,
-    whatsappHref: null,
-    status: {
-      isOpen: null,
-      reason: 'Sin horario',
-      badgeClass: 'unknown'
-    },
-    locations: []
+  const el = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
   };
 
-  // Imagen
-  const imgEl = document.querySelector(sel.previewImage);
-  if (imgEl) {
-    if (state.coverImage) {
-      imgEl.src = state.coverImage;
-      imgEl.style.display = 'block';
-    } else {
-      imgEl.style.display = 'none';
-    }
-  }
+  // Marco de la preview: recorta el conjunto como una tarjeta del panel.
+  preview.replaceChildren();
+  preview.style.borderRadius = '16px';
+  preview.style.overflow = 'hidden auto';
+  preview.style.maxHeight = '420px';
+  preview.style.background = 'var(--bg-chalkboard, #151D1A)';
 
-  // Título
-  const titleEl = document.querySelector(sel.previewTitle);
-  if (titleEl) titleEl.textContent = vm.restaurantName;
+  const root = el('div', 'cover-page');
 
-  // Eslogan
-  const sloganEl = document.querySelector(sel.previewSlogan);
-  if (sloganEl) {
-    sloganEl.textContent = state.slogan || 'Sin eslogan';
-    sloganEl.style.display = state.slogan ? 'block' : 'none';
+  // Hero con foto (o placeholder del tema si todavía no hay imagen)
+  const hero = el('section', 'cover-hero');
+  if (state.showHours) {
+    const badge = el('span', 'cover-badge cover-badge--unknown');
+    badge.appendChild(el('span', 'cover-badge-dot'));
+    badge.appendChild(document.createTextNode('Sin horario'));
+    hero.appendChild(badge);
   }
+  if (state.coverImage) {
+    const img = el('img', 'cover-hero-img');
+    img.src = state.coverImage;
+    img.style.objectPosition = state.coverImagePosition || 'center';
+    img.alt = '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.addEventListener('error', () => hero.classList.add('cover-hero--noimg'), { once: true });
+    hero.appendChild(img);
+  } else {
+    hero.appendChild(el('div', 'cover-hero-placeholder'));
+  }
+  hero.appendChild(el('div', 'cover-hero-fade'));
+  root.appendChild(hero);
 
-  // Historia
-  const storyEl = document.querySelector(sel.previewStory);
-  if (storyEl) {
-    storyEl.textContent = state.story || 'Sin historia configurada';
-    storyEl.style.display = state.story ? 'block' : 'none';
+  // Cuerpo
+  const main = el('div', 'cover-main');
+  main.appendChild(el('h1', 'cover-title', restaurantName));
+  if (state.slogan) main.appendChild(el('p', 'cover-slogan', state.slogan));
+  if (Array.isArray(state.values) && state.values.length) {
+    const values = el('div', 'cover-values');
+    state.values.forEach(v => values.appendChild(el('span', 'cover-value-pill', v)));
+    main.appendChild(values);
   }
+  if (state.story) main.appendChild(el('p', 'cover-story', state.story));
 
-  // Valores
-  const valuesEl = document.querySelector(sel.previewValues);
-  if (valuesEl) {
-    valuesEl.innerHTML = '';
-    vm.values.forEach(v => {
-      const pill = document.createElement('span');
-      pill.className = `cover-value-pill ${v.badgeClass}`;
-      pill.textContent = v.text;
-      valuesEl.appendChild(pill);
-    });
-  }
+  const actions = el('div', 'cover-actions');
+  actions.appendChild(el('span', 'cover-cta-primary', state.ctaText || 'Ver menú y pedir'));
+  if (state.showWhatsApp) actions.appendChild(el('span', 'cover-cta-whatsapp', 'Pedir por WhatsApp'));
+  main.appendChild(actions);
+  root.appendChild(main);
 
-  // Badge
-  const badgeEl = document.querySelector(sel.previewBadge);
-  if (badgeEl) {
-    badgeEl.className = `cover-badge cover-badge--${vm.status.badgeClass}`;
-    badgeEl.textContent = `${vm.status.isOpen === true ? '🟢' : vm.status.isOpen === false ? '🔴' : '⚪'} ${vm.status.reason}`;
-  }
+  preview.appendChild(root);
 }
 
 /**
@@ -399,3 +416,4 @@ async function _save() {
     }
   }
 }
+

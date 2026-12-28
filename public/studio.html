@@ -758,7 +758,7 @@
                 <optgroup label="🧴 Perfumería & Boticas — Elegantes y de autor">
                   <option value="perfu-farmacia">Botica Dermato</option>
                   <option value="perfu-noir">Parfum Noir</option>
-                  <option value="perfu-oud">Perfu Oud (Lujo Oriental)</option>
+                  <option value="perfu-oud">Perfu Oud</option>
                 </optgroup>
                 <optgroup label="🍦 Heladería & Postres — Entretenidos y coloridos">
                   <option value="helado-fiesta">Fiesta de Helado</option>
@@ -775,11 +775,11 @@
                   <option value="helado-dulce">Dulce de Leche</option>
                   <option value="cioccolato">Cioccolato</option>
                   <option value="helado-mora">Mora Noche</option>
-                  <option value="helado-alpino">Helado Alpino (Premium)</option>
+                  <option value="helado-alpino">Helado Alpino</option>
                 </optgroup>
                 <optgroup label="🍦 Heladería & Postres — Con textura de fondo (nuevo)">
                   <option value="helado-cono-waffle">Cono Waffle Artesanal</option>
-                  <option value="helado-neon-sunset">Neón Sunset (Nocturna)</option>
+                  <option value="helado-neon-sunset">Neón Sunset</option>
                   <option value="helado-fruta-viva">Fruta Viva Tropical</option>
                   <option value="helado-retro-50s">Retro Años 50 (Vichy)</option>
                 </optgroup>
@@ -1929,6 +1929,16 @@
                     <div class="validation-msg" id="cover-msg-image"></div>
                   </div>
 
+                  <div class="form-group">
+                    <label class="form-label" for="cover-input-position">Encuadre de la foto</label>
+                    <select id="cover-input-position" class="form-input" data-js-change="coverPageEditor.updateField|coverImagePosition|this.value" aria-label="Encuadre de la foto de portada">
+                      <option value="center">Centrado</option>
+                      <option value="top">Arriba</option>
+                      <option value="bottom">Abajo</option>
+                      <option value="left">Izquierda</option>
+                      <option value="right">Derecha</option>
+                    </select>
+                  </div>
                   <div class="form-group">
                     <label class="form-label">Eslogan (máx. 80 caracteres)</label>
                     <input type="text" id="cover-input-slogan" class="form-input" maxlength="80" value="" placeholder="Ej: Pastas artesanales desde 1952" data-js-input="coverPageEditor.updateField|slogan|this.value" aria-label="Eslogan">

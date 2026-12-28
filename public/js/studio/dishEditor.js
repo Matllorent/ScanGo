@@ -230,6 +230,14 @@ function renderDishCards(container, dishes, cats, currency, safeEscape) {
   container.innerHTML = cards;
 }
 
+/** Un plato "tiene foto" si trae cualquiera de los campos de imagen soportados
+ *  (MISMA lista que onboardingChecklist.dishHasPhoto: photoUrl|imageUrl|image|photo).
+ *  Estaba usada sin definir → ReferenceError en renderStudioUI → el Studio
+ *  redirigía a ?auth=expired para todo dueño con platos. */
+function hasPhoto(dish) {
+  return Boolean(dish && (dish.photoUrl || dish.imageUrl || dish.image || dish.photo));
+}
+
 /**
  * Banner de cobertura de fotos: cuenta platos sin imagen y lo muestra en el
  * tab Carta. Solo informa (nunca bloquea): la foto vende, pero es opcional.

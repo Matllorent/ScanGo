@@ -4,10 +4,15 @@
  * Catálogo de restaurantes DEMO por rubro (in-memory, sin persistencia).
  *
  * Los 4 rubros de primera clase del producto tienen una demo navegable:
- *   restaurant → /m/demo-restaurante   (La Trattoria del Puerto)
- *   heladeria  → /m/demo-heladeria     (Heladería Frescura)
- *   perfumery  → /m/demo-perfumeria    (Casa Aromas)
+ *   restaurant → /m/demo-restaurante   (Lo de Marta, cantina de barrio)
+ *   heladeria  → /m/demo-heladeria     (Heladería La Plaza)
+ *   perfumery  → /m/demo-perfumeria    (Perfumería Norma)
  *   events     → /m/demo-evento        (Boda Martina & Santi)
+ *
+ * Cada demo trae además su `coverPage` configurada: /r/<slug> sirve la
+ * portada de ese rubro (en la landing cada tarjeta ofrece "Ver menú" y
+ * "Ver portada"). Nombres bien de barrio, como los de los locales reales
+ * que usan ScanGo — nada de trattorias de puerto inventadas.
  *
  * Diseño:
  * - Cero persistencia: no toca data/*.json ni Supabase. En serverless (/tmp
@@ -76,19 +81,38 @@ function baseDemo(overrides) {
 function demoRestaurant() {
   return baseDemo({
     slug: DEMO_SLUGS.restaurant,
-    name: 'La Trattoria del Puerto',
-    bizName: 'La Trattoria del Puerto',
-    slogan: 'Pasta fresca, horno de leña y vinos de la casa',
+    name: 'Lo de Marta',
+    bizName: 'Lo de Marta',
+    slogan: 'Comida casera de barrio: pastas, milanesa napolitana y flan con dulce de leche',
     businessType: 'restaurant',
     allowIceCreamWizard: false,
     allowPerfumery: false,
     theme: 'emerald',
     phone: '59899000111',
+    address: '18 de Julio 1409, Montevideo',
     bannerUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Japanese-style_spaghetti_in_Shirokane.jpg/500px-Japanese-style_spaghetti_in_Shirokane.jpg',
     logoUrl: null,
+    scheduleEnabled: true,
     scheduleActiveHours: '12:00-23:30',
+    utcOffsetMinutes: -180,
     tableCount: 12,
-    wifi: { ssid: 'Trattoria_Free', password: 'pasta2026' },
+    wifi: { ssid: 'LoDeMarta_Free', password: 'pasta2026' },
+    branches: [
+      { id: 'branch_centro', slug: 'centro', name: 'Centro', address: '18 de Julio 1409, Montevideo', phone: '59899000111' },
+      { id: 'branch_pocitos', slug: 'pocitos', name: 'Pocitos', address: 'Av. Brasil 2889, Montevideo', phone: '59899000999' }
+    ],
+    coverPage: {
+      enabled: true,
+      coverImage: 'https://commons.wikimedia.org/wiki/Special:FilePath/Japanese-style%20spaghetti%20in%20Shirokane.jpg?width=1280',
+      slogan: 'Pastas caseras y comida de barrio, como en casa',
+      story: 'Marta abrió la cantina con seis mesas y una olla grande. Hoy cocinan ella y su hija: pasta amasada a mano los domingos, la milanesa napolitana de siempre y el flan con dulce de leche que se termina antes del postre.',
+      values: ['Pasta casera', 'Porciones generosas', 'Delivery en el barrio'],
+      ctaText: 'Ver el menú y pedir',
+      showHours: true,
+      showWhatsApp: true,
+      showLocations: true,
+      noindex: true
+    },
     deliveryZones: [
       { id: 'dz_centro', name: 'Centro', fee: 80 },
       { id: 'dz_pocitos', name: 'Pocitos', fee: 120 }
@@ -116,16 +140,32 @@ function demoRestaurant() {
 function demoHeladeria() {
   return baseDemo({
     slug: DEMO_SLUGS.heladeria,
-    name: 'Heladería Frescura',
-    bizName: 'Heladería Frescura',
+    name: 'Heladería La Plaza',
+    bizName: 'Heladería La Plaza',
     slogan: 'Armá tu helado a medida: elegí tamaño, sabores y toppings',
     businessType: 'heladeria',
     allowIceCreamWizard: true,
     allowPerfumery: false,
     theme: 'helado-fiesta',
     layout: 'classic',
+    address: 'Gral. Flores 2540, Montevideo',
+    scheduleEnabled: true,
+    scheduleActiveHours: '12:00-23:00',
+    utcOffsetMinutes: -180,
     bannerUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Gelato_ice_cream.jpg/500px-Gelato_ice_cream.jpg',
     logoUrl: null,
+    coverPage: {
+      enabled: true,
+      coverImage: 'https://commons.wikimedia.org/wiki/Special:FilePath/Gelato%20ice%20cream.jpg?width=1280',
+      slogan: 'Los sabores de siempre, hechos en el día',
+      story: 'De la familia Irureta, frente a la plaza del barrio: cucuruchos crocantes hechos acá, dulce de leche de cocción lenta y los gustos de siempre para toda la familia.',
+      values: ['Hechos en el día', 'Cucurucho artesanal', 'Para toda la familia'],
+      ctaText: 'Ver sabores y pedir',
+      showHours: true,
+      showWhatsApp: true,
+      showLocations: true,
+      noindex: true
+    },
     iceCreamBuilderLabel: 'Armá tu helado a medida',
     iceCreamButtonStyle: 'fiesta',
     iceCreamContainers: [
@@ -151,7 +191,7 @@ function demoHeladeria() {
       { id: 'combo_duo', name: 'Combo Duo', desc: '2 sabores en 2 cucuruchos artesanales', containerId: 'demo_cont_cucurucho', flavors: 2, toppingsIncluded: 0, percentDiscount: 5, badge: '👥 Duo' }
     ],
     phone: '59899000222',
-    wifi: { ssid: 'Frescura_Free', password: 'helado2026' },
+    wifi: { ssid: 'LaPlaza_Free', password: 'helado2026' },
     categories: [
       { id: 'cat_choco', name: 'Chocolates' },
       { id: 'cat_ddl', name: 'Dulces de Leche' },
@@ -181,16 +221,32 @@ function demoHeladeria() {
 function demoPerfumery() {
   return baseDemo({
     slug: DEMO_SLUGS.perfumery,
-    name: 'Casa Aromas',
-    bizName: 'Casa Aromas',
-    slogan: 'Fragancias de autor: descubrí tu pirámide olfativa',
+    name: 'Perfumería Norma',
+    bizName: 'Perfumería Norma',
+    slogan: 'Fragancias para todos los días: descubrí tu pirámide olfativa',
     businessType: 'perfumery',
     allowIceCreamWizard: false,
     allowPerfumery: true,
     theme: 'perfu-farmacia',
     phone: '59899000333',
+    address: 'Colonia 887, Montevideo',
+    scheduleEnabled: true,
+    scheduleActiveHours: '10:00-20:00',
+    utcOffsetMinutes: -180,
     bannerUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Museo%20del%20Perfume%20de%20Barcelona.JPG?width=1200',
     logoUrl: null,
+    coverPage: {
+      enabled: true,
+      coverImage: 'https://commons.wikimedia.org/wiki/Special:FilePath/Museo%20del%20Perfume%20de%20Barcelona.JPG?width=1600',
+      slogan: 'Tu fragancia de todos los días, sin apuro',
+      story: 'Norma atiende la perfumería hace 25 años. Te ayuda a encontrar tu perfume probando en la piel, sin venderte lo que no buscás: primero muestras, después elegís.',
+      values: ['Sin apuro', 'Probá antes de elegir', 'Para todos los días'],
+      ctaText: 'Ver la colección',
+      showHours: true,
+      showWhatsApp: true,
+      showLocations: true,
+      noindex: true
+    },
     wifi: { ssid: '', password: '' },
     categories: [
       { id: 'cat_citricos', name: 'Cítricos Frescos' },
@@ -220,8 +276,22 @@ function demoEvent() {
     theme: 'theme-wedding',
     layout: 'modern',
     phone: '59899000444',
+    city: 'Canelones',
+    address: 'Estancia La Ribera, Canelones',
     bannerUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Wedding_Supper_-_Martin_van_Meytens_-_Google_Cultural_Institute.jpg/500px-Wedding_Supper_-_Martin_van_Meytens_-_Google_Cultural_Institute.jpg',
     logoUrl: null,
+    coverPage: {
+      enabled: true,
+      coverImage: 'https://commons.wikimedia.org/wiki/Special:FilePath/Wedding%20Supper%20-%20Martin%20van%20Meytens%20-%20Google%20Cultural%20Institute.jpg?width=1280',
+      slogan: 'El programa y el menú de la fiesta, en un solo QR',
+      story: 'Martina y Santi se casan en la estancia: ceremonia al atardecer, cena en el galpón grande y baile hasta tarde. Acá está el programa de la noche y el menú para los invitados.',
+      values: ['Ceremonia al atardecer', 'Cena y baile', 'Mesa dulce casera'],
+      ctaText: 'Ver el programa y el menú',
+      showHours: false,
+      showWhatsApp: true,
+      showLocations: true,
+      noindex: true
+    },
     eventDate: '2027-12-12T20:00:00.000Z',
     expiresAt: '2027-12-13T06:00:00.000Z',
     weddingItinerary: {
@@ -285,9 +355,9 @@ function isDemoSlug(slug) {
 
 function listDemoRestaurants() {
   return [
-    { type: 'restaurant', slug: DEMO_SLUGS.restaurant, name: 'La Trattoria del Puerto', emoji: '🍽️', tagline: 'Restaurante clásico: entradas, principales, postres y delivery por zonas.' },
-    { type: 'heladeria', slug: DEMO_SLUGS.heladeria, name: 'Heladería Frescura', emoji: '🍦', tagline: 'Heladería con armador a medida: tamaños, sabores y toppings.' },
-    { type: 'perfumery', slug: DEMO_SLUGS.perfumery, name: 'Casa Aromas', emoji: '🌸', tagline: 'Perfumería con pirámide olfativa y cotización por fragancia.' },
+    { type: 'restaurant', slug: DEMO_SLUGS.restaurant, name: 'Lo de Marta', emoji: '🍽️', tagline: 'Cantina de barrio: entradas, principales, postres y delivery por zonas.' },
+    { type: 'heladeria', slug: DEMO_SLUGS.heladeria, name: 'Heladería La Plaza', emoji: '🍦', tagline: 'Heladería con armador a medida: tamaños, sabores y toppings.' },
+    { type: 'perfumery', slug: DEMO_SLUGS.perfumery, name: 'Perfumería Norma', emoji: '🌸', tagline: 'Perfumería con pirámide olfativa y cotización por fragancia.' },
     { type: 'events', slug: DEMO_SLUGS.events, name: 'Boda Martina & Santi', emoji: '🎉', tagline: 'Evento con itinerario en vivo, programa y menú de fiesta.' }
   ];
 }

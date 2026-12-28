@@ -469,6 +469,8 @@ app.use('/api/ai', aiRouter);
 app.use('/api/studio/ai-import', express.json({ limit: '25mb' }));
 // Portada de restaurante: rutas de Studio (van ANTES de studioRouter para que Express las matchee primero)
 app.use('/api/studio/cover-page', coverPageStudioRouter);
+// Portada pública (JSON): ANTES del handler 404 de /api (abajo) o nunca matchearía.
+app.use('/api/cover-page', coverPageRouter.jsonRouter);
 app.use('/api/studio', studioRouter);
 app.use('/api/staff', staffRouter);
 app.use('/api/webhooks', webhooksRouter);

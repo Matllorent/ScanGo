@@ -872,6 +872,10 @@ async function runTests() {
     });
     assert.strictEqual(out.response.status, 200, 'borrar integrante → 200');
     assert.strictEqual(out.body.deleted, true);
+    // El borrado cloud va por la cola con reintento: drenar antes de listar
+    // (sin esto el merge nube∪espejo resucita la fila hasta que el DELETE
+    // aterriza — intermitente bajo carga de la corrida completa).
+    await db.flushCloudWrites();
     out = await requestJson(base, '/api/studio/staff', { headers: authA });
     assert.ok(!out.body.staff.some((s) => s.id === beto.id), 'ya no lista');
     assert.ok(!out.body.assignments['Terraza 3'], 'su mesa quedó libre');

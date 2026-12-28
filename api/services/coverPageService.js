@@ -8,6 +8,7 @@
 
 const db = require('../../src/db/db');
 const { buildCoverPageViewModel } = require('../utils/coverPage');
+const { getDemoRestaurant, isDemoSlug } = require('../utils/demoRestaurants');
 
 // ── Caché en proceso ────────────────────────────────────────────────────
 let _coverCache = new Map();   // slug → { at, vm, etag }
@@ -42,10 +43,15 @@ async function getCoverPageViewModel(slug, opts = {}) {
   // 3. Ejecutar consulta
   const promise = (async () => {
     try {
-      const restaurant = await _fetchRestaurantBySlug(slug);
+      // Demos por rubro: la portada sale del catálogo in-memory (mismo
+      // criterio que /api/menu/:slug), sin tocar DB ni persistir nada.
+      const restaurant = isDemoSlug(slug)
+        ? getDemoRestaurant(slug)
+        : await _fetchRestaurantBySlug(slug);
       if (!restaurant) return null;
 
-      const vm = buildCoverPageViewModel(restaurant, { nowMs });
+      const appUrl = String(process.env.APP_URL || '').trim().replace(/\/+$/, '');
+      const vm = buildCoverPageViewModel(restaurant, { nowMs, baseUrl: appUrl });
       if (!vm) return null;
 
       const etag = `${restaurant.updatedAt || ''}|${(restaurant.profile && restaurant.profile.coverPage && restaurant.profile.coverPage.updatedAt) || ''}`;

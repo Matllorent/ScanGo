@@ -56,6 +56,12 @@ async function runTests() {
   console.log('✓ Helpers puros: normalizePhone / maskPhone / hashPhone / deriveLevel');
 
   // ── Setup: dos dueños, dos restaurantes, un platillo barato ──────────────
+  // Telefono UNICO por corrida: los perfiles del Club se identifican por telefono
+  // en la nube (sin restaurant_id); reutilizar el fixture clasico heredaba
+  // email/OTP de corridas anteriores y cambiaba los gates de canje.
+  const PHONE_DIGITS = '598' + String(Date.now()).slice(-8);
+  const PHONE = '+598 ' + PHONE_DIGITS.slice(3, 5) + ' ' + PHONE_DIGITS.slice(5);
+  const PHONE_MASKED = '598***' + PHONE_DIGITS.slice(-2);
   const userA = await db.createUser({ email: `loyalty-a-${Date.now()}@example.com`, password: 'test_password', email_confirmed_at: new Date().toISOString() });
   const userB = await db.createUser({ email: `loyalty-b-${Date.now()}@example.com`, password: 'test_password', email_confirmed_at: new Date().toISOString() });
 
@@ -90,7 +96,7 @@ async function runTests() {
     restaurantId,
     items: [{ dishId: 'dish1', quantity: qty }],
     customerName: 'Alice',
-    customerPhone: '+598 99 123 456',
+    customerPhone: PHONE,
     currency: 'USD'
   });
 
@@ -114,18 +120,18 @@ async function runTests() {
     assert.strictEqual(o1.data.loyalty.points, expectedPts1, 'Puntos = base + por-moneda');
     assert.strictEqual(o1.data.loyalty.stamps, 1, '1 sello por pedido');
 
-    const card1Res = await postJson('/api/loyalty/me', { phone: '+598 99 123 456', restaurantId: restA.id });
+    const card1Res = await postJson('/api/loyalty/me', { phone: PHONE, restaurantId: restA.id });
     assert.strictEqual(card1Res.status, 200);
     const card1 = await card1Res.json();
     assert.strictEqual(card1.data.account.points, expectedPts1);
     assert.strictEqual(card1.data.account.stamps, 1);
     assert.strictEqual(card1.data.global.visits, 1);
     assert.strictEqual(card1.data.global.level, 'Bronce');
-    assert.strictEqual(card1.data.customer.phone, '598***56', 'El número viaja enmascarado');
+    assert.strictEqual(card1.data.customer.phone, PHONE_MASKED, 'El número viaja enmascarado');
     console.log('✓ Post-pedido: puntos/sellos locales + globales, teléfono enmascarado en la tarjeta');
 
     // ── 4) Gate de nivel global: recién Bronce no canjea globale ────────────
-    const globTooSoon = await postJson('/api/loyalty/redeem', { phone: '+598 99 123 456', restaurantId: restA.id, rewardId: 'glob_off5' });
+    const globTooSoon = await postJson('/api/loyalty/redeem', { phone: PHONE, restaurantId: restA.id, rewardId: 'glob_off5' });
     assert.strictEqual(globTooSoon.status, 403, 'Bronce no accede a beneficio de Plata');
     assert.strictEqual((await globTooSoon.json()).code, 'GLOBAL_LEVEL_REQUIRED');
     console.log('✓ Gate de nivel: beneficio global exige nivel (403 GLOBAL_LEVEL_REQUIRED)');
@@ -133,7 +139,7 @@ async function runTests() {
     // ── 5) Segundo pedido + pedido en OTRO restaurante → red cross───────────
     await postJson('/api/orders', orderBody(restA.id));
     await postJson('/api/orders', orderBody(restB.id));
-    const card2 = await (await postJson('/api/loyalty/me', { phone: '+598 99 123 456', restaurantId: restA.id })).json();
+    const card2 = await (await postJson('/api/loyalty/me', { phone: PHONE, restaurantId: restA.id })).json();
     assert.strictEqual(card2.data.global.visits, 3, '3 visitas acumuladas (2 en A, 1 en B)');
     assert.strictEqual(card2.data.global.restaurantsVisited, 2, '2 restaurantes distintos de la red');
     assert.ok(card2.data.restaurants.length >= 2, 'La tarjeta lista ambos locales');
@@ -141,17 +147,17 @@ async function runTests() {
 
     // ── 6) Canje local + validación por el dueño ────────────────────────────
     // Aún sin puntos suficientes → 400 honesto
-    const poor = await postJson('/api/loyalty/redeem', { phone: '+598 99 123 456', restaurantId: restA.id, rewardId: 'rew_coffee' });
+    const poor = await postJson('/api/loyalty/redeem', { phone: PHONE, restaurantId: restA.id, rewardId: 'rew_coffee' });
     assert.strictEqual(poor.status, 400, 'Sin puntos suficientes → 400');
     assert.strictEqual((await poor.json()).code, 'INSUFFICIENT_LOCAL_POINTS');
 
     // Crédito manual del dueño (visita in-person que no pasó por el web)
-    const credit = await postJson('/api/loyalty/credit', { phone: '+598 99 123 456', points: 400, reason: 'Visita en persona' }, authA);
+    const credit = await postJson('/api/loyalty/credit', { phone: PHONE, points: 400, reason: 'Visita en persona' }, authA);
     assert.strictEqual(credit.status, 200, 'Crédito manual del dueño');
     const creditBody = await credit.json();
     assert.strictEqual(creditBody.data.credited, true);
 
-    const redeem = await postJson('/api/loyalty/redeem', { phone: '+598 99 123 456', restaurantId: restA.id, rewardId: 'rew_coffee' });
+    const redeem = await postJson('/api/loyalty/redeem', { phone: PHONE, restaurantId: restA.id, rewardId: 'rew_coffee' });
     assert.strictEqual(redeem.status, 200, 'Canje local exitoso');
     const redeemBody = await redeem.json();
     assert.ok(/^LOY-[AB3CDE5FGHJK6MNPQ7RSTUVW9XZ]{4}-[AB3CDE5FGHJK6MNPQ7RSTUVW9XZ]{4}$/.test(redeemBody.data.code), `Código LOY-XXXX-XXXX sin caracteres ambiguos (${redeemBody.data.code})`);
@@ -176,19 +182,19 @@ async function runTests() {
     await postJson('/api/orders', orderBody(restA.id));
     await postJson('/api/orders', orderBody(restB.id));
     await postJson('/api/orders', orderBody(restA.id));
-    const card3 = await (await postJson('/api/loyalty/me', { phone: '+598 99 123 456', restaurantId: restA.id })).json();
+    const card3 = await (await postJson('/api/loyalty/me', { phone: PHONE, restaurantId: restA.id })).json();
     assert.strictEqual(card3.data.global.visits, 6, '6 visitas → nivel Plata');
     assert.strictEqual(card3.data.global.level, 'Plata');
     assert.ok(card3.data.customer.badges.some(b => b.id === 'habitual'), 'Insignia "Comensal habitual" (≥5 visitas)');
     assert.ok(card3.data.availableGlobalRewards.some(r => r.id === 'glob_off5'), 'Beneficio global disponible para Plata');
 
     // Global con puntos insuficientes → 400; con crédito → 200 y CODE red
-    const globPoor = await postJson('/api/loyalty/redeem', { phone: '+598 99 123 456', restaurantId: restA.id, rewardId: 'glob_off5' });
+    const globPoor = await postJson('/api/loyalty/redeem', { phone: PHONE, restaurantId: restA.id, rewardId: 'glob_off5' });
     assert.strictEqual(globPoor.status, 400);
     assert.strictEqual((await globPoor.json()).code, 'INSUFFICIENT_GLOBAL_POINTS');
 
-    await postJson('/api/loyalty/credit', { phone: '+598 99 123 456', points: 2000, reason: 'Ajuste global' }, authA);
-    const globRedeem = await postJson('/api/loyalty/redeem', { phone: '+598 99 123 456', restaurantId: restA.id, rewardId: 'glob_off5' });
+    await postJson('/api/loyalty/credit', { phone: PHONE, points: 2000, reason: 'Ajuste global' }, authA);
+    const globRedeem = await postJson('/api/loyalty/redeem', { phone: PHONE, restaurantId: restA.id, rewardId: 'glob_off5' });
     assert.strictEqual(globRedeem.status, 200, 'Canje global exitoso');
     const globCode = (await globRedeem.json()).data.code;
 
@@ -201,7 +207,7 @@ async function runTests() {
     const customersRes = await fetch(`${base}/api/loyalty/customers`, { headers: authA });
     assert.strictEqual(customersRes.status, 200);
     const customers = await customersRes.json();
-    assert.ok(customers.data.some(c => c.phone === '598***56'), 'Lista de clientes con teléfono enmascarado');
+    assert.ok(customers.data.some(c => c.phone === PHONE_MASKED), 'Lista de clientes con teléfono enmascarado');
     assert.strictEqual(customers.data[0].points, 2330, 'Saldo del mejor cliente ordenado primero');  // 4 pedidos×20 +400 −150 +2000
     console.log('✓ /api/loyalty/customers: ranking del local con privacidad');
 
@@ -254,15 +260,15 @@ async function runTests() {
     const del = await fetch(`${base}/api/loyalty/me`, {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone: '+598 99 123 456' })
+      body: JSON.stringify({ phone: PHONE })
     });
     assert.strictEqual(del.status, 200, 'DELETE /api/loyalty/me responde 200');
     const delBody = await del.json();
     assert.strictEqual(delBody.data.erased, true);
 
-    const afterErase = await (await postJson('/api/loyalty/me', { phone: '+598 99 123 456', restaurantId: restA.id })).json();
+    const afterErase = await (await postJson('/api/loyalty/me', { phone: PHONE, restaurantId: restA.id })).json();
     assert.strictEqual(afterErase.data.customer, null, 'Tarjeta vacía tras el borrado');
-    assert.strictEqual(await loyaltyService.findCustomerByPhone('59899123456'), null, 'Perfil eliminado del store');
+    assert.strictEqual(await loyaltyService.findCustomerByPhone(PHONE_DIGITS), null, 'Perfil eliminado del store');
     const customersAfter = await (await fetch(`${base}/api/loyalty/customers`, { headers: authA })).json();
     assert.strictEqual(customersAfter.data.length, 0, 'El local ya no lista al cliente borrado');
     console.log('✓ Borrado total: perfil, cuentas, ledger y códigos eliminados');

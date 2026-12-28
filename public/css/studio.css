@@ -1041,3 +1041,58 @@
         padding: 12px;
       }
     }
+
+    /* ── PORTADA: editor (formulario + preview) y chips de valores ──
+       Sin esto el wrap caía a defaults del navegador y los chips de
+       valores se pegaban uno contra otro sin formato de píldora. */
+    .cover-editor-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .cover-editor-wrap { grid-template-columns: minmax(0, 1fr); }
+    }
+    .cover-values-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .cover-value-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+    .cover-value-chip:hover {
+      border-color: var(--accent-gold);
+      color: #FAFDFB;
+    }
+    .cover-value-chip.selected {
+      background: var(--accent-gold);
+      border-color: transparent;
+      color: #121A18;
+    }
+    .cover-value-chip:focus-visible {
+      outline: 3px solid var(--accent-gold);
+      outline-offset: 2px;
+    }
+    .cover-hint {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      margin-top: 10px;
+    }
+    .cover-msg {
+      min-height: 1.2em;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin: 8px 0 0;
+    }

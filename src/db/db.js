@@ -690,6 +690,7 @@ async function runReservationMirrorWrite(restaurantId, reservation, trimReservat
       if (rest.reservations.length > maxReservations) {
         rest.reservations = trimReservationsList(rest.reservations, maxReservations);
       }
+      rest.updatedAt = new Date().toISOString();
       await writeJson(RESTAURANTS_FILE, rests);
     }
     return { success: true, restaurant: rest, reservation };
@@ -1778,8 +1779,19 @@ const db = {
     });
     if (rid) await this.removeStaffFromTableAssignments(rid, staffId);
     if (supabase) {
-      Promise.resolve(supabase.from('staff_sessions').delete().eq('staff_id', staffId)).catch(() => {});
-      Promise.resolve(supabase.from('staff').delete().eq('id', staffId)).catch(() => {});
+      // Por la cola con reintento (como create/update): un delete fire-and-
+      // forget con error tragado dejaba la fila cloud viva y listStaff la
+      // resucitaba por merge (y findStaffById la rehidrataba al espejo).
+      trackSupabaseWrite(
+        Promise.resolve(supabase.from('staff_sessions').delete().eq('staff_id', staffId))
+          .then(({ error }) => { if (error) throw error; }),
+        'Delete Staff Sessions'
+      );
+      trackSupabaseWrite(
+        Promise.resolve(supabase.from('staff').delete().eq('id', staffId))
+          .then(({ error }) => { if (error) throw error; }),
+        'Delete Staff'
+      );
     }
     return { deleted: true };
   },
@@ -2293,6 +2305,11 @@ const db = {
       if (rest.reservations.length > MAX_RESERVATIONS) {
         rest.reservations = trimReservationsList(rest.reservations, MAX_RESERVATIONS);
       }
+      // La versión del doc avanza con la reserva (la nube ya bumpea
+      // updated_at en la escritura de abajo): sin esto el merge LWW
+      // nube∪espejo puede quedarse con una foto cloud parcial (sin las
+      // últimas reservas) por tener updated_at más nuevo que el espejo.
+      rest.updatedAt = new Date().toISOString();
       await writeJson(RESTAURANTS_FILE, rests);
       if (supabase) {
         trackSupabaseWrite(
@@ -2360,6 +2377,8 @@ const db = {
           : (current.cancelReason || 'Cancelada por el local');
       }
       rest.reservations[idx] = updated;
+      // Misma versión que el alta: el merge no debe resucitar estados viejos.
+      rest.updatedAt = new Date().toISOString();
       await writeJson(RESTAURANTS_FILE, rests);
       if (supabase) {
         trackSupabaseWrite(

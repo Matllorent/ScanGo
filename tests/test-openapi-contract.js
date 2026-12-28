@@ -241,6 +241,19 @@ async function runTests() {
     assert.strictEqual(devBad.status, 401, 'device con clave mala → 401');
     console.log('✓ POST /api/auth/device emite y autentica (revocable)');
 
+    // ── 6c) Probe de sesión de la landing: 200 siempre, sin filtrar datos ──
+    const sessAnon = await fetch(`${base}/api/auth/session`);
+    assert.strictEqual(sessAnon.status, 200, 'session anónimo → 200 (nunca 401: consola limpia)');
+    assert.strictEqual((await sessAnon.json()).authenticated, false, 'session anónimo → authenticated:false');
+    const sessAuth = await fetch(`${base}/api/auth/session`, {
+      headers: { Authorization: `Bearer ${devToken}` },
+    });
+    assert.strictEqual(sessAuth.status, 200, 'session con credencial → 200');
+    const sessAuthBody = await sessAuth.json();
+    assert.strictEqual(sessAuthBody.authenticated, true, 'session con credencial → authenticated:true');
+    assert.ok(!('user' in sessAuthBody) && !('data' in sessAuthBody), 'session no filtra usuario (para eso está /me)');
+    console.log('✓ GET /api/auth/session: 200 anónimo/autenticado sin datos');
+
     // ── 7) Resto de rutas del contrato: sin 404, códigos reales ────────────
     const registerDup = await postJson('/api/auth/register', {
       email: `contract-${stamp}@example.com`,

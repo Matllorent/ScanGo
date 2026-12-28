@@ -15,6 +15,12 @@
  *  - GET/PATCH/DELETE /api/studio/cover-page → Studio (auth requerido)
  *  - PATCH rechaza si no es publicable (400 COVER_NOT_PUBLISHABLE)
  *  - PATCH rechaza sin suscripción activa (403 SUBSCRIPTION_REQUIRED)
+ *  - Estado abierto/cerrado REAL (computeOpenStatus con huso del dueño),
+ *    flags showWhatsApp/showLocations respetados, fallback banner→cover,
+ *    WhatsApp solo dígitos, canonical /r/:slug
+ *  - Demos por rubro: /r/demo-* sirve la portada de cada demo desde el
+ *    catálogo (sin slug demo especial); el legacy demo-restaurante-prueba
+ *    redirige a la demo de restaurante
  */
 
 const assert = require('assert');
@@ -44,7 +50,7 @@ async function runTests() {
 
   // sanitizeCoverPage
   const dirty = {
-    enabled: 'yes',
+    enabled: true,
     coverImage: '  https://ok.com/img.jpg  ',
     slogan: 'A'.repeat(200),
     story: '  Historia  ',
@@ -61,9 +67,10 @@ async function runTests() {
   assert.strictEqual(clean.coverImage, 'https://ok.com/img.jpg', 'coverImage trim');
   assert.strictEqual(clean.slogan.length, MAX_SLOGAN_LEN, 'slogan truncado');
   assert.strictEqual(clean.story, 'Historia', 'story trim');
-  assert.strictEqual(clean.values.length, 2, 'values dedupe+max3');
+  assert.strictEqual(clean.values.length, 3, 'values dedupe+max3 (dup y vacío afuera, la larga truncada entra)');
   assert.strictEqual(clean.values[0], 'Tradición', 'values primera grafía');
   assert.strictEqual(clean.values[1], 'Calidad', 'values segunda');
+  assert.strictEqual(clean.values[2], 'A'.repeat(24), 'values tercera truncada a 24');
   assert.strictEqual(clean.noindex, false, 'noindex booleano');
   assert.strictEqual(clean.ctaText, 'Pedir ya', 'ctaText trim');
   assert.strictEqual(clean.ctaUrl, '', 'ctaUrl javascript→vacío');
@@ -121,8 +128,11 @@ async function runTests() {
     }
   };
 
-  const restId = rest.id;
-  const token = jwt.sign({ userId: 'user_cover_test', restaurantId: restId }, JWT_SECRET);
+  // El fixture se persiste en el runtime (abajo): dueño real + restaurante
+  // real en el store, porque /r/:slug y el Studio leen de ahí. (La versión
+  // anterior nunca lo guardaba y el proceso salía antes del runtime.)
+  let user = null;
+  let token = null;
 
   const resolved = resolveCoverPage(rest);
   assert.strictEqual(resolved.enabled, true, 'resolveCoverPage enabled');
@@ -143,8 +153,104 @@ async function runTests() {
   assert.strictEqual(vm.whatsappHref, 'https://wa.me/59891111111?text=Hola,%20vi%20tu%20portada%20y%20quiero%20pedir', 'VM whatsappHref');
   assert.strictEqual(vm.locations.length, 1, 'VM locations');
   assert.strictEqual(vm.locations[0].menuHref, `/m/${rest.slug}?branch=centro`, 'VM location menuHref');
-  assert.strictEqual(vm.canonical, `/m/${rest.slug}`, 'VM canonical');
+  assert.strictEqual(vm.canonical, `/r/${rest.slug}`, 'VM canonical = la URL de la portada');
   assert.ok(vm.title.includes('Portada'), 'VM título');
+  // Sin horario configurado no se afirma nada (antes decía "Abierto" siempre)
+  assert.strictEqual(vm.status, null, 'sin horario → sin badge (null)');
+  assert.strictEqual(vm.themeClass, 'theme-emerald', 'VM themeClass desde el tema');
+
+  // Estado REAL: misma decisión que el menú (computeOpenStatus + huso del dueño)
+  const restConHorario = {
+    ...rest,
+    scheduleEnabled: true,
+    scheduleActiveHours: '09:00-23:00',
+    utcOffsetMinutes: 0,
+    profile: { coverPage: { ...rest.profile.coverPage } }
+  };
+  const vmAbierto = buildCoverPageViewModel(restConHorario, { nowMs: Date.UTC(2025, 0, 1, 12, 0) });
+  assert.ok(vmAbierto.status.isOpen === true, 'dentro de horario → abierto');
+  assert.strictEqual(vmAbierto.status.reason, 'Abierto ahora', 'badge abierto');
+  const vmCerrado = buildCoverPageViewModel(
+    { ...restConHorario, scheduleActiveHours: '01:00-02:00', profile: { coverPage: { ...rest.profile.coverPage } } },
+    { nowMs: Date.UTC(2025, 0, 1, 12, 0) }
+  );
+  assert.ok(vmCerrado.status.isOpen === false, 'fuera de horario → cerrado');
+  assert.strictEqual(vmCerrado.status.reason, 'Cerrado · 01:00-02:00 hs', 'badge cerrado con franja');
+  const vmForceClosed = buildCoverPageViewModel(
+    { ...restConHorario, forceClosed: true, profile: { coverPage: { ...rest.profile.coverPage } } },
+    { nowMs: Date.UTC(2025, 0, 1, 12, 0) }
+  );
+  assert.strictEqual(vmForceClosed.status.reason, 'Cerrado por el momento', 'forceClosed gana al horario');
+
+  // Flags del dueño respetados en el VM (antes se ignoraban)
+  const vmSinWa = buildCoverPageViewModel({
+    ...rest,
+    phone: '+598 99 111 111',
+    profile: { coverPage: { ...rest.profile.coverPage, showWhatsApp: false, showLocations: false } }
+  });
+  assert.strictEqual(vmSinWa.whatsappHref, null, 'showWhatsApp=false → sin enlace WA');
+  assert.deepStrictEqual(vmSinWa.locations, [], 'showLocations=false → sin sucursales');
+  const vmWaDigitos = buildCoverPageViewModel({ ...rest, phone: '+598 99 111 111' });
+  assert.strictEqual(vmWaDigitos.whatsappHref, 'https://wa.me/59899111111?text=Hola,%20vi%20tu%20portada%20y%20quiero%20pedir', 'WA solo dígitos (sin +)');
+
+  // Fallback de imagen: sin coverImage propia pero con banner → publicable
+  const vmConBanner = buildCoverPageViewModel({
+    ...rest,
+    bannerUrl: 'https://ejemplo.com/banner.jpg',
+    profile: { coverPage: { ...rest.profile.coverPage, coverImage: '' } }
+  });
+  assert.ok(vmConBanner, 'banner de respaldo → VM válido');
+  assert.strictEqual(vmConBanner.coverImage, 'https://ejemplo.com/banner.jpg', 'cover = banner de respaldo');
+
+  // ── Morfología + contenido enriquecido (layout/neón/destacados/countdown) ──
+  const vmLayout = (extra) => buildCoverPageViewModel({ ...rest, ...extra, profile: { coverPage: { ...rest.profile.coverPage } } });
+  assert.strictEqual(vmLayout({ layout: 'neon', neonCustomColor: '#FF3EA5' }).layoutClass, 'layout-neon', 'layout neón llega al body');
+  assert.strictEqual(vmLayout({ layout: 'neon', neonCustomColor: '#FF3EA5' }).neonStyleVars, '--neon:#ff3ea5;--neon-rgb:255,62,165', 'color libre → vars --neon/--neon-rgb');
+  assert.strictEqual(vmLayout({ layout: 'neon', neonCustomColor: '', neonAccent: 'cyan' }).neonClass, 'neon-cyan', 'preset neón → clase neon-<clave>');
+  assert.strictEqual(vmLayout({ layout: 'basura' }).layoutClass, 'layout-classic', 'layout desconocido → classic');
+  assert.strictEqual(vmLayout({ layout: 'stories' }).layoutClass, 'layout-stories', 'stories → layout-stories');
+
+  const vmDest = buildCoverPageViewModel({
+    ...rest,
+    currency: '$',
+    dishes: [
+      { id: 'chef1', name: 'Milanesa de la casa', price: 540, is_chef_recommended: true, photoUrl: 'https://x.com/a.jpg', categoryId: 'cat1' },
+      { id: 'chef2', name: 'Sin foto', price: 100, isChefSpecial: true, categoryId: 'cat1' },
+      { id: 'chef3', name: 'Agotado', price: 100, tags: ['chef_special'], photoUrl: 'https://x.com/b.jpg', outOfStock: true, categoryId: 'cat1' },
+      { id: 'free1', name: 'Degustación', price: 0, tags: ['chef_special'], photoUrl: 'https://x.com/c.jpg', categoryId: 'cat1' },
+      { id: 'norm1', name: 'Normal', price: 50, photoUrl: 'https://x.com/d.jpg', categoryId: 'cat1' }
+    ],
+    profile: { coverPage: { ...rest.profile.coverPage } }
+  });
+  assert.strictEqual(vmDest.highlights.length, 2, 'destacados: solo chef CON foto y disponibles (sin foto/agotado fuera)');
+  assert.strictEqual(vmDest.highlights[0].priceLabel, '$ 540', 'precio con moneda del local');
+  assert.strictEqual(vmDest.highlights[0].href, `/m/${rest.slug}?dish=chef1`, 'deep-link al plato en el menú');
+  assert.strictEqual(vmDest.highlights[1].priceLabel, 'Sin costo', 'precio 0 → Sin costo');
+
+  const restCierre = { ...restConHorario, scheduleActiveHours: '09:00-23:00', profile: { coverPage: { ...rest.profile.coverPage } } };
+  assert.strictEqual(buildCoverPageViewModel(restCierre, { nowMs: Date.UTC(2025, 0, 1, 22, 30) }).closingLabel, 'Cierra en 30 min', 'countdown <60 min');
+  assert.strictEqual(buildCoverPageViewModel(restCierre, { nowMs: Date.UTC(2025, 0, 1, 12, 0) }).closingLabel, '', 'countdown apagado a ≥60 min');
+  assert.strictEqual(buildCoverPageViewModel({ ...restCierre, showClosingCountdown: false, profile: { coverPage: { ...rest.profile.coverPage } } }, { nowMs: Date.UTC(2025, 0, 1, 22, 30) }).closingLabel, '', 'flag del dueño apaga el countdown');
+
+  assert.strictEqual(buildCoverPageViewModel({ ...rest, latitude: -34.9, longitude: -56.19, profile: { coverPage: { ...rest.profile.coverPage } } }).directionsHref,
+    'https://www.google.com/maps/dir/?api=1&destination=-34.9%2C-56.19', 'geo exacta → destino coords');
+  assert.strictEqual(buildCoverPageViewModel({ ...rest, address: 'Calle 1 123', city: 'Montevideo', profile: { coverPage: { ...rest.profile.coverPage } } }).directionsHref,
+    `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent('Calle 1 123, Montevideo')}`, 'sin geo → dirección+ciudad');
+  assert.strictEqual(buildCoverPageViewModel(rest).directionsHref, '', 'sin geo ni dirección → sin link (nada inventado)');
+
+  const vmSoc = buildCoverPageViewModel({
+    ...rest,
+    instagram: '@lo.de.marta',
+    facebook: 'javascript:alert(1)',
+    tiktok: 'https://tiktok.com/@lomarta',
+    x: 'https://x.com/lomarta',
+    profile: { coverPage: { ...rest.profile.coverPage } }
+  });
+  assert.deepStrictEqual(vmSoc.socials.map(s => s.label), ['@lo.de.marta', 'TikTok', 'X'], 'sociales: reglas del menú (handle IG, URLs https)');
+  assert.strictEqual(vmSoc.socials[0].href, 'https://instagram.com/lo.de.marta', 'IG sin @ en la URL');
+
+  assert.strictEqual(sanitizeCoverPage({ coverImagePosition: 'javascript:alert(1)' }).coverImagePosition, 'center', 'punto focal: allowlist o center');
+  assert.strictEqual(buildCoverPageViewModel({ ...rest, profile: { coverPage: { ...rest.profile.coverPage, coverImagePosition: 'top' } } }).coverImagePosition, 'top', 'punto focal viaja al VM');
 
   // VM no publicable → null
   const restNoPublish = {
@@ -177,6 +283,19 @@ async function runTests() {
   // ════════════════════════════════════════════════════════════════════════════
   console.log('   ▸ runtime público ...');
 
+  // Fixture persistido: dueño + restaurante con portada en el store real.
+  user = await db.createUser({
+    email: `cover-owner-${Date.now()}@example.com`,
+    password: 'test_password',
+    email_confirmed_at: new Date().toISOString()
+  });
+  await db.flushCloudWrites();
+  const { id: _omitRestId, ...restData } = rest;
+  const savedRest = await db.saveRestaurant(user.id, restData);
+  await db.flushCloudWrites();
+  // Sin token forjado: la sesión es solo-cookie y el middleware chequea
+  // frescura (pwdTs) contra el usuario real. Abajo se hace login HTTP real.
+
   const app = require('../api/index');
   const server = http.createServer(app);
   await new Promise((resolve) => server.listen(0, resolve));
@@ -184,6 +303,7 @@ async function runTests() {
 
   async function req(url, opts = {}) {
     const res = await fetch(`${base}${url}`, {
+      redirect: 'manual',
       method: opts.method || 'GET',
       headers: {
         ...(opts.body ? { 'Content-Type': 'application/json' } : {}),
@@ -195,6 +315,21 @@ async function runTests() {
     return { status: res.status, headers: res.headers, body };
   }
 
+  // Login HTTP real → cookie de sesión (el JWT no viaja en el body).
+  async function loginCookie(email) {
+    const res = await fetch(`${base}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password: 'test_password' })
+    });
+    assert.strictEqual(res.status, 200, `login real de ${email} → 200`);
+    const setCookie = res.headers.get('set-cookie') || '';
+    const m = setCookie.match(/auth_token=[^;]+/);
+    assert.ok(m, 'login real emite cookie auth_token');
+    return m[0];
+  }
+  const cookieOwner = await loginCookie(user.email);
+
   // Portada activa → 200 HTML
   const resCover = await req(`/r/${rest.slug}`);
   assert.strictEqual(resCover.status, 200, 'GET /r/:slug → 200');
@@ -205,9 +340,25 @@ async function runTests() {
   assert.ok(resCover.body.includes('Saltar al menú'), 'HTML tiene skip link');
   assert.ok(resCover.body.includes('Ver menú y pedir'), 'HTML tiene CTA');
   assert.ok(resCover.headers.get('etag'), 'ETag presente');
+  // Diseño nuevo: tema en <body> (menu.css lo necesita así), UN solo skip,
+  // sin placeholder cuando hay foto, y la canonical es /r/:slug misma.
+  assert.ok(resCover.body.includes('<body class="theme-emerald layout-classic">'), 'tema+layout en body (tokens del menú)');
+  assert.strictEqual((resCover.body.split('class="cover-skip"').length - 1), 1, 'un solo enlace Saltar al menú');
+  assert.ok(!resCover.body.includes('cover-hero-placeholder'), 'con foto no hay placeholder');
+  assert.ok(resCover.body.includes(`rel="canonical" href="/r/${rest.slug}"`), 'canonical /r/:slug');
+  assert.ok((resCover.headers.get('content-security-policy') || '').includes("script-src-attr 'none'"), 'CSP sin handlers inline');
+  assert.ok(resCover.body.includes('application/ld+json'), 'JSON-LD de la portada');
+  assert.ok(resCover.body.includes('"hasMenu"'), 'JSON-LD enlaza al menú');
 
-  // GET /r/:slug sin portada → redirect al menú
-  const restSinCover = await db.saveRestaurant(user.id, {
+  // GET /r/:slug sin portada → redirect al menú (dueño propio: el store
+  // mantiene UN restaurante por dueño y pisaría el fixture con portada)
+  const userSinCover = await db.createUser({
+    email: `cover-sin-${Date.now()}@example.com`,
+    password: 'test_password',
+    email_confirmed_at: new Date().toISOString()
+  });
+  await db.flushCloudWrites();
+  const restSinCover = await db.saveRestaurant(userSinCover.id, {
     name: 'Sin Portada',
     bizName: 'Sin Portada',
     slug: `sin-cover-${Date.now()}`,
@@ -234,7 +385,42 @@ async function runTests() {
   const resApi404 = await req('/api/cover-page/slug-que-no-existe');
   assert.strictEqual(resApi404.status, 404, 'GET /api/cover-page/:slug inexistente → 404');
 
-  console.log('✓ Runtime público: /r/:slug HTML, redirect sin portada, ?mesa=, /api/cover-page/:slug JSON+404');
+  // ── Demos: cada rubro sirve SU portada desde el catálogo (sin slug
+  //    demo especial) y el legacy redirige a la demo de restaurante ──
+  const resDemoCover = await req('/r/demo-restaurante?portada=1');
+  assert.strictEqual(resDemoCover.status, 200, 'GET /r/demo-restaurante → 200');
+  assert.ok(resDemoCover.body.includes('Lo de Marta'), 'portada demo: nombre de barrio');
+  assert.ok(resDemoCover.body.includes('Pastas caseras y comida de barrio'), 'portada demo: eslogan');
+  assert.ok(resDemoCover.body.includes('18 de Julio 1409'), 'portada demo: sucursal Centro');
+  assert.ok(resDemoCover.body.includes('Av. Brasil 2889'), 'portada demo: sucursal Pocitos');
+  assert.ok(resDemoCover.body.includes('openingHoursSpecification'), 'portada demo: horario real en JSON-LD');
+  assert.ok(resDemoCover.body.includes('Demo navegable'), 'portada demo: aviso de demo visible');
+  assert.ok(resDemoCover.body.includes('Destacados de la casa'), 'portada demo: sección de destacados');
+  assert.ok(resDemoCover.body.includes('Milanesa napolitana clásica'), 'portada demo: la milanesa del chef aparece');
+  assert.ok(resDemoCover.body.includes('Cómo llegar'), 'portada demo: link de cómo llegar');
+  assert.ok(resDemoCover.body.includes('layout-classic'), 'portada demo: body con layout');
+
+  for (const [slug, nombre] of [
+    ['demo-heladeria', 'Heladería La Plaza'],
+    ['demo-perfumeria', 'Perfumería Norma'],
+    ['demo-evento', 'Boda Martina &amp; Santi']
+  ]) {
+    const resDemo = await req(`/r/${slug}?portada=1`);
+    assert.strictEqual(resDemo.status, 200, `GET /r/${slug} → 200`);
+    assert.ok(resDemo.body.includes(nombre), `portada ${slug}: ${nombre}`);
+  }
+
+  const resLegacy = await req('/r/demo-restaurante-prueba');
+  assert.strictEqual(resLegacy.status, 302, 'legacy demo-restaurante-prueba → 302');
+  assert.strictEqual(resLegacy.headers.get('location'), '/r/demo-restaurante?portada=1', 'legacy redirige a la portada de Lo de Marta');
+
+  const resApiDemo = await req('/api/cover-page/demo-restaurante');
+  assert.strictEqual(resApiDemo.status, 200, 'API cover demo → 200');
+  assert.strictEqual(resApiDemo.body.vm.restaurantName, 'Lo de Marta', 'API demo: nombre');
+  assert.strictEqual(resApiDemo.body.vm.canonical, '/r/demo-restaurante', 'API demo: canonical');
+  assert.strictEqual(resApiDemo.body.vm.locations.length, 2, 'API demo: 2 sucursales');
+
+  console.log('✓ Runtime público: /r/:slug HTML, redirect sin portada, ?mesa=, /api/cover-page/:slug JSON+404, portadas demo + legacy');
 
   // ════════════════════════════════════════════════════════════════════════════
   // 3) Runtime Studio (requiere auth Bearer JWT)
@@ -247,7 +433,7 @@ async function runTests() {
 
   // Dueño autenticado → 200
   const resGet = await req('/api/studio/cover-page', {
-    headers: { Authorization: `Bearer ${token}` }
+    headers: { Cookie: cookieOwner }
   });
   assert.strictEqual(resGet.status, 200, 'GET dueño → 200');
   assert.strictEqual(resGet.body.success, true, 'Studio success=true');
@@ -257,7 +443,7 @@ async function runTests() {
   // PATCH válido → 200
   const resPatch = await req('/api/studio/cover-page', {
     method: 'PATCH',
-    headers: { Authorization: `Bearer ${token}` },
+    headers: { Cookie: cookieOwner },
     body: {
       enabled: true,
       coverImage: 'https://nueva.com/cover.jpg',
@@ -280,14 +466,20 @@ async function runTests() {
   // PATCH no publishable → 400
   const resPatchNoPublish = await req('/api/studio/cover-page', {
     method: 'PATCH',
-    headers: { Authorization: `Bearer ${token}` },
+    headers: { Cookie: cookieOwner },
     body: { enabled: true, coverImage: '', slogan: '', story: '' }
   });
   assert.strictEqual(resPatchNoPublish.status, 400, 'PATCH no publishable → 400');
   assert.strictEqual(resPatchNoPublish.body.code, 'COVER_NOT_PUBLISHABLE', 'código');
 
-  // PATCH sin suscripción → 403
-  const restSinSub = await db.saveRestaurant(user.id, {
+  // PATCH sin suscripción → 403 (dueño propio, mismo motivo que arriba)
+  const userSinSub = await db.createUser({
+    email: `cover-nosub-${Date.now()}@example.com`,
+    password: 'test_password',
+    email_confirmed_at: new Date().toISOString()
+  });
+  await db.flushCloudWrites();
+  const restSinSub = await db.saveRestaurant(userSinSub.id, {
     name: 'Sin Sub',
     bizName: 'Sin Sub',
     slug: `sin-sub-${Date.now()}`,
@@ -296,10 +488,10 @@ async function runTests() {
     subscription: { status: 'canceled', plan: 'starter_monthly' },
     profile: { coverPage: { enabled: false } }
   });
-  const tokenSinSub = jwt.sign({ userId: user.id, restaurantId: restSinSub.id }, JWT_SECRET);
+  const cookieSinSub = await loginCookie(userSinSub.email);
   const resPatchSinSub = await req('/api/studio/cover-page', {
     method: 'PATCH',
-    headers: { Authorization: `Bearer ${tokenSinSub}` },
+    headers: { Cookie: cookieSinSub },
     body: { enabled: true, coverImage: 'https://x.com/img.jpg', slogan: 'x' }
   });
   assert.strictEqual(resPatchSinSub.status, 403, 'PATCH sin subs → 403');
@@ -308,7 +500,7 @@ async function runTests() {
   // DELETE → 200
   const resDelete = await req('/api/studio/cover-page', {
     method: 'DELETE',
-    headers: { Authorization: `Bearer ${token}` }
+    headers: { Cookie: cookieOwner }
   });
   assert.strictEqual(resDelete.status, 200, 'DELETE → 200');
   assert.strictEqual(resDelete.body.success, true, 'DELETE success=true');
@@ -323,10 +515,11 @@ async function runTests() {
   console.log('\n🎉 ¡TODAS LAS PRUEBAS DE PORTADA DE RESTAURANTE PASARON AL 100%!');
 }
 
-try {
-  runTests();
-  process.exit(0);
-} catch (err) {
-  console.error('❌ Falló:', err.message);
-  process.exit(1);
-}
+// El harness ANTERIOR hacía process.exit(0) sin esperar la promesa:
+// el runtime nunca se ejecutaba. Ahora sí: await + exit codes reales.
+runTests()
+  .then(() => process.exit(0))
+  .catch((err) => {
+    console.error('❌ Falló:', err.message);
+    process.exit(1);
+  });

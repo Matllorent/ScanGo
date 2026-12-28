@@ -42,9 +42,11 @@ function countDishes(restaurant) {
   return dishes.length;
 }
 
-/** El paso de marca está completo si tiene logo o portada. */
+/** El paso de marca está completo si tiene logo, banner o foto de portada. */
 function isBrandComplete(restaurant) {
-  return Boolean(restaurant && (restaurant.logoUrl || restaurant.bannerUrl));
+  return Boolean(restaurant && (restaurant.logoUrl || restaurant.bannerUrl
+    || (restaurant.coverPage && restaurant.coverPage.coverImage)
+    || (restaurant.profile && restaurant.profile.coverPage && restaurant.profile.coverPage.coverImage)));
 }
 
 /** El paso de platos está completo si tiene al menos DISHES_MIN_FOR_PUBLISH platos. */

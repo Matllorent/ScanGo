@@ -207,9 +207,18 @@ async function runTests() {
     trackedEventIds.push('purge_test_read_old', 'purge_test_unread_old', 'purge_test_read_recent');
     await db.writeJson(NOTIFICATION_EVENTS_FILE, localRows);
 
+    // Esperado RELATIVO al espejo local real: la suite completa deja eventos
+    // leídos viejos de corridas anteriores en data/ (snapshot del guard), así
+    // que el conteo absoluto no es 1 en una corrida compartida. Se exige el
+    // conteo exacto calculado con el mismo predicado del servicio (≥1: el
+    // fixture de 250 días siempre está).
+    const expectedOldReadLocal = localRows.filter((r) => r && r.isRead &&
+      new Date(r.createdAt || r.created_at || 0).getTime() < Date.now() - 30 * 86400000).length;
+    assert.ok(expectedOldReadLocal >= 1, 'hay al menos el candidato sembrado (leído + 250 días)');
+
     const dry = await notificationsService.purgeOldNotificationEvents({ readOlderThanDays: 30, dryRun: true });
     assert.strictEqual(dry.dryRun, true);
-    assert.strictEqual(dry.prunedLocal, 1, 'dry-run cuenta el candidato (leído + 250 días)');
+    assert.strictEqual(dry.prunedLocal, expectedOldReadLocal, 'dry-run cuenta exactamente los leídos +30 días del espejo');
     assert.ok(typeof dry.candidatesCloud === 'number', 'la nube reporta candidatos en solo lectura');
     let rowsNow = [];
     try { rowsNow = JSON.parse(fs.readFileSync(NOTIFICATION_EVENTS_FILE, 'utf8')); } catch { rowsNow = []; }
@@ -217,7 +226,7 @@ async function runTests() {
 
     if (!cloudActive) {
       const purge = await notificationsService.purgeOldNotificationEvents({ readOlderThanDays: 30 });
-      assert.strictEqual(purge.prunedLocal, 1, 'solo el leído+viejo se purga');
+      assert.strictEqual(purge.prunedLocal, expectedOldReadLocal, 'la purga borra exactamente los leídos +30 días del espejo');
       rowsNow = [];
       try { rowsNow = JSON.parse(fs.readFileSync(NOTIFICATION_EVENTS_FILE, 'utf8')); } catch { rowsNow = []; }
       assert.ok(!rowsNow.some((r) => r.id === 'purge_test_read_old'), 'el backdated leído desapareció');

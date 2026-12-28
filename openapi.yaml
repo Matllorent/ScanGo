@@ -382,6 +382,31 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/auth/session:
+    get:
+      tags: [auth]
+      summary: ¿Hay sesión activa? (probe liviano de la landing)
+      description: |-
+        Responde 200 SIEMPRE (`{success, authenticated}`), sin datos del
+        usuario: existe para que la landing no genere un 401 ruidoso en la
+        consola de cada visitante anónimo (antes pegaba a `/api/auth/me`).
+        Para el usuario completo usar `/api/auth/me`.
+      operationId: authSessionProbe
+      responses:
+        '200':
+          description: Estado de sesión
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, authenticated]
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  authenticated:
+                    type: boolean
+                    example: false
   /api/demos:
     get:
       tags: [menu]

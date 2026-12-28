@@ -120,6 +120,8 @@ async function run() {
 
   assert.strictEqual(stepOf({ logoUrl: 'x' }, 'brand').done, true, 'logo desbloquea "marca"');
   assert.strictEqual(stepOf({ bannerUrl: 'x' }, 'brand').done, true, 'portada desbloquea "marca"');
+  assert.strictEqual(stepOf({ coverPage: { coverImage: 'x' } }, 'brand').done, true, 'foto de portada (/r/) desbloquea "marca"');
+  assert.strictEqual(stepOf({ profile: { coverPage: { coverImage: 'x' } } }, 'brand').done, true, 'coverPage en profile también desbloquea "marca"');
   assert.strictEqual(stepOf({}, 'brand').done, false, 'sin marca pendiente');
 
   assert.strictEqual(stepOf({ phone: '59891234567' }, 'phone').done, true, '11 dígitos → ok');

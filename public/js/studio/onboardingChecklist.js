@@ -45,7 +45,7 @@ export function computeOnboardingSteps(restaurant) {
       label: 'Subí tu logo o una portada',
       hint: 'Le da identidad a tu carta y a la vista previa al compartir.',
       tab: 'local',
-      done: Boolean(r.logoUrl || r.bannerUrl)
+      done: Boolean(r.logoUrl || r.bannerUrl || r.coverPage?.coverImage || r.profile?.coverPage?.coverImage)
     },
     {
       id: 'phone',

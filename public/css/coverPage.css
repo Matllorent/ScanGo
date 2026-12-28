@@ -1,356 +1,564 @@
 /**
  * public/css/coverPage.css
  * ────────────────────────
- * Estilos de la Portada de Restaurante.
- * Hereda variables CSS del tema activo (--chalk-gold, --neon-rgb, etc.).
- * Mobile-first, cero on*=, Cero innerHTML con datos.
+ * Estilos de la Portada de restaurante (/r/:slug).
+ *
+ * Se carga DESPUÉS de menu.css (misma página SSR): hereda los tokens del
+ * tema activo (--bg-chalkboard, --surface-card, --chalk-white/gold/muted,
+ * --border-gold, --font-heading/body) igual que el menú al que precede.
+ * El fondo del BODY lo pinta el tema (facetas, cancha, papel…): .cover-page
+ * es transparente a propósito, para no tapar la superficie del tema.
+ *
+ * Composición poster: foto arriba (solo imagen), contenido debajo sobre el
+ * fondo del tema (legibilidad en los 35 temas), logo medallón pisando el
+ * borde, CTAs en píldora, sucursales en tarjetas.
+ * Mobile-first. Cero on*= (la página no tiene handlers inline).
  */
-
-:root {
-  --cover-bg: var(--surface-card, #ffffff);
-  --cover-text: var(--chalk-white, #0f172a);
-  --cover-muted: var(--chalk-muted, #64748b);
-  --cover-accent: var(--chalk-gold, #0f766e);
-  --cover-surface: var(--surface-card, #ffffff);
-  --cover-border: var(--border-gold, #e2e8f0);
-}
-
-/* ---------- TEMA OSCURO (hereda variables del tema activo) ---------- */
-body.theme-neon,
-body.theme-fuego,
-body.theme-perfu-noir {
-  --cover-bg: #0f172a;
-  --cover-text: #f8fafc;
-  --cover-muted: #94a3b8;
-  --cover-accent: #22d3ee;
-  --cover-surface: #1e293b;
-  --cover-border: #334155;
-}
-
-/* ---------- TEMA CLARO (hereda variables del tema activo) ---------- */
-body.theme-classic,
-body.theme-emerald,
-body.theme-helado-crema,
-body.theme-burger,
-body.theme-veggie,
-body.theme-nordico,
-body.theme-perfu-farmacia {
-  --cover-bg: #f8fafc;
-  --cover-text: #0f172a;
-  --cover-muted: #64748b;
-  --cover-accent: #0f766e;
-  --cover-surface: #ffffff;
-  --cover-border: #e2e8f0;
-}
 
 /* ---------- BASE ---------- */
 .cover-page {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  background: var(--cover-bg);
-  color: var(--cover-text);
+  font-family: var(--font-body, 'Montserrat', system-ui, sans-serif);
+  color: var(--chalk-white, #FAFDFB);
+  /* Muted derivados del PROPIO tema (nunca --chalk-muted crudo: hay temas —
+     wedding/cumple15/catering — que no lo definen y caen al default pálido
+     del :root, ilegible sobre fondo claro). Mezclar la tinta principal con
+     el fondo del tema garantiza contraste en temas claros Y oscuros. */
+  --cover-muted: color-mix(in srgb, var(--chalk-white, #FAFDFB) 72%, var(--bg-chalkboard, #151D1A));
+  --cover-dim: color-mix(in srgb, var(--chalk-white, #FAFDFB) 56%, var(--bg-chalkboard, #151D1A));
+  /* Si el tema define su tinta de acento legible (--chalk-gold-ink, presente
+     en la mayoría), esa manda; si no, mezcla derivada del dorado. */
+  --cover-accent-ink: var(--chalk-gold-ink, color-mix(in srgb, var(--chalk-gold, #ECC94B) 64%, var(--chalk-white, #FAFDFB)));
 }
 
+body:has(> .cover-page) {
+  /* menu.css deja padding-bottom:90px para la barra flotante del carrito
+     del menú: en la portada es una banda vacía al final de la página. */
+  padding-bottom: 0;
+}
+
+.cover-page ::selection {
+  background: var(--chalk-gold, #ECC94B);
+  color: #171512;
+}
+
+body:has(> .cover-page) {
+  scrollbar-color: var(--chalk-dim, #8C9B95) var(--bg-chalkboard, #151D1A);
+}
+
+/* ---------- HERO (solo imagen) ---------- */
 .cover-hero {
   position: relative;
-  height: 45vh;
-  min-height: 300px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  height: clamp(260px, 46vh, 520px);
   overflow: hidden;
-  background: var(--cover-bg);
+  /* Detrás de la foto (o si la foto no carga): degradé del propio tema */
+  background: linear-gradient(160deg, var(--surface-card, #1D2824), var(--bg-chalkboard, #151D1A));
 }
 
 .cover-hero-img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
 
-.cover-hero-placeholder {
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(135deg, var(--cover-border), var(--cover-surface));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--cover-muted);
-  font-size: 1.1rem;
+.cover-hero--noimg .cover-hero-img {
+  display: none;
 }
 
-.cover-overlay {
+.cover-hero-placeholder {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, rgba(0,0,0,0.35), rgba(0,0,0,0.1));
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 2rem;
-  color: white;
-  text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+  background:
+    radial-gradient(ellipse 60% 50% at 30% 20%, var(--chalk-gold-dim, rgba(236, 201, 75, 0.15)), transparent 70%),
+    linear-gradient(160deg, var(--surface-card, #1D2824), var(--bg-chalkboard, #151D1A));
 }
 
-/* ---------- HEADER / SKIP ---------- */
-.cover-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  width: 100%;
+.cover-hero-fade {
+  position: absolute;
+  inset: auto 0 0;
+  height: 34%;
+  background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.22));
+  pointer-events: none;
+}
+
+/* ---------- PILLS SOBRE LA FOTO (estado + saltar) ---------- */
+.cover-skip,
+.cover-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(10, 14, 12, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .cover-skip {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  color: rgba(255,255,255,0.9);
-  font-size: 0.875rem;
-  text-decoration: underline;
-  text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+  text-decoration: none;
 }
 
-.cover-skip-btn {
-  color: rgba(255,255,255,0.9);
-  font-size: 0.875rem;
-  text-decoration: underline;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-  text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+.cover-skip:hover {
+  background: rgba(10, 14, 12, 0.8);
+}
+
+/* En la portada ambas pills flotan sobre la foto; en la preview del Studio
+   el badge queda inline (legible igual, sin posición). */
+.cover-hero .cover-skip,
+.cover-hero .cover-badge {
+  position: absolute;
+  top: 16px;
+  z-index: 3;
+}
+
+.cover-hero .cover-skip {
+  right: 16px;
+}
+
+.cover-hero .cover-badge {
+  left: 16px;
+}
+
+.cover-badge-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #FBBF24;
+  flex: none;
+}
+
+.cover-badge--open .cover-badge-dot {
+  background: #34D399;
+}
+
+.cover-badge--closed .cover-badge-dot {
+  background: #F87171;
 }
 
 /* ---------- CUERPO ---------- */
-.cover-body {
-  max-width: 700px;
+.cover-main {
+  max-width: 760px;
   margin: 0 auto;
+  padding: 0 24px 8px;
+  text-align: center;
+}
+
+.cover-logo {
+  display: block;
+  width: 112px;
+  height: 112px;
+  margin: -56px auto 20px;
+  position: relative;
+  z-index: 2;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--surface-card, #1D2824);
+  border: 4px solid var(--bg-chalkboard, #151D1A);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
 }
 
 .cover-title {
-  font-size: 2.5rem;
-  margin: 0 0 0.75rem;
-  line-height: 1.2;
-  font-weight: 700;
-  text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+  font-family: var(--font-heading, 'Playfair Display', Georgia, serif);
+  font-size: clamp(2.3rem, 6vw, 3.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  margin: 0 0 12px;
+  color: var(--chalk-white, #FAFDFB);
 }
 
 .cover-slogan {
   font-size: 1.125rem;
-  color: rgba(255,255,255,0.95);
-  margin-bottom: 1.5rem;
-  max-width: 60ch;
-  text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+  line-height: 1.55;
+  color: var(--cover-muted);
+  margin: 0 auto;
+  max-width: 52ch;
+  text-wrap: balance;
 }
 
-.cover-story {
-  font-size: 1rem;
-  color: rgba(255,255,255,0.9);
-  margin-top: 1.5rem;
-  line-height: 1.7;
-  text-shadow: 0 1px 3px rgba(0,0,0,0.5);
-}
-
-/* ---------- BADGE ESTADO ---------- */
-.cover-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.25rem 0.75rem;
-  border-radius: 999px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  margin-bottom: 1rem;
-}
-.cover-badge--open {
-  background: rgba(16,185,129,0.2);
-  color: #86efac;
-  border: 1px solid rgba(16,185,129,0.4);
-}
-.cover-badge--closed {
-  background: rgba(220,38,38,0.2);
-  color: #f87171;
-  border: 1px solid rgba(220,38,38,0.4);
-}
-.cover-badge--unknown {
-  background: rgba(245,158,11,0.2);
-  color: #fcd34d;
-  border: 1px solid rgba(245,158,11,0.4);
+.cover-demo-note {
+  margin: 12px 0 0;
+  font-size: 0.85rem;
+  color: var(--cover-dim);
 }
 
 /* ---------- VALORES ---------- */
 .cover-values {
   display: flex;
-  gap: 0.5rem;
+  gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 1.5rem;
+  justify-content: center;
+  margin-top: 22px;
 }
+
 .cover-value-pill {
-  background: rgba(255,255,255,0.15);
-  border: 1px solid rgba(255,255,255,0.3);
-  color: white;
-  padding: 0.4rem 1rem;
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 16px;
   border-radius: 999px;
-  font-size: 0.875rem;
-  text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+  border: 1px solid var(--border-gold, rgba(236, 201, 75, 0.35));
+  background: var(--chalk-gold-dim, rgba(236, 201, 75, 0.15));
+  color: var(--cover-accent-ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* ---------- HISTORIA ---------- */
+.cover-story {
+  margin: 26px auto 0;
+  max-width: 62ch;
+  text-align: left;
+  font-size: 1.02rem;
+  line-height: 1.75;
+  color: var(--cover-muted);
 }
 
 /* ---------- ACCIONES ---------- */
 .cover-actions {
   display: flex;
-  gap: 1rem;
+  gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 1rem;
+  justify-content: center;
+  margin-top: 34px;
+}
+
+.cover-cta-primary,
+.cover-cta-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 30px;
+  border-radius: 999px;
+  font-size: 1.125rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform 0.18s ease, filter 0.18s ease, background-color 0.18s ease;
 }
 
 .cover-cta-primary {
-  background: var(--cover-accent);
-  color: var(--cover-text);
-  border: none;
-  padding: 1rem 2rem;
-  border-radius: var(--cover-radius, 10px);
-  font-weight: 700;
-  font-size: 1rem;
-  cursor: pointer;
-  text-decoration: none;
-  display: inline-block;
-  transition: background 0.2s;
+  background: var(--chalk-gold, #ECC94B);
+  color: #171512;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
 }
+
+/* Dorados saturados/oscuros: sobre ellos rinde texto blanco
+   (perfu-farmacia #3D7C68 ≈ 4.9:1 con blanco; helado-pistacho #5B8C5A
+   también rinde mejor en blanco que en tinta; nordico ES tinta #121212,
+   con tinta encima el botón quedaba negro sobre negro). */
+body.theme-perfu-farmacia .cover-cta-primary,
+body.theme-helado-pistacho .cover-cta-primary,
+body.theme-nordico .cover-cta-primary {
+  color: #fff;
+}
+
 .cover-cta-primary:hover {
-  filter: brightness(1.1);
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+.cover-cta-primary:active {
+  transform: translateY(0);
+}
+
+.cover-cta-primary:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px var(--bg-chalkboard, #151D1A), 0 0 0 7px var(--chalk-gold, #ECC94B);
 }
 
 .cover-cta-whatsapp {
-  background: #25d366;
-  color: white;
-  border: none;
-  padding: 1rem 2rem;
-  border-radius: var(--cover-radius, 10px);
-  font-weight: 700;
-  font-size: 1rem;
-  cursor: pointer;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  transition: background 0.2s;
+  border: 1.5px solid var(--border-gold, rgba(236, 201, 75, 0.35));
+  color: var(--chalk-white, #FAFDFB);
+  background: transparent;
 }
+
 .cover-cta-whatsapp:hover {
-  background: #128c7e;
+  background: var(--chalk-gold-dim, rgba(236, 201, 75, 0.15));
+  transform: translateY(-2px);
+}
+
+.cover-page a:focus-visible {
+  outline: 3px solid var(--chalk-gold, #ECC94B);
+  outline-offset: 3px;
 }
 
 /* ---------- META ---------- */
-.cover-meta {
-  display: flex;
-  gap: 1.5rem;
-  margin-top: 2rem;
-  padding-top: 2rem;
-  border-top: 1px solid var(--cover-border);
-  color: var(--cover-muted);
-  font-size: 0.875rem;
-  flex-wrap: wrap;
+.cover-meta-line {
+  margin: 20px 0 0;
+  font-size: 0.92rem;
+  color: var(--cover-dim);
 }
 
 /* ---------- SUCURSALES ---------- */
-.cover-locations-wrapper {
-  background: var(--cover-surface);
-  color: var(--cover-text);
-  padding: 2rem 0;
+.cover-locations-section {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 34px 24px 76px;
 }
 
 .cover-locations-title {
-  font-size: 1.25rem;
-  margin-bottom: 1rem;
+  font-family: var(--font-heading, 'Playfair Display', Georgia, serif);
+  font-size: clamp(1.5rem, 3.5vw, 1.9rem);
+  line-height: 1.2;
+  text-align: center;
+  margin: 0 0 22px;
+  color: var(--chalk-white, #FAFDFB);
 }
 
 .cover-locations {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
 }
 
 .cover-location {
-  background: var(--cover-bg);
-  border: 1px solid var(--cover-border);
-  border-radius: 10px;
-  padding: 1rem;
+  background: var(--surface-card, #1D2824);
+  border: 1px solid var(--border-chalk, rgba(255, 255, 255, 0.12));
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
 }
-.cover-location strong {
-  display: block;
-  margin-bottom: 0.25rem;
-  color: var(--cover-text);
+
+.cover-location-name {
+  font-family: var(--font-heading, 'Playfair Display', Georgia, serif);
+  font-size: 1.15rem;
+  line-height: 1.25;
+  margin: 0 0 6px;
+  color: var(--chalk-white, #FAFDFB);
 }
+
+.cover-location-address,
+.cover-location-phone {
+  margin: 0 0 4px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--cover-muted);
+}
+
+.cover-location-phone a {
+  color: var(--cover-accent-ink);
+  text-underline-offset: 3px;
+}
+
 .cover-location-btn {
-  display: inline-block;
-  margin-top: 0.75rem;
-  background: var(--cover-accent);
-  color: white;
-  border: none;
-  padding: 0.5rem 1rem;
-  border-radius: 6px;
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  margin-top: 14px;
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-gold, rgba(236, 201, 75, 0.35));
+  color: var(--chalk-white, #FAFDFB);
+  font-size: 0.92rem;
+  font-weight: 700;
   text-decoration: none;
-  font-size: 0.875rem;
+  transition: background-color 0.18s ease, transform 0.18s ease;
 }
+
 .cover-location-btn:hover {
-  filter: brightness(1.1);
+  background: var(--chalk-gold-dim, rgba(236, 201, 75, 0.15));
+  transform: translateY(-1px);
+}
+
+/* ---------- DESTACADOS + SOCIALES + CÓMO LLEGAR ---------- */
+.cover-directions-link {
+  color: var(--cover-accent-ink);
+  text-underline-offset: 3px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cover-socials {
+  margin: 14px 0 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.cover-socials a {
+  color: var(--cover-accent-ink);
+  text-underline-offset: 3px;
+}
+
+.cover-highlights-section {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 6px 24px 28px;
+}
+
+.cover-highlights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.cover-highlight-card {
+  display: block;
+  background: var(--surface-card, #1D2824);
+  border: 1px solid var(--border-chalk, rgba(255, 255, 255, 0.12));
+  border-radius: 16px;
+  padding: 12px 12px 16px;
+  text-decoration: none;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+  transition: transform 0.18s ease;
+}
+
+.cover-highlight-card:hover {
+  transform: translateY(-2px);
+}
+
+.cover-highlight-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+
+.cover-highlight-name {
+  display: block;
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.35;
+  color: var(--chalk-white, #FAFDFB);
+}
+
+.cover-highlight-price {
+  display: block;
+  margin-top: 4px;
+  font-weight: 800;
+  color: var(--cover-accent-ink);
+}
+
+/* ---------- MORFOLOGÍAS POR LAYOUT (body.layout-* del local) ---------- */
+/* Billboard/Stories: cartel editorial — hero protagonista y título grande. */
+body.layout-billboard .cover-hero,
+body.layout-stories .cover-hero {
+  height: clamp(340px, 62vh, 640px);
+}
+
+body.layout-billboard .cover-title,
+body.layout-stories .cover-title {
+  font-size: clamp(2.8rem, 8vw, 4.2rem);
+}
+
+/* Ticker: compacto, va al menú rápido. */
+body.layout-ticker .cover-hero {
+  height: clamp(200px, 32vh, 360px);
+}
+
+/* Neón: el acento del dueño (preset o color libre) tiñe CTA y píldoras. */
+body.layout-neon .cover-cta-primary {
+  box-shadow: 0 0 22px rgba(var(--neon-rgb, 0, 245, 212), 0.45), 0 12px 28px rgba(0, 0, 0, 0.28);
+}
+
+body.layout-neon .cover-value-pill {
+  border-color: rgba(var(--neon-rgb, 0, 245, 212), 0.65);
+  color: var(--neon, var(--cover-accent-ink));
+}
+
+body.layout-neon .cover-location-btn:hover,
+body.layout-neon .cover-cta-whatsapp:hover {
+  box-shadow: 0 0 16px rgba(var(--neon-rgb, 0, 245, 212), 0.35);
+}
+
+/* Brutalist: bordes duros y sombra sólida, sin radios mullidos. */
+body.layout-brutalist .cover-location,
+body.layout-brutalist .cover-highlight-card {
+  border: 2px solid var(--chalk-white, #FAFDFB);
+  border-radius: 0;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.8);
+}
+
+body.layout-brutalist .cover-cta-primary,
+body.layout-brutalist .cover-cta-whatsapp,
+body.layout-brutalist .cover-location-btn,
+body.layout-brutalist .cover-value-pill {
+  border-radius: 0;
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.8);
+}
+
+body.layout-brutalist .cover-cta-primary:hover,
+body.layout-brutalist .cover-cta-whatsapp:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 rgba(0, 0, 0, 0.8);
 }
 
 /* ---------- RESPONSIVE ---------- */
-@media (max-width: 768px) {
+@media (max-width: 640px) {
   .cover-hero {
-    height: 40vh;
-    min-height: 250px;
+    height: clamp(220px, 36vh, 320px);
   }
-  .cover-overlay {
-    padding: 1.5rem;
+
+  .cover-hero .cover-badge {
+    top: 12px;
+    left: 12px;
+    max-width: calc(100% - 24px);
+    padding: 8px 13px;
+    font-size: 0.8rem;
   }
-  .cover-title {
-    font-size: 2rem;
+
+  /* A ≤640px el badge de estado ("Cerrado · 10:00-20:00 hs") y el skip se
+     superponían a 320px: el skip baja a la esquina inferior del hero. */
+  .cover-hero .cover-skip {
+    top: auto;
+    bottom: 12px;
+    right: 12px;
+    padding: 8px 13px;
+    font-size: 0.8rem;
   }
-  .cover-slogan {
-    font-size: 1rem;
-    max-width: 100%;
+
+  .cover-main {
+    padding: 0 20px 4px;
   }
+
+  .cover-logo {
+    width: 92px;
+    height: 92px;
+    margin-top: -46px;
+  }
+
   .cover-actions {
     flex-direction: column;
     align-items: stretch;
+    max-width: 440px;
+    margin-left: auto;
+    margin-right: auto;
   }
-  .cover-cta-primary,
-  .cover-cta-whatsapp {
-    width: 100%;
-    text-align: center;
-  }
-  .cover-header {
-    flex-direction: column;
-    gap: 0.5rem;
-    align-items: flex-start;
-  }
-}
 
-@media (max-width: 480px) {
-  .cover-hero {
-    height: 35vh;
-    min-height: 200px;
+  .cover-locations-section {
+    padding: 28px 20px 60px;
   }
-  .cover-overlay {
-    padding: 1rem;
-  }
-  .cover-title {
-    font-size: 1.75rem;
-  }
-  .cover-skip {
-    top: 0.75rem;
-    right: 0.75rem;
-    font-size: 0.8rem;
+
+  .cover-highlights-section {
+    padding: 4px 20px 24px;
   }
 }
 
 /* ---------- REDUCED MOTION ---------- */
 @media (prefers-reduced-motion: reduce) {
   .cover-cta-primary,
-  .cover-cta-whatsapp {
+  .cover-cta-whatsapp,
+  .cover-location-btn {
     transition: none;
+  }
+
+  .cover-cta-primary:hover,
+  .cover-cta-whatsapp:hover,
+  .cover-location-btn:hover {
+    transform: none;
+  }
+
+  body.layout-brutalist .cover-cta-primary:hover,
+  body.layout-brutalist .cover-cta-whatsapp:hover {
+    transform: none;
   }
 }

@@ -922,6 +922,26 @@ router.get('/me', async (req, res, next) => {
 });
 
 /**
+ * GET /api/auth/session
+ * Probe liviano de sesión para la landing: responde 200 SIEMPRE
+ * ({ authenticated: bool }) para que el visitante anónimo no genere un
+ * 401 ruidoso en su consola (antes la landing pegaba a /me y cada visita
+ * sin sesión ensuciaba la consola de producción). Sin datos de usuario:
+ * para eso está /me. Nunca cachear (el estado es por cookie).
+ */
+router.get('/session', async (req, res) => {
+  let authenticated = false;
+  try {
+    await authenticateRequest(req);
+    authenticated = true;
+  } catch {
+    authenticated = false;
+  }
+  res.setHeader('Cache-Control', 'private, no-store');
+  return res.json({ success: true, authenticated });
+});
+
+/**
  * POST /api/auth/logout
  * Revoca el jti server-side (la sesión muere aunque conserven el token)
  * y borra la cookie con los mismos flags con que se seteó.

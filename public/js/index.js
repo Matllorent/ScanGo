@@ -1196,9 +1196,12 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   // Si hay sesión (cookie httpOnly), mostrar acceso directo al Studio.
   // Sin token en JS: se pregunta al backend en vez de leer localStorage.
+  // Probe liviano /session (200 siempre): pegarle a /me dejaba un 401 rojo
+  // en la consola de cada visitante anónimo en producción.
   try {
-    const meRes = await fetch('/api/auth/me');
-    if (meRes.ok) {
+    const meRes = await fetch('/api/auth/session');
+    const meData = await meRes.json().catch(() => ({}));
+    if (meRes.ok && meData.authenticated) {
       if (wantsRegister) {
         window.location.href = '/studio.html';
         return;

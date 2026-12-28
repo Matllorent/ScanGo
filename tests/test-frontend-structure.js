@@ -586,6 +586,24 @@ function runFrontendStructureTests() {
   );
   console.log('✓ Registro móvil: overlay scrolleable, tarjeta centrada/arriba y reset de scroll al abrir');
 
+  // ── §H) Studio: hasPhoto definida (sin esto renderStudioUI lanzaba
+  // ReferenceError y el Studio redirigía a ?auth=expired con cualquier
+  // restaurante con platos) + CSS del editor de portada ──
+  const dishEditorSrc = read('public/js/studio/dishEditor.js');
+  assert.ok(/function hasPhoto\(dish\)/.test(dishEditorSrc), 'dishEditor define hasPhoto (no solo la usa)');
+  for (const field of ['photoUrl', 'imageUrl', 'dish.image', 'dish.photo']) {
+    assert.ok(dishEditorSrc.includes(field), `hasPhoto contempla el campo ${field}`);
+  }
+  const studioCssSrc = read('public/css/studio.css');
+  assert.ok(/\.cover-value-chip\s*\{/.test(studioCssSrc), 'studio.css estila los chips de valores de la portada');
+  assert.ok(/\.cover-value-chip\.selected\s*\{/.test(studioCssSrc), 'studio.css estila el chip seleccionado');
+  assert.ok(/\.cover-editor-wrap\s*\{/.test(studioCssSrc), 'studio.css estila el wrap form+preview del editor');
+  const studioHtmlSrc = read('public/studio.html');
+  assert.ok(studioHtmlSrc.includes('id="cover-preview-container"'), 'el HTML trae el contenedor real de la preview');
+  const coverEditorSrc = read('public/js/studio/coverPageEditor.js');
+  assert.ok(coverEditorSrc.includes('#cover-preview-container'), 'el editor apunta al contenedor real (no a ids fantasma)');
+  console.log('✓ Studio: hasPhoto definida + CSS del editor de portada (chips/wrap/preview)');
+
   console.log('\n🎉 ¡TODAS LAS PRUEBAS DE ESTRUCTURA FRONTEND PASARON AL 100%!');
 }
 

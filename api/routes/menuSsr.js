@@ -308,7 +308,11 @@ router.get('/:slug', async (req, res) => {
     try {
       if (!res.headersSent) {
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
-        res.status(200).send('<html><body><script>window.location.replace("/m/'+ (req.params.slug || '') +'");</script></body></html>');
+        // El slug va dentro de un <script>: solo pasa si matchea la allowlist
+        // de slugs del producto ([a-z0-9-]), que no puede romper ni la cadena
+        // JS ni el elemento script. Cualquier otra cosa → raíz del menú.
+        const safeSlug = /^[a-z0-9-]+$/.test(req.params.slug || '') ? req.params.slug : '';
+        res.status(200).send('<html><body><script>window.location.replace("/m/'+ safeSlug +'");</script></body></html>'); // nosemgrep: javascript.express.security.injection.raw-html-format.raw-html-format -- slug validado por allowlist [a-z0-9-] arriba
       }
     } catch {
       // Último recurso

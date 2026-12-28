@@ -16,7 +16,7 @@ const { authMiddleware } = require('../../middleware/auth');
 const { tenantGuard } = require('../../middleware/tenantGuard');
 
 // ── GET /api/studio/cover-page ──────────────────────────────────────────
-router.get('/cover-page', authMiddleware, async (req, res) => {
+router.get('/', authMiddleware, async (req, res) => {
   try {
     const restaurant = req.restaurant || await _getRestaurantByUser(req.user?.userId);
     if (!restaurant) return res.status(404).json({ error: 'Restaurante no encontrado' });
@@ -29,6 +29,7 @@ router.get('/cover-page', authMiddleware, async (req, res) => {
       coverPage: {
         enabled: Boolean(cp.enabled),
         coverImage: cp.coverImage || '',
+        coverImagePosition: cp.coverImagePosition || 'center',
         slogan: cp.slogan || '',
         story: cp.story || '',
         values: cp.values || [],
@@ -48,9 +49,10 @@ router.get('/cover-page', authMiddleware, async (req, res) => {
 });
 
 // ── PATCH /api/studio/cover-page ────────────────────────────────────────
-router.patch('/cover-page', authMiddleware, tenantGuard, async (req, res) => {
+router.patch('/', authMiddleware, tenantGuard, async (req, res) => {
   try {
-    const restaurant = req.restaurant;
+    // authMiddleware deja req.user (no req.restaurant): resolver igual que el GET.
+    const restaurant = req.restaurant || await _getRestaurantByUser(req.user?.userId);
     if (!restaurant) return res.status(404).json({ error: 'Restaurante no encontrado' });
 
     // Verificar suscripción activa (mismo gate que Studio)
@@ -89,9 +91,9 @@ router.patch('/cover-page', authMiddleware, tenantGuard, async (req, res) => {
 });
 
 // ── DELETE /api/studio/cover-page ───────────────────────────────────────
-router.delete('/cover-page', authMiddleware, tenantGuard, async (req, res) => {
+router.delete('/', authMiddleware, tenantGuard, async (req, res) => {
   try {
-    const restaurant = req.restaurant;
+    const restaurant = req.restaurant || await _getRestaurantByUser(req.user?.userId);
     if (!restaurant) return res.status(404).json({ error: 'Restaurante no encontrado' });
 
     const profile = { ...(restaurant.profile || restaurant), coverPage: { enabled: false } };
