@@ -3123,18 +3123,16 @@ async function setOrderStatus(orderId, status) {
   // el diálogo propio (no bloqueante). Sin UI, default seguro = no cancelar.
   if (ORDER_DANGER_STATES.includes(status)) {
     let ok = false;
-    if (typeof window.showConfirmDialog === 'function') {
-      try {
-        ok = Boolean(await Promise.resolve(window.showConfirmDialog({
-          icon: '⚠️',
-          title: 'Cancelar pedido',
-          message: 'El comensal lo verá como cancelado al instante. ¿Continuar?',
-          confirmText: 'Sí, cancelar',
-          confirmClass: 'btn-danger'
-        })));
-      } catch {
-        ok = false;
-      }
+    try {
+      ok = Boolean(await Promise.resolve(showConfirmDialog({
+        icon: '⚠️',
+        title: 'Cancelar pedido',
+        message: 'El comensal lo verá como cancelado al instante. ¿Continuar?',
+        confirmText: 'Sí, cancelar',
+        confirmClass: 'btn-danger'
+      })));
+    } catch {
+      ok = false;
     }
     if (!ok) return;
   }
@@ -3290,10 +3288,11 @@ const globalExports = {
 };
 
 // Registro unico: el binder (dom-bindings.js) resuelve window primero y
-// __studioHandlers despues. Solo showConfirmDialog/openBillingModal quedan
-// en window directo porque otros modulos los leen como window.X.
+// __studioHandlers despues. Solo openBillingModal queda en window directo:
+// subscription.js lo lee como window.X y billing.js importa subscription.js
+// (importarlo crearia un ciclo). showConfirmDialog se importa directo en
+// autoSave/billing/studio desde ui/confirmDialog.js (modulo hoja).
 window.__studioHandlers = { ...globalExports };
-window.showConfirmDialog = globalExports.showConfirmDialog;
 window.openBillingModal = globalExports.openBillingModal;
 
 // Auto-Sync Queue: When owner recovers internet connection, sync local state to backend automatically

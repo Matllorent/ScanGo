@@ -88,7 +88,4 @@
 
   document.addEventListener('blur', hide, true);
   document.addEventListener('click', hide);
-
-  window.showHelpTooltip = show;
-  window.hideHelpTooltip = hide;
 })();

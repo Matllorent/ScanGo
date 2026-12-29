@@ -9,6 +9,7 @@ import { PLANS } from './data/plans.js';
 // Mismo criterio de "status para mostrar" que badge/alertas/indicador: un trial
 // con trialEndsAt vencido se trata como expired aunque el cron no haya corrido.
 import { resolveDisplayStatus } from './subscription.js';
+import { showConfirmDialog } from './ui/confirmDialog.js';
 
 /**
  * Calcula descuento por sucursal.
@@ -189,9 +190,8 @@ export function openBillingModal(currentUser, restaurant) {
  */
 export async function cancelSubscription() {
   const ask = (opts) => {
-    if (typeof window.showConfirmDialog !== 'function') return Promise.resolve(false);
     try {
-      return Promise.resolve(window.showConfirmDialog(opts)).then(Boolean);
+      return Promise.resolve(showConfirmDialog(opts)).then(Boolean);
     } catch {
       return Promise.resolve(false);
     }
