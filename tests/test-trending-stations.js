@@ -357,8 +357,8 @@ async function runTests() {
   assert.ok(studioHtml.includes('list="dishStationOptions"') && studioHtml.includes('id="dishStationOptions"'), 'datalist conectado');
 
   const studioJs = read('public/js/studio.js');
-  assert.ok(studioJs.includes("el('inputShowTrendingChip')"), 'el Studio carga/guarda el toggle');
-  assert.ok(studioJs.includes('restaurant.showTrendingChip = trendingCheck.checked !== false'), 'default ON al guardar');
+  assert.ok(studioJs.includes("trendingChip: { id: 'inputShowTrendingChip', key: 'showTrendingChip', kind: 'toggle', loadMode: 'notFalse'"), 'el Studio carga/guarda el toggle vía la tabla SF (fieldTable)');
+  assert.ok(studioJs.includes('SF.trendingChip') && studioJs.includes('collectFields(SF_LATE_C') && studioJs.includes('loadFields(SF_LATE_C'), 'default ON: loadMode notFalse + segmento cableado en collect/load');
 
   const editor = read('public/js/studio/dishEditor.js');
   assert.ok(editor.includes("el('modalDishStation').value = dish.station || ''"), 'load de la estación al editar');
