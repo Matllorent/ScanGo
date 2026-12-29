@@ -6,6 +6,7 @@
  */
 
 import { normalizeMenuSlug } from './slugField.js';
+import { showConfirmDialog } from './ui/confirmDialog.js';
 
 const TOKEN_KEY = 'menu_pizarron_token'; // legacy: ya no se emite ni se usa
 
@@ -110,18 +111,16 @@ export async function saveStudioChanges(restaurant, showSaveFeedback, reloadPrev
           }
 
           let overwrite = false;
-          if (window.showConfirmDialog) {
-            try {
-              overwrite = await Promise.resolve(window.showConfirmDialog({
-                icon: '⚠️',
-                title: 'Edición en otro lado',
-                message: 'Tu menú fue actualizado en otra pestaña o por otro empleado. Si aceptás, sobrescribís los cambios ajenos con los tuyos. Si cancelás, no se guarda nada: recargá la página para ver la versión más reciente.',
-                confirmText: 'Sobrescribir igual',
-                confirmClass: 'btn-danger'
-              })) || false;
-            } catch {
-              overwrite = false;
-            }
+          try {
+            overwrite = await Promise.resolve(showConfirmDialog({
+              icon: '⚠️',
+              title: 'Edición en otro lado',
+              message: 'Tu menú fue actualizado en otra pestaña o por otro empleado. Si aceptás, sobrescribís los cambios ajenos con los tuyos. Si cancelás, no se guarda nada: recargá la página para ver la versión más reciente.',
+              confirmText: 'Sobrescribir igual',
+              confirmClass: 'btn-danger'
+            })) || false;
+          } catch {
+            overwrite = false;
           }
 
           if (overwrite) {

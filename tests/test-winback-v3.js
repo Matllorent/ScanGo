@@ -463,7 +463,7 @@ async function runTests() {
 
     const studioJs = fs.readFileSync(path.join(ROOT, 'public', 'js', 'studio.js'), 'utf8');
     assert.ok(studioJs.includes('revokeWinbackCoupon as revokeWinbackCouponMod'), 'studio.js importa la revocación');
-    assert.ok(/revokeWinbackCoupon[^\n]*globalExports/.test(studioJs) || studioJs.includes('revokeWinbackCoupon,'), 'exportado a window');
+    assert.ok(studioJs.includes('revokeWinbackCoupon: (code) => revokeWinbackCouponMod(code, showConfirmDialog)') && studioJs.includes('window.__studioHandlers'), 'registrado en __studioHandlers (el binder lo resuelve sin window directo)');
     assert.ok(studioJs.includes('showConfirmDialog)'), 'la revocación pasa por el diálogo propio (sin window.confirm)');
 
     const studioHtml = fs.readFileSync(path.join(ROOT, 'public', 'studio.html'), 'utf8');

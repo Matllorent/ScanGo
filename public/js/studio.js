@@ -2017,7 +2017,7 @@ export function renderStudioUI() {
 
   // Térmica USB: si el navegador ya autorizó el dispositivo, se restaura en
   // silencio (sin pedir el selector de nuevo).
-  restoreUsbPrinter();
+  restoreUsbPrinterMod();
 
   // Sonido de pedidos nuevos: respeta la preferencia guardada (default on).
   const orderSoundBox = el('inputOrderSoundEnabled');
@@ -2202,7 +2202,6 @@ export function renderDishesList() { renderDishesListMod(restaurant, escapeHtml)
 export function editDish(id) { editDishMod(restaurant, id); }
 export function openNewDishModal() { openNewDishModalMod(restaurant); }
 export function saveDishFromModal(e) { saveDishFromModalMod(restaurant, e, () => { renderDishesList(); triggerAutoSave(); }); }
-export function handleDishPhotoUpload(input) { return handleDishPhotoUploadMod(input, compressImageFile); }
 export function deleteDish(id) { deleteDishMod(restaurant, id, showConfirmDialog, () => { renderDishesList(); triggerAutoSave(); }); }
 export function duplicateDishItem(id) { duplicateDishMod(restaurant, id, () => { renderDishesList(); triggerAutoSave(); }); }
 export function toggleDishesByIngredient(isOut) { toggleDishesByIngredientMod(restaurant, isOut, () => { renderDishesList(); triggerAutoSave(); }); }
@@ -2652,13 +2651,7 @@ async function loadReviewFunnel() {
   }
 }
 
-async function validateLoyaltyCode() { return validateLoyaltyCodeMod(escapeHtml); }
 function handleRedeemCodeEnter(event) { handleRedeemCodeEnterMod(event, escapeHtml); }
-async function loadChurnList() { return loadChurnListMod(escapeHtml); }
-async function sendReactivation(customerId) { return sendReactivationMod(customerId, escapeHtml, showConfirmDialog); }
-async function launchWinbackCampaign() { return launchWinbackCampaignMod(escapeHtml, showConfirmDialog); }
-async function loadWinbackCoupons() { return loadWinbackCouponsMod(); }
-async function revokeWinbackCoupon(code) { return revokeWinbackCouponMod(code, showConfirmDialog); }
 
 async function loadNotificationEvents() {
   const list = document.getElementById('notificationInboxList');
@@ -3004,9 +2997,6 @@ function getEscPosEncoderClass() {
   return escposLibPromise;
 }
 
-export async function connectUsbPrinter() { return connectUsbPrinterMod(); }
-async function restoreUsbPrinter() { return restoreUsbPrinterMod(); }
-export async function printOrderEscPos(orderId) { return printOrderEscPosMod(orderId, lastOrdersCache, restaurant); }
 
 async function loadRecentOrders(silent = false) {
   const list = document.getElementById('recentOrdersList');
@@ -3133,18 +3123,16 @@ async function setOrderStatus(orderId, status) {
   // el diálogo propio (no bloqueante). Sin UI, default seguro = no cancelar.
   if (ORDER_DANGER_STATES.includes(status)) {
     let ok = false;
-    if (typeof window.showConfirmDialog === 'function') {
-      try {
-        ok = Boolean(await Promise.resolve(window.showConfirmDialog({
-          icon: '⚠️',
-          title: 'Cancelar pedido',
-          message: 'El comensal lo verá como cancelado al instante. ¿Continuar?',
-          confirmText: 'Sí, cancelar',
-          confirmClass: 'btn-danger'
-        })));
-      } catch {
-        ok = false;
-      }
+    try {
+      ok = Boolean(await Promise.resolve(showConfirmDialog({
+        icon: '⚠️',
+        title: 'Cancelar pedido',
+        message: 'El comensal lo verá como cancelado al instante. ¿Continuar?',
+        confirmText: 'Sí, cancelar',
+        confirmClass: 'btn-danger'
+      })));
+    } catch {
+      ok = false;
     }
     if (!ok) return;
   }
@@ -3244,23 +3232,8 @@ export function dismissOnboardingChecklist() { dismissOnboardingMod(); }
 export function onboardGoToStep(tab) { switchTab(tab); }
 
 // ── Equipo y turnos (Sistema de Mozos y Cocina) ────────────────────────────
-export function loadStaff(options) { return loadStaffMod(options); }
-export function saveStaffAssignments() { return saveStaffAssignmentsMod(); }
-export function openStaffCreateModal() { return openStaffCreateModalMod(); }
-export function openStaffEditModal(id) { return openStaffEditModalMod(id); }
-export function closeStaffEditor() { return closeStaffEditorMod(); }
-export function saveStaffEditor(event) { return saveStaffEditorMod(event); }
-export function toggleStaffActive(id) { return toggleStaffActiveMod(id); }
-export function revokeStaffSessions(id) { return revokeStaffSessionsMod(id); }
-export function deleteStaffMember(id) { return deleteStaffMemberMod(id); }
-export function rotateStaffCredential(id) { return rotateStaffCredentialMod(id); }
-export function closeStaffQrModal() { return closeStaffQrModalMod(); }
-export function copyStaffQrLink() { return copyStaffQrLinkMod(); }
 
 // ── Reservas (backlog #2) ───────────────────────────────────────────────────
-export function loadReservations(options) { return loadReservationsMod(options); }
-export function changeReservationsDate(value) { return changeReservationsDateMod(value); }
-export function setReservationStatus(id, status) { return setReservationStatusMod(id, status); }
 
 // R3 · Niveles de lealtad: toggle del bloque → muestra/oculta las filas.
 export function toggleLoyaltyLevels(inputEl) {
@@ -3271,52 +3244,56 @@ export function toggleLoyaltyLevels(inputEl) {
 
 // Bind all functions to window for HTML inline event handlers
 const globalExports = {
-  initStudio, loadSeoAudit, logout, openDeleteAccountModal, closeDeleteAccountModal, confirmAccountDeletion,
-  renderStudioUI, updateLiveState, saveStudioChanges, triggerAutoSave, reloadPreviewIframe, syncLivePreviewIframe, setPreviewView,
-  updatePublicMenuLink, normalizeSlugInput, copyPublicMenuUrl, openPublicMenu,
-  useCurrentLocation, maybeAutoFillLocation, normalizeCoordinateInput,
-  switchTab, showConfirmDialog, closeConfirmDialog, showSaveFeedback,
-  handleLogoUpload, removeLogo, handleBannerUpload, handleBannerUrlInput, removeBanner, renderBannerPreviewUI, handleBannerImageError,
+  loadSeoAudit, logout, openDeleteAccountModal, closeDeleteAccountModal, confirmAccountDeletion,
+  updateLiveState, saveStudioChanges, reloadPreviewIframe, setPreviewView,
+  normalizeSlugInput, copyPublicMenuUrl, openPublicMenu,
+  useCurrentLocation, normalizeCoordinateInput,
+  switchTab, showConfirmDialog, closeConfirmDialog,
+  handleLogoUpload, removeLogo, handleBannerUpload, handleBannerUrlInput, removeBanner, handleBannerImageError,
   handleQrLogoUpload,
   openBillingModal, closeBillingModal, startCheckout, cancelSubscription,
-  renderDeliveryZones, addDeliveryZone, deleteDeliveryZone,
-  renderBranchesList, addBranch, deleteBranch, editBranch, closeBranchEdit, saveBranchEdit, addBranchOverrideRow, removeBranchOverrideRow, addBranchCustomDishRow, removeBranchCustomDishRow, resetBranchForm,
-  loadAnalytics, updateKPIs, renderDailyChart, renderHeatmap, renderBranchMetrics, renderEventMetrics, renderTopDishes, exportAnalytics,
+  addDeliveryZone, deleteDeliveryZone,
+  addBranch, deleteBranch, editBranch, closeBranchEdit, saveBranchEdit, addBranchOverrideRow, removeBranchOverrideRow, addBranchCustomDishRow, removeBranchCustomDishRow, resetBranchForm,
+  loadAnalytics, exportAnalytics,
   generateQrCode, downloadQrPng, printTableStand, printReviewTent, downloadAllTablesPDF,
   promptNewCategoryInModal, openCategoryManagerModal, closeCategoryManagerModal, moveCategory, addCategoryFromManager, renameCategory, deleteCategory, duplicateCategoryFromManager,
-  populateCatFilter, renderDishesList, editDish, openNewDishModal, closeDishEditModal, saveDishFromModal, handleDishPhotoUpload, deleteDish, duplicateDishItem, clearDishPhoto, clearDishVideo, previewDishVideo, uploadDishVideoFile, toggleDishScheduleControls, toggleDishesByIngredient,
+  renderDishesList, editDish, openNewDishModal, closeDishEditModal, saveDishFromModal, handleDishPhotoUpload: (input) => handleDishPhotoUploadMod(input, compressImageFile), deleteDish, duplicateDishItem, clearDishPhoto, clearDishVideo, previewDishVideo, uploadDishVideoFile, toggleDishScheduleControls, toggleDishesByIngredient,
   exportMenuJson, importMenuJsonFile,
-  openPresetsModal, closePresetsModal, renderPresetChips, browsePresetCategory, addSinglePresetDish, importCurrentPresetCategory, importAllPresets,
-  openIceCreamPresetsModal, closeIceCreamPresetsModal, filterIceCreamPresetCat, toggleAllIceCreamFlavors, renderIceCreamPresetsList, toggleIceCreamFlavorItem, importSelectedIceCreamFlavors,
-  openPerfumeryPresetsModal, closePerfumeryPresetsModal, renderPerfumeryPresetsList, importSelectedPerfumery,
+  openPresetsModal, closePresetsModal, addSinglePresetDish, importCurrentPresetCategory, importAllPresets,
+  closeIceCreamPresetsModal, filterIceCreamPresetCat, toggleAllIceCreamFlavors, toggleIceCreamFlavorItem, importSelectedIceCreamFlavors,
+  closePerfumeryPresetsModal, importSelectedPerfumery,
   openModifierGroupManager, closeModifierGroupManager, addBurgerModifierTemplate, startNewModifierGroup, editModifierGroup,
-  renderModifierGroupOptions, updateModifierGroupEditor, handleModifierGroupModeChange, addModifierGroupOption, removeModifierGroupOption,
+  updateModifierGroupEditor, handleModifierGroupModeChange, addModifierGroupOption, removeModifierGroupOption,
   saveModifierGroup, cancelModifierGroupEdit, deleteModifierGroup, toggleDishModifierGroup,
-  sendOrderStateWA, setReviewPhotoOption, handleReviewPhotoFile, check30DaysMilestone, openMilestone30DaysModal, closeMilestone30DaysModal, openReviewFromMilestone, submitOwnerReview,
+  sendOrderStateWA, setReviewPhotoOption, handleReviewPhotoFile, openMilestone30DaysModal, closeMilestone30DaysModal, openReviewFromMilestone, submitOwnerReview,
   solicitarPushPermiso,
-  addLoyaltyReward, removeLoyaltyReward, updateLoyaltyRewardField, validateLoyaltyCode, handleRedeemCodeEnter,
-  addWeddingItineraryItem, removeWeddingItineraryItem, updateWeddingItineraryField, renderWeddingItineraryRows,
-  openIceCreamConfigModal, closeIceCreamConfigModal, renderIceCreamConfigRows,
+  addLoyaltyReward, removeLoyaltyReward, updateLoyaltyRewardField, validateLoyaltyCode: () => validateLoyaltyCodeMod(escapeHtml), handleRedeemCodeEnter,
+  addWeddingItineraryItem, removeWeddingItineraryItem, updateWeddingItineraryField,
+  openIceCreamConfigModal, closeIceCreamConfigModal,
   updateIceCreamContainerField, addIceCreamContainer, removeIceCreamContainer,
   updateIceCreamToppingField, addIceCreamTopping, removeIceCreamTopping, resetIceCreamConfig,
-  addEventGuest, removeEventGuest, updateEventGuestField, renderEventGuestRows, sendGuestInvite, copyGuestInviteLink,
+  addEventGuest, removeEventGuest, updateEventGuestField, sendGuestInvite, copyGuestInviteLink,
   validateGoogleReviewLink, testGoogleReviewLink, copyReviewLink, loadReviewFunnel,
   loadNotificationEvents, markNotificationEventRead, sendPromoPush,
-  loadChurnList, sendReactivation,
-  launchWinbackCampaign, loadWinbackCoupons, revokeWinbackCoupon,
-  loadRecentOrders, setOrderStatus, toggleOrderSound, toggleOrderTitleFlash, toggleOrderBannerFlash, printOrderTicket, printOrderEscPos, connectUsbPrinter,
+  loadChurnList: () => loadChurnListMod(escapeHtml), sendReactivation: (customerId) => sendReactivationMod(customerId, escapeHtml, showConfirmDialog),
+  launchWinbackCampaign: () => launchWinbackCampaignMod(escapeHtml, showConfirmDialog), loadWinbackCoupons: () => loadWinbackCouponsMod(), revokeWinbackCoupon: (code) => revokeWinbackCouponMod(code, showConfirmDialog),
+  loadRecentOrders, setOrderStatus, toggleOrderSound, toggleOrderTitleFlash, toggleOrderBannerFlash, printOrderTicket, printOrderEscPos: (orderId) => printOrderEscPosMod(orderId, lastOrdersCache, restaurant), connectUsbPrinter: () => connectUsbPrinterMod(),
   importDemoTemplate, discardDemoTemplate,
-  renderOnboardingChecklist, refreshOnboardingChecklist, dismissOnboardingChecklist, onboardGoToStep,
-  loadStaff, saveStaffAssignments, openStaffCreateModal, openStaffEditModal, closeStaffEditor, saveStaffEditor,
-  toggleStaffActive, revokeStaffSessions, deleteStaffMember, rotateStaffCredential, closeStaffQrModal, copyStaffQrLink,
-  loadReservations, changeReservationsDate, setReservationStatus, toggleLoyaltyLevels,
-  updateBusinessTypeControls, filterThemeOptionsByBusinessType, resolveIceCreamButtonStyle,
-  openAiMenuImportModal, closeAiMenuImportModal, handleAiMenuFilesInput, moveAiMenuPage, removeAiMenuPage, runAiMenuAnalysis, closeAiMenuPreviewModal, confirmAiMenuImportAction, removeDetectedAiDish
+  dismissOnboardingChecklist, onboardGoToStep,
+  loadStaff: (options) => loadStaffMod(options), saveStaffAssignments: () => saveStaffAssignmentsMod(), openStaffCreateModal: () => openStaffCreateModalMod(), closeStaffEditor: () => closeStaffEditorMod(), saveStaffEditor: (event) => saveStaffEditorMod(event),
+  closeStaffQrModal: () => closeStaffQrModalMod(), copyStaffQrLink: () => copyStaffQrLinkMod(),
+  loadReservations: (options) => loadReservationsMod(options), changeReservationsDate: (value) => changeReservationsDateMod(value), toggleLoyaltyLevels,
+  openAiMenuImportModal, closeAiMenuImportModal, handleAiMenuFilesInput, moveAiMenuPage, removeAiMenuPage, runAiMenuAnalysis, closeAiMenuPreviewModal, confirmAiMenuImportAction, removeDetectedAiDish,
+  toggleSimpleMode,
 };
 
-Object.entries(globalExports).forEach(([name, fn]) => {
-  window[name] = fn;
-});
+// Registro unico: el binder (dom-bindings.js) resuelve window primero y
+// __studioHandlers despues. Solo openBillingModal queda en window directo:
+// subscription.js lo lee como window.X y billing.js importa subscription.js
+// (importarlo crearia un ciclo). showConfirmDialog se importa directo en
+// autoSave/billing/studio desde ui/confirmDialog.js (modulo hoja).
+window.__studioHandlers = { ...globalExports };
+window.openBillingModal = globalExports.openBillingModal;
 
 // Auto-Sync Queue: When owner recovers internet connection, sync local state to backend automatically
 window.addEventListener('online', () => {

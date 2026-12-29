@@ -592,7 +592,7 @@ async function runTests() {
 
     const studioJs = fs.readFileSync(path.join(ROOT, 'public', 'js', 'studio.js'), 'utf8');
     assert.ok(studioJs.includes('loadWinbackCoupons'), 'studio.js cablea el panel');
-    assert.ok(studioJs.includes('launchWinbackCampaign, loadWinbackCoupons'), 'AMBOS exportados a window (el botón de campaña estaba muerto)');
+    assert.ok(studioJs.includes('launchWinbackCampaign: () => launchWinbackCampaignMod(escapeHtml, showConfirmDialog)') && studioJs.includes('loadWinbackCoupons: () => loadWinbackCouponsMod()') && studioJs.includes('window.__studioHandlers'), 'AMBOS registrados en __studioHandlers (el botón de campaña estaba muerto)');
 
     const spec = fs.readFileSync(path.join(ROOT, 'openapi.yaml'), 'utf8');
     for (const p of ['/api/orders/coupon/validate', '/api/loyalty/winback/coupons', '/api/loyalty/winback/telemetry', '/api/loyalty/winback:']) {
