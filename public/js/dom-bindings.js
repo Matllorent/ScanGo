@@ -78,6 +78,11 @@
     }
     if (fnPath === 'reloadPage') { window.location.reload(); return; }
     var fn = resolvePath(window, fnPath);
+    if (typeof fn !== 'function' && fnPath.indexOf('.') === -1 && window.__studioHandlers) {
+      // Registro del Studio (candidato 5): los handlers de módulos se
+      // registraron en __studioHandlers en vez de contaminar `window`.
+      fn = window.__studioHandlers[fnPath];
+    }
     if (typeof fn !== 'function') return;
     var args = [];
     for (var i = 1; i < parts.length; i++) args.push(getArg(el, ev, parts[i]));
@@ -125,7 +130,9 @@
       if (styleEl) styleEl.style.display = styleEl.getAttribute('data-js-error-style-display');
       var fnEl = t.closest('[data-js-error-fn]');
       if (fnEl) {
-        var fn = resolvePath(window, fnEl.getAttribute('data-js-error-fn'));
+        var fnName = fnEl.getAttribute('data-js-error-fn');
+        var fn = resolvePath(window, fnName);
+        if (typeof fn !== 'function' && fnName.indexOf('.') === -1 && window.__studioHandlers) fn = window.__studioHandlers[fnName];
         if (typeof fn === 'function') fn.call(fnEl, e);
       }
     }, true);

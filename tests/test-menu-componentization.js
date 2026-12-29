@@ -1120,8 +1120,8 @@ async function runMenuComponentizationTests() {
   // Cableado Studio: transporte propio + lib bajo demanda + ticker + botones.
   assert.ok(studioSrc.includes("from './studio/escposTicket.js'"), 'Studio importa el builder puro');
   assert.ok(studioSrc.includes("from './studio/orderAging.js'"), 'Studio importa el módulo de antigüedad');
-  assert.ok(studioSrc.includes('export async function printOrderEscPos('), 'printOrderEscPos existe');
-  assert.ok(studioSrc.includes('export async function connectUsbPrinter('), 'connectUsbPrinter existe (toggle)');
+  assert.ok(studioSrc.includes('printOrderEscPosMod') && studioSrc.includes('printOrderEscPos: (orderId) =>'), 'printOrderEscPos existe (registro directo sin wrapper)');
+  assert.ok(studioSrc.includes('connectUsbPrinterMod') && studioSrc.includes('connectUsbPrinter: () =>'), 'connectUsbPrinter existe (registro directo sin wrapper)');
   assert.ok(studioSrc.includes('navigator.usb.requestDevice'), 'Transporte WebUSB propio (sin copiar drivers)');
   assert.ok(studioSrc.includes('transferOut'), 'Envío troceado al endpoint OUT');
   assert.ok(studioSrc.includes('getDevices'), 'Restaura el permiso ya otorgado sin selector');
@@ -1131,8 +1131,8 @@ async function runMenuComponentizationTests() {
   assert.ok(studioHtmlSrc.includes('id="usbPrinterStatus"'), 'Estado de la impresora visible');
   assert.ok(studioSrc.includes('data-order-age'), 'Chip ⏱ por tarjeta');
   assert.ok(studioSrc.includes('setInterval(updateOrderAges, 30000)'), 'Ticker de 30s sin re-fetch');
-  assert.ok(studioSrc.includes('printOrderEscPos,'), 'printOrderEscPos exportado a window');
-  assert.ok(studioSrc.includes('connectUsbPrinter,'), 'connectUsbPrinter exportado a window');
+  assert.ok(studioSrc.includes('printOrderEscPos: (orderId) => printOrderEscPosMod(orderId, lastOrdersCache, restaurant)'), 'printOrderEscPos registrado en __studioHandlers (binder)');
+  assert.ok(studioSrc.includes('connectUsbPrinter: () => connectUsbPrinterMod()'), 'connectUsbPrinter registrado en __studioHandlers (binder)');
   console.log('✓ Térmica USB ESC/POS (lib MIT) + antigüedad en cocina con umbrales');
 
   // 28. Deuda de revisión saldada: listas compartidas sin drift + clon único.
