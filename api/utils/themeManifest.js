@@ -76,6 +76,24 @@ const HELADERIA_THEME_IDS = [
 const PERFUMERY_THEME_IDS = [
   'perfu-farmacia', 'perfu-noir', 'perfu-oud'
 ];
+/** Temas de evento (fuera de THEME_IDS): los aplica `resolveEventTheme`
+ *  (businessType='events' o ?event=) REEMPLAZANDO al tema del local. */
+const EVENT_THEME_IDS = ['wedding', 'cumple15', 'birthday', 'catering'];
+/** Temas de superficie clara SIN rescope propio de barra de controles ni de
+ *  inputs de modal: su CSS vive en la región GENERADA de menu.css
+ *  (`scripts/regen-theme-controls-css.js` emite las listas :is() desde acá;
+ *  paridad byte a byte en test-theme-manifest). Los temas claros CON rescope
+ *  propio (nordico, burger, veggie, ticket, taqueria, perfu-farmacia) NO
+ *  están: lista nueva acá solo si el tema no trae su rescope. */
+const LIGHT_SURFACE_THEME_IDS = [
+  'classic-blanco',
+  'helado-fiesta', 'helado-menta', 'helado-tropical', 'helado-pastel', 'gelateria',
+  'helado-fresa', 'helado-dulce', 'helado-pistacho', 'helado-cielo', 'helado-crema',
+  'helado-alpino', 'helado-cono-waffle', 'helado-fruta-viva', 'helado-retro-50s',
+  ...EVENT_THEME_IDS
+];
+/** Subconjunto heladería de LIGHT_SURFACE (slogan/categoría en gold-ink). */
+const HELADERIA_LIGHT_THEME_IDS = LIGHT_SURFACE_THEME_IDS.filter((id) => HELADERIA_THEME_IDS.includes(id));
 
 const LAYOUT_IDS = LAYOUTS.map((l) => l.id);
 const THEME_IDS = [...CLASSIC_THEME_IDS, ...HELADERIA_THEME_IDS, ...PERFUMERY_THEME_IDS];
@@ -201,6 +219,9 @@ module.exports = {
   HELADERIA_THEME_IDS,
   PERFUMERY_THEME_IDS,
   THEME_IDS,
+  EVENT_THEME_IDS,
+  LIGHT_SURFACE_THEME_IDS,
+  HELADERIA_LIGHT_THEME_IDS,
   CLASSIC_ONLY_THEME_IDS,
   THEME_LAYOUT_EXCLUSIONS,
   THEME_PAIRINGS,

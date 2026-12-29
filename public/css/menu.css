@@ -4694,20 +4694,8 @@
     body:is(.theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) {
       color-scheme: light;
     }
-    /* Pulido (contraste medido en navegador): en las heladerías CLARAS el
-       slogan y los títulos de categoría heredaban el --chalk-gold brillante
-       (≈1.6–3.7:1 sobre fondos casi blancos, texto deslavado). La tinta de
-       acento oscurecida --chalk-gold-ink (4.5–9:1) es el color de texto
-       correcto sobre superficie clara; las oscuras (cioccolato/mora/
-       neon-sunset) quedan fuera a propósito. */
-    body:is(.theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s) .restaurant-slogan,
-    body:is(.theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s) .category-title {
-      color: var(--chalk-gold-ink);
-    }
-    /* Fruta-viva: su gold-ink llega a 3.6:1 y var(--chalk-muted) adentro del
-       header resuelve al rescoped claro (#CBD5E0, invisible): literal. */
-    body.theme-helado-fruta-viva .restaurant-slogan { color: #6B4A3A; }
-    body.theme-helado-fruta-viva .dish-price { color: #C94E0A; }
+    /* Slogan/categoría de heladerías claras: ver región generada
+       [generated:theme-light-rules] más abajo (después de .search-box:focus). */
     body {
       background-color: var(--bg-chalkboard);
       background-image: 
@@ -4983,13 +4971,28 @@
     }
     .search-box:focus { border-color: var(--chalk-gold); }
 
+    /* [generated:theme-light-rules] — NO EDITAR A MANO. Fuente: api/utils/themeManifest.js (LIGHT_SURFACE_THEME_IDS). Regenerar: node scripts/regen-theme-controls-css.js · Paridad: tests/test-theme-manifest.js */
+    /* Pulido (contraste medido): en las heladerías CLARAS el slogan y los
+       títulos de categoría heredaban el --chalk-gold brillante (≈1.6–3.7:1 sobre
+       fondos casi blancos, texto deslavado). La tinta de acento oscurecida
+       (--chalk-gold-ink, 4.5–9:1) es el color correcto para texto sobre
+       superficie clara; las oscuras (cioccolato/mora/neon-sunset) quedan fuera. */
+    body:is(.theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s) .restaurant-slogan,
+    body:is(.theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s) .category-title {
+      color: var(--chalk-gold-ink);
+    }
+    /* Fruta-viva: su gold-ink llega a 3.6:1 y var(--chalk-muted) adentro del
+       header resuelve al rescoped claro (#CBD5E0, invisible): literal. */
+    body.theme-helado-fruta-viva .restaurant-slogan { color: #6B4A3A; }
+    body.theme-helado-fruta-viva .dish-price { color: #C94E0A; }
+
     /* Pulido (visto en navegador): la losa sticky base es casi negra SIEMPRE
-       (rgba(21,29,26,.96)). En los temas CLAROS sin rescope propio
-       (classic-blanco, heladerías claras, eventos) quedaba un rectángulo
-       negro sobre el fondo marfil y las etiquetas de historias
+       (rgba(21,29,26,.96)). En estos temas CLAROS sin rescope propio quedaba
+       un rectángulo negro sobre el fondo marfil y las etiquetas de historias
        (--chalk-muted oscura) caían sobre negro, ilegibles. Patrón nordico/
-       burger/veggie/ticket: la barra va en la superficie del tema. Va DESPUÉS
-       de la base y ANTES de los layouts: en neon/minimalist manda el layout. */
+       burger/veggie/ticket: la barra va en la superficie del tema. Va después
+       de la base de controles y antes de los layouts: en neon/minimalist
+       manda el layout en el wrapper (empate de especificidad, gana el orden). */
     body:is(.theme-classic-blanco, .theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s, .theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) .controls-wrapper {
       background: color-mix(in srgb, var(--surface-card) 94%, transparent);
     }
@@ -5000,6 +5003,24 @@
     body:is(.theme-classic-blanco, .theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s, .theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) .controls-wrapper .search-box::placeholder {
       color: var(--chalk-dim);
     }
+
+    /* Pulido (visto en navegador): los inputs del modal nacen oscuros
+       (#0E1412). Los temas tratados los rescopen uno por uno (nordico,
+       football: "el textarea quedaba negro verdoso sobre el modal"); faltaba
+       en estos temas claros, donde se veía un rectángulo negro sobre el
+       modal blanco. Misma lista clara de arriba. */
+    body:is(.theme-classic-blanco, .theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s, .theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) .modal-box .form-input,
+    body:is(.theme-classic-blanco, .theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s, .theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) .modal-box .form-select,
+    body:is(.theme-classic-blanco, .theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s, .theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) .modal-box .form-textarea {
+      background: var(--surface-card);
+      color: var(--chalk-white);
+      border-color: var(--border-chalk);
+    }
+    body:is(.theme-classic-blanco, .theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s, .theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) .modal-box .form-input::placeholder,
+    body:is(.theme-classic-blanco, .theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s, .theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) .modal-box .form-textarea::placeholder {
+      color: var(--chalk-dim);
+    }
+    /* [/generated:theme-light-rules] */
 
     .category-pills {
       display: flex;
@@ -6314,22 +6335,8 @@
       border-color: var(--chalk-gold);
     }
 
-    /* Pulido (visto en navegador): los inputs del modal nacen oscuros
-       (#0E1412). Los temas tratados los rescopen uno por uno (nordico,
-       football: "el textarea quedaba negro verdoso sobre el modal"); faltaba
-       en classic-blanco, heladerías claras y eventos, donde se veía un
-       rectángulo negro sobre el modal blanco. Misma lista clara de arriba. */
-    body:is(.theme-classic-blanco, .theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s, .theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) .modal-box .form-input,
-    body:is(.theme-classic-blanco, .theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s, .theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) .modal-box .form-select,
-    body:is(.theme-classic-blanco, .theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s, .theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) .modal-box .form-textarea {
-      background: var(--surface-card);
-      color: var(--chalk-white);
-      border-color: var(--border-chalk);
-    }
-    body:is(.theme-classic-blanco, .theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s, .theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) .modal-box .form-input::placeholder,
-    body:is(.theme-classic-blanco, .theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s, .theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) .modal-box .form-textarea::placeholder {
-      color: var(--chalk-dim);
-    }
+    /* Inputs de modal en temas claros: ver región generada
+       [generated:theme-light-rules] (después de .search-box:focus). */
 
     .total-summary {
       background: #111715;
