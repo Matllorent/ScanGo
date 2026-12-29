@@ -5424,8 +5424,11 @@
     }
     .chef-specials-title {
       font-family: var(--font-chalk);
-      font-size: 1.4rem;
-      color: var(--chalk-gold);
+      font-size: var(--chef-title-size, 1.4rem);
+      color: var(--chef-title-ink, var(--chalk-gold));
+      font-weight: var(--chef-title-weight, bold);
+      text-transform: var(--chef-title-transform, none);
+      letter-spacing: var(--chef-title-ls, normal);
       display: flex;
       align-items: center;
       gap: 6px;
@@ -5433,13 +5436,13 @@
       text-shadow: 0 1px 3px rgba(0,0,0,0.5);
     }
     .chef-badge-gold {
-      background: rgba(236, 201, 75, 0.2);
-      border: 1px solid rgba(236, 201, 75, 0.6);
-      color: var(--chalk-gold);
+      background: var(--chef-badge-bg, rgba(236, 201, 75, 0.2));
+      border: var(--chef-badge-border, 1px solid rgba(236, 201, 75, 0.6));
+      color: var(--chef-badge-ink, var(--chalk-gold));
       font-size: 0.72rem;
-      font-weight: 700;
+      font-weight: var(--chef-badge-weight, 700);
       padding: 3px 8px;
-      border-radius: 20px;
+      border-radius: var(--chef-badge-radius, 20px);
       letter-spacing: 0.5px;
       text-transform: uppercase;
     }
@@ -5463,27 +5466,27 @@
       min-width: 240px;
       max-width: 260px;
       flex-shrink: 0;
-      background: rgba(21, 29, 26, 0.9);
+      background: var(--chef-card-bg, rgba(21, 29, 26, 0.9));
       backdrop-filter: blur(8px);
-      border: 1px solid rgba(236, 201, 75, 0.35);
-      border-radius: 12px;
+      border: 1px solid var(--chef-card-border-color, rgba(236, 201, 75, 0.35));
+      border-radius: var(--chef-card-radius, 12px);
       padding: 12px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+      box-shadow: var(--chef-card-shadow, 0 4px 14px rgba(0,0,0,0.3));
       position: relative;
       transition: transform 0.2s, border-color 0.2s;
     }
     .chef-special-card:hover {
       transform: translateY(-2px);
-      border-color: var(--chalk-gold);
+      border-color: var(--chef-card-border-color, var(--chalk-gold));
     }
     .chef-special-thumb {
       width: 100%;
       height: 120px;
       object-fit: cover;
-      border-radius: 8px;
+      border-radius: var(--chef-thumb-radius, 8px);
       margin-bottom: 8px;
       border: 1px solid rgba(255,255,255,0.08);
     }
@@ -5492,7 +5495,8 @@
       top: 8px;
       left: 8px;
       background: rgba(236, 201, 75, 0.95);
-      color: #101614;
+      color: var(--chef-ribbon-ink, #101614);
+      border-color: var(--chef-ribbon-border, currentColor);
       font-size: 0.68rem;
       font-weight: 800;
       padding: 2px 7px;
@@ -5502,7 +5506,8 @@
     .chef-special-name {
       font-family: var(--font-chalk);
       font-size: 1.25rem;
-      color: var(--chalk-white);
+      color: var(--chef-name-ink, var(--chalk-white));
+      font-weight: var(--chef-name-weight, bold);
       margin-bottom: 4px;
       line-height: 1.2;
     }
@@ -5525,8 +5530,8 @@
       border-top: 1px dashed rgba(255,255,255,0.08);
     }
     .chef-special-price {
-      font-weight: 700;
-      color: var(--chalk-gold);
+      font-weight: var(--chef-price-weight, 700);
+      color: var(--chef-price-ink, var(--chalk-gold));
       font-size: 1rem;
     }
 
@@ -9885,6 +9890,19 @@ body.theme-nordico {
   --qty-ink: #6E6E6E;
   --qty-weight: 500;
   --qty-gap: 8px;
+  --chef-title-ink: var(--chalk-white);
+  --chef-badge-bg: none;
+  --chef-badge-border: 1px solid var(--border-chalk);
+  --chef-badge-ink: #6E6E6E;
+  --chef-badge-weight: 600;
+  --chef-badge-radius: 999px;
+  --chef-card-bg: var(--surface-card);
+  --chef-card-border-color: var(--border-chalk);
+  --chef-card-radius: var(--nordico-radius-card);
+  --chef-card-shadow: none;
+  --chef-ribbon-ink: #121212;
+  --chef-ribbon-border: #E9E9EA;
+  --chef-price-ink: #121212;
   --empty-bg: var(--surface-card);
   --empty-border: 1px solid var(--border-chalk);
   --summary-box-bg: var(--surface-card);
@@ -9998,30 +10016,7 @@ body.theme-nordico.layout-classic .dish-action {
 /* Bot�n +: c�rculo de tinta (el �nico punto negro de la fila) */
 
 /* ---- Chef specials: mismas tarjetas fila (combo offers JOE) ---- */
-body.theme-nordico .chef-specials-title { color: #121212; font-weight: 700; }
-body.theme-nordico .chef-badge-gold {
-  background: none;
-  border: 1px solid #E9E9EA;
-  color: #6E6E6E;
-  border-radius: 999px;
-  font-weight: 600;
-}
-body.theme-nordico.layout-classic .chef-special-card {
-  background: #FFFFFF;
-  border: 1px solid #E9E9EA;
-  border-radius: var(--nordico-radius-card);
-  box-shadow: none;
-}
-body.theme-nordico .chef-special-thumb {
-  border-radius: var(--nordico-radius-thumb);
-}
-body.theme-nordico .chef-special-tag-ribbon {
-  color: #121212;
-  border-color: #E9E9EA;
-}
-body.theme-nordico .chef-special-name { color: #121212; font-weight: 700; }
-body.theme-nordico .chef-special-desc { color: #6E6E6E; }
-body.theme-nordico .chef-special-price { color: #121212; font-weight: 700; }
+/* Chef specials via variables del bloque del tema (la base las consume). */
 
 /* ---- Carrito flotante: barra blanca hairline (basket JOE) ---- */
 /* Carrito flotante, resumen y confirmacion via variables del bloque del tema (la base las consume). */
@@ -10157,6 +10152,23 @@ body.theme-perfu-farmacia {
   --qty-ink: #5C6B67;
   --qty-weight: 500;
   --qty-gap: 8px;
+  --chef-title-ink: var(--chalk-white);
+  --chef-title-transform: uppercase;
+  --chef-title-ls: 0.08em;
+  --chef-title-size: 0.9rem;
+  --chef-badge-bg: none;
+  --chef-badge-border: 1px solid var(--border-chalk);
+  --chef-badge-ink: #5C6B67;
+  --chef-badge-weight: 600;
+  --chef-badge-radius: 999px;
+  --chef-card-bg: var(--surface-card);
+  --chef-card-border-color: var(--border-chalk);
+  --chef-card-radius: var(--perfu-radius-card);
+  --chef-card-shadow: none;
+  --chef-thumb-radius: var(--perfu-radius-thumb);
+  --chef-ribbon-ink: #1E2D2A;
+  --chef-ribbon-border: #E2E8E5;
+  --chef-price-ink: #2F6353;
   --empty-bg: var(--surface-card);
   --empty-border: 1px solid var(--border-chalk);
   --summary-box-bg: var(--surface-card);
@@ -10260,25 +10272,7 @@ body.theme-perfu-farmacia.layout-classic .dish-action { grid-column: 3; grid-row
 /* El AGOTADO conserva su gravedad roja (información, no adorno) */
 
 
-body.theme-perfu-farmacia .chef-specials-title { color: #1E2D2A; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.9rem; }
-body.theme-perfu-farmacia .chef-badge-gold {
-  background: none;
-  border: 1px solid #E2E8E5;
-  color: #5C6B67;
-  border-radius: 999px;
-  font-weight: 600;
-}
-body.theme-perfu-farmacia.layout-classic .chef-special-card {
-  background: #FFFFFF;
-  border: 1px solid #E2E8E5;
-  border-radius: var(--perfu-radius-card);
-  box-shadow: none;
-}
-body.theme-perfu-farmacia .chef-special-thumb { border-radius: var(--perfu-radius-thumb); }
-body.theme-perfu-farmacia .chef-special-tag-ribbon { color: #1E2D2A; border-color: #E2E8E5; }
-body.theme-perfu-farmacia .chef-special-name { color: #1E2D2A; font-weight: 700; }
-body.theme-perfu-farmacia .chef-special-desc { color: #5C6B67; }
-body.theme-perfu-farmacia .chef-special-price { color: #2F6353; font-weight: 700; }
+/* Chef specials via variables del bloque del tema (la base las consume). */
 
 /* Carrito flotante, resumen y confirmacion via variables del bloque del tema (la base las consume). */
 
@@ -11107,6 +11101,24 @@ body.theme-burger {
   --add-hover-ink: #FFFFFF;
   --qty-ink: #241D15;
   --qty-gap: 8px;
+  --chef-title-ink: var(--chalk-white);
+  --chef-title-weight: 800;
+  --chef-title-transform: uppercase;
+  --chef-title-ls: 0.14em;
+  --chef-title-size: 0.78rem;
+  --chef-badge-bg: rgba(227, 168, 31, 0.16);
+  --chef-badge-border: 1px solid rgba(227, 168, 31, 0.5);
+  --chef-badge-ink: #8A5600;
+  --chef-badge-radius: 999px;
+  --chef-card-bg: var(--surface-card);
+  --chef-card-border-color: var(--border-chalk);
+  --chef-card-radius: var(--burger-radius);
+  --chef-card-shadow: none;
+  --chef-ribbon-ink: #C0392B;
+  --chef-ribbon-border: rgba(192, 57, 43, 0.4);
+  --chef-name-weight: 800;
+  --chef-price-ink: #241D15;
+  --chef-price-weight: 800;
   --empty-bg: var(--surface-card);
   --empty-border: 1px solid var(--border-chalk);
   --summary-box-bg: var(--surface-card);
@@ -11202,25 +11214,7 @@ body.theme-burger.layout-classic .dish-action { grid-column: 3; grid-row: 1; ali
 
 /* El botón + es el SILLÓN de tinta con mostaza, hover ketchup */
 
-body.theme-burger .chef-specials-title { color: #241D15; font-weight: 800; text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.78rem; }
-body.theme-burger .chef-badge-gold {
-  background: rgba(227, 168, 31, 0.16);
-  border: 1px solid rgba(227, 168, 31, 0.5);
-  color: #8A5600;
-  border-radius: 999px;
-  font-weight: 700;
-}
-body.theme-burger.layout-classic .chef-special-card {
-  background: #FFFFFF;
-  border: 1px solid #E6DAC6;
-  border-radius: var(--burger-radius);
-  box-shadow: none;
-}
-body.theme-burger .chef-special-thumb { border-radius: 8px; }
-body.theme-burger .chef-special-tag-ribbon { color: #C0392B; border-color: rgba(192, 57, 43, 0.4); }
-body.theme-burger .chef-special-name { color: #241D15; font-weight: 800; }
-body.theme-burger .chef-special-desc { color: #6E6355; }
-body.theme-burger .chef-special-price { color: #241D15; font-weight: 800; }
+/* Chef specials via variables del bloque del tema (la base las consume). */
 
 /* Carrito flotante, resumen y confirmacion via variables del bloque del tema (la base las consume). */
 
@@ -11374,6 +11368,22 @@ body.theme-veggie {
   --qty-ink: #5F6F60;
   --qty-weight: 600;
   --qty-gap: 8px;
+  --chef-title-ink: var(--chalk-white);
+  --chef-title-transform: uppercase;
+  --chef-title-ls: 0.12em;
+  --chef-title-size: 0.78rem;
+  --chef-badge-bg: rgba(63, 107, 52, 0.1);
+  --chef-badge-border: 1px solid rgba(63, 107, 52, 0.35);
+  --chef-badge-ink: #3F6B34;
+  --chef-badge-weight: 600;
+  --chef-badge-radius: 999px;
+  --chef-card-bg: var(--surface-card);
+  --chef-card-border-color: var(--border-chalk);
+  --chef-card-radius: var(--veggie-radius);
+  --chef-card-shadow: none;
+  --chef-thumb-radius: 10px;
+  --chef-ribbon-ink: #3F6B34;
+  --chef-ribbon-border: rgba(63, 107, 52, 0.4);
   --empty-bg: var(--surface-card);
   --empty-border: 1px solid var(--border-chalk);
   --summary-box-bg: var(--surface-card);
@@ -11470,25 +11480,7 @@ body.theme-veggie.layout-classic .dish-action { grid-column: 3; grid-row: 1; ali
 
 /* El botón + es el BROTE: hoja redonda con blanco */
 
-body.theme-veggie .chef-specials-title { color: #26332B; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.78rem; }
-body.theme-veggie .chef-badge-gold {
-  background: rgba(63, 107, 52, 0.1);
-  border: 1px solid rgba(63, 107, 52, 0.35);
-  color: #3F6B34;
-  border-radius: 999px;
-  font-weight: 600;
-}
-body.theme-veggie.layout-classic .chef-special-card {
-  background: #FFFFFF;
-  border: 1px solid #E4E8DD;
-  border-radius: var(--veggie-radius);
-  box-shadow: none;
-}
-body.theme-veggie .chef-special-thumb { border-radius: 10px; }
-body.theme-veggie .chef-special-tag-ribbon { color: #3F6B34; border-color: rgba(63, 107, 52, 0.4); }
-body.theme-veggie .chef-special-name { color: #26332B; font-weight: 700; }
-body.theme-veggie .chef-special-desc { color: #5F6F60; }
-body.theme-veggie .chef-special-price { color: #3F6B34; font-weight: 700; }
+/* Chef specials via variables del bloque del tema (la base las consume). */
 
 /* Carrito flotante, resumen y confirmacion via variables del bloque del tema (la base las consume). */
 
