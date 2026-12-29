@@ -21,7 +21,7 @@
        ACCESSIBILITY & FOCUS VISIBLE (WCAG 2.1 AA)
        ============================================================ */
     *:focus-visible {
-      outline: 3px solid var(--chalk-gold);
+      outline: var(--focus-outline, 3px solid var(--chalk-gold));
       outline-offset: 2px;
     }
     button:focus-visible,
@@ -31,7 +31,7 @@
     textarea:focus-visible,
     [role="button"]:focus-visible,
     [tabindex]:focus-visible {
-      outline: 3px solid var(--chalk-gold);
+      outline: var(--focus-outline, 3px solid var(--chalk-gold));
       outline-offset: 2px;
     }
     /* Skip link for keyboard navigation */
@@ -40,8 +40,8 @@
       top: -100%;
       left: 50%;
       transform: translateX(-50%);
-      background: var(--chalk-gold);
-      color: #0E1412;
+      background: var(--skip-bg, var(--chalk-gold));
+      color: var(--skip-ink, #0E1412);
       padding: 12px 24px;
       border-radius: 8px;
       font-weight: 700;
@@ -4758,9 +4758,10 @@
       color: var(--chalk-dim);
     }
     .meta-chip {
-      background: rgba(255,255,255,0.05);
-      border: 1px solid var(--border-chalk);
+      background: var(--meta-bg, rgba(255,255,255,0.05));
+      border: var(--meta-border, 1px solid var(--border-chalk));
       padding: 3px 8px;
+      padding-left: var(--meta-pl, 8px);
       border-radius: 16px;
       display: inline-flex;
       align-items: center;
@@ -4768,9 +4769,10 @@
       cursor: pointer;
       transition: border-color 0.2s, color 0.2s, background-color 0.2s;
       text-decoration: none;
-      color: inherit;
+      color: var(--meta-ink, inherit);
       font: inherit;
     }
+    .meta-emoji { opacity: var(--meta-emoji-opacity, 1); }
     .meta-chip:hover {
       border-color: var(--chalk-gold);
       color: var(--chalk-gold);
@@ -4896,9 +4898,10 @@
     .empty-state-card {
       text-align: center;
       padding: 48px 20px;
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px dashed var(--border-chalk);
-      border-radius: 16px;
+      background: var(--empty-bg, rgba(255, 255, 255, 0.02));
+      border: var(--empty-border, 1px dashed var(--border-chalk));
+      border-radius: var(--empty-radius, 16px);
+      box-shadow: var(--empty-shadow, none);
       margin: 20px 0;
     }
     .empty-state-icon {
@@ -4910,7 +4913,7 @@
     .empty-state-title {
       font-family: var(--font-heading);
       font-size: 1.25rem;
-      color: var(--chalk-gold);
+      color: var(--empty-title, var(--chalk-gold));
       margin-bottom: 8px;
       font-weight: 700;
     }
@@ -4922,13 +4925,13 @@
       line-height: 1.5;
     }
     .empty-state-btn {
-      background: transparent;
-      border: 1px solid var(--chalk-gold);
-      color: var(--chalk-gold);
+      background: var(--empty-btn-bg, transparent);
+      border: 1px solid var(--empty-btn-border, var(--chalk-gold));
+      color: var(--empty-btn-ink, var(--chalk-gold));
       font-size: 0.82rem;
       font-weight: 700;
       padding: 8px 18px;
-      border-radius: 8px;
+      border-radius: var(--empty-btn-radius, 8px);
       cursor: pointer;
       transition: background-color 0.2s, color 0.2s, border-color 0.2s;
     }
@@ -5242,14 +5245,15 @@
       transform: translateX(-50%);
       width: calc(100% - 32px);
       max-width: 540px;
-      background: #25D366;
-      color: #0E1412;
-      border-radius: 30px;
+      background: var(--cartbar-bg, #25D366);
+      color: var(--cartbar-ink, #0E1412);
+      border: var(--cartbar-border, none);
+      border-radius: var(--cartbar-radius, 30px);
       padding: 12px 20px;
       display: none;
       align-items: center;
       justify-content: space-between;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      box-shadow: var(--cartbar-shadow, 0 10px 30px rgba(0,0,0,0.6));
       cursor: pointer;
       z-index: 200;
       font-weight: 700;
@@ -5257,6 +5261,11 @@
       animation: slideUp 0.3s ease;
     }
     .floating-cart-bar.active { display: flex; }
+    .floating-cart-bar #cartTotalBadge {
+      background: var(--cartbadge-bg, transparent);
+      color: var(--cartbadge-ink, inherit);
+      border-radius: var(--cartbadge-radius, 0);
+    }
 
     /* Waiter Call Floating Button */
     .waiter-fab {
@@ -5304,7 +5313,7 @@
       color: #1A1025;
     }
     .pickup-slot-pill:focus-visible {
-      outline: 2px solid #B794F4;
+      outline: var(--focus-outline, 2px solid #B794F4);
       outline-offset: 2px;
     }
     /* Mientras la barra de controles (sticky) cae en la zona del FAB al abrir
@@ -5367,7 +5376,7 @@
       box-shadow: 0 8px 28px rgba(236, 201, 75, 0.7);
     }
     .floating-loyalty-fab:focus-visible {
-      outline: 3px solid var(--chalk-gold);
+      outline: var(--focus-outline, 3px solid var(--chalk-gold));
       outline-offset: 2px;
     }
     /* Expanded state when customer is identified */
@@ -5557,8 +5566,8 @@
       flex-shrink: 0;
     }
     .btn-push-accept {
-      background: var(--chalk-gold);
-      color: #101614;
+      background: var(--push-bg, var(--chalk-gold));
+      color: var(--push-ink, #101614);
       border: none;
       font-size: 0.75rem;
       font-weight: 700;
@@ -5785,8 +5794,8 @@
       padding: 7px 16px;
       border-radius: 999px;
       border: 1px solid rgba(0, 0, 0, 0.25);
-      background: var(--chalk-gold);
-      color: #101614;
+      background: var(--push-bg, var(--chalk-gold));
+      color: var(--push-ink, #101614);
       font-family: inherit;
       font-size: 0.8rem;
       font-weight: 800;
@@ -5799,7 +5808,7 @@
     .i18n-demo-theme:hover { filter: brightness(1.07); transform: translateY(-1px); }
     .i18n-demo-theme:active { transform: translateY(0); }
     .i18n-demo-theme:focus-visible {
-      outline: 2px solid var(--chalk-white);
+      outline: var(--focus-outline, 2px solid var(--chalk-white));
       outline-offset: 2px;
     }
     /* Ticket térmico: su acento es rojo oscuro → texto claro encima. */
@@ -5895,7 +5904,7 @@
     }
     .demo-theme-pill:hover { background: rgba(255, 255, 255, 0.08); }
     .demo-theme-pill:active { transform: translateY(1px); }
-    .demo-theme-pill:focus-visible { outline: 2px solid #EAF2EC; outline-offset: 2px; }
+    .demo-theme-pill:focus-visible { outline: var(--focus-outline, 2px solid #EAF2EC); outline-offset: 2px; }
     .demo-theme-pill[aria-pressed="true"] {
       border-color: var(--border-gold, #D4A853);
       background: rgba(212, 168, 83, 0.2);
@@ -6314,7 +6323,7 @@
       cursor: pointer;
     }
     .dish-note-cancel { color: var(--chalk-muted); background: transparent; border: 1px solid var(--border-chalk); }
-    .dish-note-confirm { color: #101614; background: var(--chalk-gold); border: 1px solid var(--chalk-gold); }
+    .dish-note-confirm { color: var(--confirm-ink, #101614); background: var(--confirm-bg, var(--chalk-gold)); border: 1px solid var(--confirm-border, var(--chalk-gold)); }
     .dish-note-confirm:disabled { opacity: 0.45; cursor: not-allowed; }
 
     @media (max-width: 520px) {
@@ -6369,7 +6378,7 @@
        [generated:theme-light-rules] (después de .search-box:focus). */
 
     .total-summary {
-      background: #111715;
+      background: var(--summary-box-bg, #111715);
       border: 1px solid var(--border-chalk);
       border-radius: 8px;
       padding: 12px 14px;
@@ -6379,18 +6388,18 @@
       display: flex;
       justify-content: space-between;
       font-size: 0.85rem;
-      color: var(--chalk-muted);
+      color: var(--summary-ink, var(--chalk-muted));
       margin-bottom: 4px;
     }
     .summary-row.total-row {
       font-size: 1.1rem;
       font-weight: 700;
-      color: #fff;
+      color: var(--summary-total-ink, #fff);
       border-top: 1px solid var(--border-chalk);
       padding-top: 8px;
       margin-top: 6px;
     }
-    .summary-row.total-row span.total-amount { color: var(--chalk-gold); font-family: var(--font-mono); }
+    .summary-row.total-row span.total-amount { color: var(--total-ink, var(--chalk-gold)); font-family: var(--font-mono); }
 
     .btn-wa-submit {
       width: 100%;
@@ -6398,8 +6407,9 @@
       color: #0E1412;
       border: none;
       padding: 14px;
-      border-radius: 10px;
-      font-weight: 800;
+      border-radius: var(--wa-radius, 10px);
+      box-shadow: var(--wa-shadow, none);
+      font-weight: var(--wa-weight, 800);
       font-size: 1rem;
       display: flex;
       align-items: center;
@@ -6582,18 +6592,18 @@
       align-items: center;
       gap: 5px;
     }
-    .status-pill.open { background: rgba(225, 169, 56, 0.18); color: #E1A938; border: 1px solid rgba(225, 169, 56, 0.4); }
-    .status-pill.closed { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
-    .status-pill.order-later { background: rgba(255, 255, 255, 0.08); color: var(--chalk-muted); border: 1px solid var(--border-chalk); }
+    .status-pill.open { background: var(--status-open-bg, rgba(225, 169, 56, 0.18)); color: var(--status-open-ink, #E1A938); border: 1px solid var(--status-open-border, rgba(225, 169, 56, 0.4)); }
+    .status-pill.closed { background: var(--status-closed-bg, rgba(239, 68, 68, 0.18)); color: var(--status-closed-ink, #f87171); border: 1px solid var(--status-closed-border, rgba(239, 68, 68, 0.4)); }
+    .status-pill.order-later { background: var(--status-later-bg, rgba(255, 255, 255, 0.08)); color: var(--status-later-ink, var(--chalk-muted)); border: 1px solid var(--status-later-border, var(--border-chalk)); }
     /* Punto de estado: clase, no estilo inline del JS (menuHeader.js). */
     .status-pill .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
     .status-pill.open .status-dot { background: #E1A938; box-shadow: 0 0 6px #E1A938; }
     .status-pill.closed .status-dot { background: #E53E3E; }
     /* Pills de propina del checkout: el estado activo es clase, no inline. */
     .tip-pill { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border-chalk); background: var(--surface-card, #16201b); color: var(--chalk-muted, #fff); cursor: pointer; font-weight: 700; font-size: 0.78rem; font-family: inherit; }
-    .tip-pill.is-tip-active { background: var(--chalk-gold, #D4A853); color: #101614; border-color: var(--chalk-gold, #D4A853); }
+    .tip-pill.is-tip-active { background: var(--tip-active-bg, var(--chalk-gold, #D4A853)); color: var(--tip-active-ink, #101614); border-color: var(--tip-active-border, var(--tip-active-bg, var(--chalk-gold, #D4A853))); }
     /* Mismo pill, otro toggle: las de modo de retiro se marcan con aria-pressed. */
-    .tip-pill[aria-pressed="true"] { background: var(--chalk-gold, #D4A853); color: #101614; border-color: var(--chalk-gold, #D4A853); }
+    .tip-pill[aria-pressed="true"] { background: var(--tip-active-bg, var(--chalk-gold, #D4A853)); color: var(--tip-active-ink, #101614); border-color: var(--tip-active-border, var(--tip-active-bg, var(--chalk-gold, #D4A853))); }
 
     /* 3. Category Navigation Bar (Pills + Quick Buttons) */
     .category-nav-wrapper {
@@ -9342,6 +9352,7 @@
     .st-ring {
       background: none;
       border: none;
+      border-color: var(--ring-border, currentColor);
       cursor: pointer;
       display: flex;
       flex-direction: column;
@@ -9350,6 +9361,7 @@
       padding: 2px;
       font-family: inherit;
     }
+    .st-ring.active { border-color: var(--ring-active-border, var(--ring-border, currentColor)); }
     .st-ring-face {
       width: 52px;
       height: 52px;
@@ -9379,7 +9391,7 @@
       text-overflow: ellipsis;
     }
     .st-ring:focus-visible {
-      outline: 3px solid var(--chalk-gold);
+      outline: var(--focus-outline, 3px solid var(--chalk-gold));
       outline-offset: 2px;
       border-radius: 12px;
     }
@@ -9810,6 +9822,46 @@ body.theme-nordico {
   --modal-ink: var(--chalk-white);
   --modal-field-bg: #F8F8F6;
   --modal-field-ink: var(--chalk-white);
+  --focus-outline: 2px solid #121212;
+  --cartbar-bg: rgba(255, 255, 255, 0.97);
+  --cartbar-border: 1px solid var(--border-chalk);
+  --cartbar-ink: var(--chalk-white);
+  --cartbar-radius: 999px;
+  --cartbar-shadow: 0 4px 18px rgba(18, 18, 18, 0.10);
+  --cartbadge-bg: #121212;
+  --cartbadge-ink: #FFFFFF;
+  --cartbadge-radius: 999px;
+  --summary-ink: var(--chalk-dim);
+  --summary-total-ink: var(--chalk-white);
+  --total-ink: var(--chalk-white);
+  --confirm-bg: #121212;
+  --confirm-ink: #FFFFFF;
+  --wa-radius: 999px;
+  --wa-weight: 700;
+  --skip-ink: #F8F8F6;
+  --push-ink: #FFFFFF;
+  --status-open-bg: rgba(47, 125, 51, 0.08);
+  --status-open-border: rgba(47, 125, 51, 0.35);
+  --status-open-ink: #2F7D33;
+  --status-closed-ink: #C53030;
+  --status-later-ink: #C53030;
+  --tip-active-bg: #121212;
+  --tip-active-ink: #FFFFFF;
+  --meta-bg: none;
+  --meta-border: none;
+  --meta-ink: #6E6E6E;
+  --meta-pl: 0;
+  --meta-emoji-opacity: 0.75;
+  --ring-border: #D9D9DC;
+  --ring-active-border: #121212;
+  --empty-bg: var(--surface-card);
+  --empty-border: 1px solid var(--border-chalk);
+  --summary-box-bg: var(--surface-card);
+  --empty-radius: var(--nordico-radius-card);
+  --empty-title: var(--chalk-white);
+  --empty-btn-bg: var(--chalk-gold);
+  --empty-btn-ink: #FFFFFF;
+  --empty-btn-radius: 999px;
   --surface-card: #FFFFFF;
   --surface-card-hover: #FDFDFB;
   --chalk-white: #121212;              /* la tinta ES el texto del tema claro */
@@ -9975,102 +10027,27 @@ body.theme-nordico .chef-special-desc { color: #6E6E6E; }
 body.theme-nordico .chef-special-price { color: #121212; font-weight: 700; }
 
 /* ---- Carrito flotante: barra blanca hairline (basket JOE) ---- */
-body.theme-nordico #floatingCart {
-  background: rgba(255, 255, 255, 0.97);
-  border: 1px solid #E9E9EA;
-  color: #121212;
-  border-radius: 999px;
-  box-shadow: 0 4px 18px rgba(18, 18, 18, 0.10);
-}
-body.theme-nordico #floatingCart .cart-total,
-body.theme-nordico #cartTotalBadge {
-  color: #121212;
-}
-body.theme-nordico #cartTotalBadge {
-  background: #121212;
-  color: #FFFFFF;
-  border-radius: 999px;
-}
+/* Carrito flotante, resumen y confirmacion via variables del bloque del tema (la base las consume). */
 
 /* ---- Checkout y resumen: tarjetas blancas hairline ---- */
-body.theme-nordico .total-summary,
-body.theme-nordico [class*="checkout"],
-body.theme-nordico .checkout-summary-box {
-  background: #FFFFFF;
-  border-color: #E9E9EA;
-}
-body.theme-nordico .summary-row { color: #6E6E6E; }
-body.theme-nordico .summary-row.total-row {
-  color: #121212;
-  border-color: #E9E9EA;
-}
-body.theme-nordico .summary-row.total-row span.total-amount { color: #121212; }
-body.theme-nordico .total-amount { color: #121212; }
 /* Pill activa de propina: el JS pinta fondo --chalk-gold (tinta en nordico
    con texto literal #101614) → inversa por presencia del estilo inline */
-body.theme-nordico button[data-tip-pill].is-tip-active {
-  background: #121212 !important;
-  color: #FFFFFF !important;
-  border-color: #121212 !important;
-}
 /* CTA del modal de nota (mismo patrón: bg --chalk-gold + texto literal) */
-body.theme-nordico .dish-note-confirm {
-  background: #121212;
-  color: #FFFFFF;
-}
 
 /* ---- CTA principal: pill con radio, sin sombra dura ---- */
-body.theme-nordico .btn-wa-submit {
-  border-radius: 999px;
-  box-shadow: none;
-  font-weight: 700;
-}
 
 /* ---- Modales: superficie blanca radio 20, overlays suaves ---- */
 /* Overlay y modal via variables del bloque del tema (la base las consume). */
 
 /* ---- Chips de meta (horario/tel�fono/zona): texto plano dim ---- */
-body.theme-nordico .meta-chip,
-body.theme-nordico .dish-meta {
-  background: none;
-  border: none;
-  color: #6E6E6E;
-  padding-left: 0;
-}
-body.theme-nordico .meta-emoji { opacity: 0.75; }
+/* Meta, anillos y estado vacio via variables del bloque del tema (la base las consume). */
 
 /* ---- Anillos de historias: hairline neutro, activa en tinta ---- */
-body.theme-nordico .st-ring {
-  border-color: #D9D9DC;
-}
-body.theme-nordico .st-ring.active { border-color: #121212; }
 
 /* ---- Estado vac�o: misma tarjeta hairline ---- */
-body.theme-nordico .empty-state-card {
-  background: #FFFFFF;
-  border: 1px solid #E9E9EA;
-  border-radius: var(--nordico-radius-card);
-  box-shadow: none;
-}
-body.theme-nordico .empty-state-title { color: #121212; }
-body.theme-nordico .empty-state-desc { color: #6E6E6E; }
-body.theme-nordico .empty-state-btn {
-  background: #121212;
-  color: #FFFFFF;
-  border-radius: 999px;
-}
 
 /* ---- Foco visible: tinta sobre papeler�a clara ---- */
-body.theme-nordico :focus-visible {
-  outline: 2px solid #121212;
-  outline-offset: 2px;
-}
-body.theme-nordico .btn-wa-submit:focus-visible,
-body.theme-nordico .btn-add:focus-visible,
-body.theme-nordico .cat-pill:focus-visible {
-  outline: 2px solid #121212;
-  outline-offset: 2px;
-}
+/* Foco, skip-link, estado y push via variables del bloque del tema (la base las consume). */
 
 /* Movimiento honesto: hover estado (transici�n) bajo reduced-motion */
 @media (prefers-reduced-motion: reduce) {
@@ -10081,18 +10058,8 @@ body.theme-nordico .cat-pill:focus-visible {
 
 /* Superficies de la APP que asumen header/superficie oscura � el nordico
    es claro: re-scope expl�cito (patr�n �52 de tintas en papel). */
-body.theme-nordico .skip-link { background: #121212; color: #F8F8F6; }
 /* badge de estado abierto/cerrado: color inline desde JS → gana !important
    (patrón layout-minimalist/brutalist) */
-body.theme-nordico .status-pill.open {
-  background: rgba(47, 125, 51, 0.08) !important;
-  border-color: rgba(47, 125, 51, 0.35) !important;
-  color: #2F7D33 !important;
-}
-body.theme-nordico .status-pill.closed,
-body.theme-nordico .status-pill.order-later { color: #C53030 !important; }
-body.theme-nordico .i18n-demo-theme,
-body.theme-nordico .btn-push-accept { background: #121212; color: #FFFFFF; }
 
 /* ============================================================
    PERFUMERÍA — SOCLES DE FRAGANCIA (oct-2026)
@@ -10137,6 +10104,48 @@ body.theme-perfu-farmacia {
   --modal-ink: var(--chalk-white);
   --modal-field-bg: #F4F7F6;
   --modal-field-ink: var(--chalk-white);
+  --focus-outline: 2px solid #2F6353;
+  --cartbar-bg: rgba(255, 255, 255, 0.97);
+  --cartbar-border: 1px solid var(--border-chalk);
+  --cartbar-ink: var(--chalk-white);
+  --cartbar-radius: 999px;
+  --cartbar-shadow: 0 4px 18px rgba(30, 45, 42, 0.10);
+  --cartbadge-bg: #3D7C68;
+  --cartbadge-ink: #FFFFFF;
+  --cartbadge-radius: 999px;
+  --summary-ink: var(--chalk-dim);
+  --summary-total-ink: var(--chalk-white);
+  --total-ink: var(--chalk-white);
+  --confirm-bg: #3D7C68;
+  --confirm-ink: #FFFFFF;
+  --wa-radius: 999px;
+  --wa-weight: 700;
+  --skip-bg: #1E2D2A;
+  --skip-ink: #F4F7F6;
+  --push-bg: #1E2D2A;
+  --push-ink: #FFFFFF;
+  --status-open-bg: rgba(61, 124, 104, 0.08);
+  --status-open-border: rgba(61, 124, 104, 0.35);
+  --status-open-ink: #2F6353;
+  --status-closed-ink: #C53030;
+  --status-later-ink: #C53030;
+  --tip-active-bg: #3D7C68;
+  --tip-active-ink: #FFFFFF;
+  --meta-bg: none;
+  --meta-border: none;
+  --meta-ink: #5C6B67;
+  --meta-pl: 0;
+  --meta-emoji-opacity: 0.75;
+  --ring-border: #C4D4CF;
+  --ring-active-border: #3D7C68;
+  --empty-bg: var(--surface-card);
+  --empty-border: 1px solid var(--border-chalk);
+  --summary-box-bg: var(--surface-card);
+  --empty-radius: var(--perfu-radius-card);
+  --empty-title: var(--chalk-white);
+  --empty-btn-bg: var(--chalk-gold);
+  --empty-btn-ink: #FFFFFF;
+  --empty-btn-radius: 999px;
   --surface-card: #FFFFFF;
   --surface-card-hover: #FBFDFC;
   --chalk-white: #1E2D2A;              /* tinta sapoverde ≈ 13:1 s/ porcelana */
@@ -10284,69 +10293,23 @@ body.theme-perfu-farmacia .chef-special-name { color: #1E2D2A; font-weight: 700;
 body.theme-perfu-farmacia .chef-special-desc { color: #5C6B67; }
 body.theme-perfu-farmacia .chef-special-price { color: #2F6353; font-weight: 700; }
 
-body.theme-perfu-farmacia #floatingCart {
-  background: rgba(255, 255, 255, 0.97);
-  border: 1px solid #E2E8E5;
-  color: #1E2D2A;
-  border-radius: 999px;
-  box-shadow: 0 4px 18px rgba(30, 45, 42, 0.10);
-}
-body.theme-perfu-farmacia #floatingCart .cart-total,
-body.theme-perfu-farmacia #cartTotalBadge { color: #1E2D2A; }
-body.theme-perfu-farmacia #cartTotalBadge {
-  background: #3D7C68;
-  color: #FFFFFF;
-  border-radius: 999px;
-}
+/* Carrito flotante, resumen y confirmacion via variables del bloque del tema (la base las consume). */
 
-body.theme-perfu-farmacia .total-summary,
-body.theme-perfu-farmacia [class*="checkout"],
-body.theme-perfu-farmacia .checkout-summary-box {
-  background: #FFFFFF;
-  border-color: #E2E8E5;
-}
-body.theme-perfu-farmacia .summary-row { color: #5C6B67; }
-body.theme-perfu-farmacia .summary-row.total-row { color: #1E2D2A; border-color: #E2E8E5; }
-body.theme-perfu-farmacia .summary-row.total-row span.total-amount { color: #1E2D2A; }
-body.theme-perfu-farmacia .total-amount { color: #1E2D2A; }
 /* Pill activa de propina: el JS pinta bg var(--chalk-gold) + texto literal;
    en la botica (eucalipto) la inversa correcta es texto blanco */
-body.theme-perfu-farmacia button[data-tip-pill].is-tip-active {
-  background: #3D7C68 !important;
-  color: #FFFFFF !important;
-  border-color: #3D7C68 !important;
-}
-body.theme-perfu-farmacia .dish-note-confirm { background: #3D7C68; color: #FFFFFF; }
 
-body.theme-perfu-farmacia .btn-wa-submit { border-radius: 999px; box-shadow: none; font-weight: 700; }
 
 /* Overlay y modal via variables del bloque del tema (la base las consume). */
 
-body.theme-perfu-farmacia .meta-chip,
-body.theme-perfu-farmacia .dish-meta { background: none; border: none; color: #5C6B67; padding-left: 0; }
-body.theme-perfu-farmacia .meta-emoji { opacity: 0.75; }
+/* Meta, anillos y estado vacio via variables del bloque del tema (la base las consume). */
 
-body.theme-perfu-farmacia .st-ring { border-color: #C4D4CF; }
-body.theme-perfu-farmacia .st-ring.active { border-color: #3D7C68; }
 
-body.theme-perfu-farmacia .empty-state-card {
-  background: #FFFFFF;
-  border: 1px solid #E2E8E5;
-  border-radius: var(--perfu-radius-card);
-  box-shadow: none;
-}
-body.theme-perfu-farmacia .empty-state-title { color: #1E2D2A; }
-body.theme-perfu-farmacia .empty-state-desc { color: #5C6B67; }
-body.theme-perfu-farmacia .empty-state-btn { background: #3D7C68; color: #FFFFFF; border-radius: 999px; }
 
 /* Barra especial de perfumería (Modo Perfumería): hairline de botica */
 body.theme-perfu-farmacia #specialActionsBar { background: #FFFFFF; border: 1px solid #E2E8E5; border-radius: var(--perfu-radius-card); }
 body.theme-perfu-farmacia #btnTogglePerfumeryMode { background: #EEF4F2; color: #2F6353; border: 1px solid #CBDAD5; }
 
-body.theme-perfu-farmacia :focus-visible { outline: 2px solid #2F6353; outline-offset: 2px; }
-body.theme-perfu-farmacia .btn-wa-submit:focus-visible,
-body.theme-perfu-farmacia .btn-add:focus-visible,
-body.theme-perfu-farmacia .cat-pill:focus-visible { outline: 2px solid #2F6353; outline-offset: 2px; }
+/* Foco, skip-link, estado y push via variables del bloque del tema (la base las consume). */
 
 @media (prefers-reduced-motion: reduce) {
   body.theme-perfu-farmacia .dish-card,
@@ -10356,16 +10319,6 @@ body.theme-perfu-farmacia .cat-pill:focus-visible { outline: 2px solid #2F6353; 
 
 /* Superficies de la APP que asumen header/superficie oscura — la botica
    es clara: re-scope explícito (patrón §52 de tintas en papel). */
-body.theme-perfu-farmacia .skip-link { background: #1E2D2A; color: #F4F7F6; }
-body.theme-perfu-farmacia .status-pill.open {
-  background: rgba(61, 124, 104, 0.08) !important;
-  border-color: rgba(61, 124, 104, 0.35) !important;
-  color: #2F6353 !important;
-}
-body.theme-perfu-farmacia .status-pill.closed,
-body.theme-perfu-farmacia .status-pill.order-later { color: #C53030 !important; }
-body.theme-perfu-farmacia .i18n-demo-theme,
-body.theme-perfu-farmacia .btn-push-accept { background: #1E2D2A; color: #FFFFFF; }
 
 /* ------------------------------------------------------------
    2) theme-perfu-noir — PARFUM NOIR (oscuro)
@@ -11108,6 +11061,49 @@ body.theme-burger {
   --modal-shadow: 0 18px 48px rgba(36, 29, 21, 0.22);
   --modal-field-bg: #FAF5EB;
   --modal-field-ink: var(--chalk-white);
+  --focus-outline: 2px solid #C0392B;
+  --cartbar-bg: #241D15;
+  --cartbar-border: 1px solid #241D15;
+  --cartbar-ink: #F3ECE0;
+  --cartbar-radius: 999px;
+  --cartbar-shadow: 0 6px 20px rgba(36, 29, 21, 0.35);
+  --cartbadge-bg: #E3A81F;
+  --cartbadge-ink: #241D15;
+  --cartbadge-radius: 999px;
+  --summary-ink: var(--chalk-dim);
+  --summary-total-ink: var(--chalk-white);
+  --total-ink: var(--chalk-white);
+  --confirm-bg: #241D15;
+  --confirm-ink: #E3A81F;
+  --wa-radius: 999px;
+  --wa-weight: 700;
+  --skip-bg: #241D15;
+  --skip-ink: #F3ECE0;
+  --push-bg: #241D15;
+  --push-ink: #F3ECE0;
+  --status-open-bg: rgba(47, 107, 52, 0.08);
+  --status-open-border: rgba(47, 107, 52, 0.35);
+  --status-open-ink: #2F6B34;
+  --status-closed-bg: rgba(192, 57, 43, 0.08);
+  --status-closed-border: rgba(192, 57, 43, 0.35);
+  --status-closed-ink: #C0392B;
+  --status-later-ink: #8A5600;
+  --tip-active-bg: #E3A81F;
+  --tip-active-ink: #241D15;
+  --meta-bg: var(--surface-card);
+  --meta-border: 1px solid var(--border-chalk);
+  --meta-ink: var(--chalk-muted);
+  --meta-emoji-opacity: 0.8;
+  --ring-border: rgba(227, 168, 31, 0.6);
+  --ring-active-border: #E3A81F;
+  --empty-bg: var(--surface-card);
+  --empty-border: 1px solid var(--border-chalk);
+  --summary-box-bg: var(--surface-card);
+  --empty-radius: var(--burger-radius);
+  --empty-title: var(--chalk-white);
+  --empty-btn-bg: var(--chalk-gold);
+  --empty-btn-ink: #241D15;
+  --empty-btn-radius: 999px;
   --surface-card: #FFFFFF;
   --surface-card-hover: #FBF6EC;
   --chalk-white: #241D15;
@@ -11246,59 +11242,16 @@ body.theme-burger .chef-special-name { color: #241D15; font-weight: 800; }
 body.theme-burger .chef-special-desc { color: #6E6355; }
 body.theme-burger .chef-special-price { color: #241D15; font-weight: 800; }
 
-body.theme-burger #floatingCart {
-  background: #241D15;
-  border: 1px solid #241D15;
-  color: #F3ECE0;
-  border-radius: 999px;
-  box-shadow: 0 6px 20px rgba(36, 29, 21, 0.35);
-}
-body.theme-burger #floatingCart .cart-total,
-body.theme-burger #cartTotalBadge { color: #F3ECE0; }
-body.theme-burger #cartTotalBadge {
-  background: #E3A81F;
-  color: #241D15;
-  border-radius: 999px;
-}
+/* Carrito flotante, resumen y confirmacion via variables del bloque del tema (la base las consume). */
 
-body.theme-burger .total-summary,
-body.theme-burger [class*="checkout"],
-body.theme-burger .checkout-summary-box {
-  background: #FFFFFF;
-  border-color: #E6DAC6;
-}
-body.theme-burger .summary-row { color: #6E6355; }
-body.theme-burger .summary-row.total-row { color: #241D15; border-color: #E6DAC6; }
-body.theme-burger .summary-row.total-row span.total-amount { color: #241D15; }
-body.theme-burger .total-amount { color: #241D15; }
 /* Pill activa de propina: JS pinta bg var(--chalk-gold) = mostaza con tinta */
-body.theme-burger button[data-tip-pill].is-tip-active {
-  background: #E3A81F !important;
-  color: #241D15 !important;
-  border-color: #E3A81F !important;
-}
-body.theme-burger .dish-note-confirm { background: #241D15; color: #E3A81F; }
 
-body.theme-burger .btn-wa-submit { border-radius: 999px; box-shadow: none; font-weight: 700; }
 
 /* Overlay y modal via variables del bloque del tema (la base las consume). */
 
-body.theme-burger .meta-chip,
-body.theme-burger .dish-meta { background: #FFFFFF; border: 1px solid #E6DAC6; color: #4A4136; }
-body.theme-burger .meta-emoji { opacity: 0.8; }
+/* Meta, anillos y estado vacio via variables del bloque del tema (la base las consume). */
 
-body.theme-burger .st-ring { border-color: rgba(227, 168, 31, 0.6); }
-body.theme-burger .st-ring.active { border-color: #E3A81F; }
 
-body.theme-burger .empty-state-card {
-  background: #FFFFFF;
-  border: 1px solid #E6DAC6;
-  border-radius: var(--burger-radius);
-  box-shadow: none;
-}
-body.theme-burger .empty-state-title { color: #241D15; }
-body.theme-burger .empty-state-desc { color: #6E6355; }
-body.theme-burger .empty-state-btn { background: #E3A81F; color: #241D15; border-radius: 999px; }
 
 /* ── Footer viral (F4) ──────────────────────────────────────────────────────
    "Esta carta corre con ScanGo" → /?ref=<slug>. Vive DENTRO del footer legal y
@@ -11342,10 +11295,7 @@ body.theme-burger .empty-state-btn { background: #E3A81F; color: #241D15; border
 body.theme-burger #specialActionsBar { background: #FFFFFF; border: 1px solid #E6DAC6; border-radius: var(--burger-radius); }
 body.theme-burger #btnTogglePerfumeryMode { background: rgba(227, 168, 31, 0.14); color: #8A5600; border: 1px solid rgba(227, 168, 31, 0.5); }
 
-body.theme-burger :focus-visible { outline: 2px solid #C0392B; outline-offset: 2px; }
-body.theme-burger .btn-wa-submit:focus-visible,
-body.theme-burger .btn-add:focus-visible,
-body.theme-burger .cat-pill:focus-visible { outline: 2px solid #C0392B; outline-offset: 2px; }
+/* Foco, skip-link, estado y push via variables del bloque del tema (la base las consume). */
 
 @media (prefers-reduced-motion: reduce) {
   body.theme-burger .dish-card,
@@ -11353,20 +11303,6 @@ body.theme-burger .cat-pill:focus-visible { outline: 2px solid #C0392B; outline-
   body.theme-burger .cat-pill { transition: none; }
 }
 
-body.theme-burger .skip-link { background: #241D15; color: #F3ECE0; }
-body.theme-burger .i18n-demo-theme,
-body.theme-burger .btn-push-accept { background: #241D15; color: #F3ECE0; }
-body.theme-burger .status-pill.open {
-  background: rgba(47, 107, 52, 0.08) !important;
-  border-color: rgba(47, 107, 52, 0.35) !important;
-  color: #2F6B34 !important;
-}
-body.theme-burger .status-pill.closed {
-  background: rgba(192, 57, 43, 0.08) !important;
-  border-color: rgba(192, 57, 43, 0.35) !important;
-  color: #C0392B !important;
-}
-body.theme-burger .status-pill.order-later { color: #8A5600 !important; }
 
 /* ------------------------------------------------------------
    THEME-VEGGIE — HUERTA FRESCA (claro, oct-2026 batch 2)
@@ -11402,6 +11338,48 @@ body.theme-veggie {
   --modal-shadow: 0 18px 48px rgba(38, 51, 43, 0.18);
   --modal-field-bg: #F7F5EC;
   --modal-field-ink: var(--chalk-white);
+  --focus-outline: 2px solid #3F6B34;
+  --cartbar-bg: #FFFFFF;
+  --cartbar-border: 1px solid var(--border-chalk);
+  --cartbar-ink: var(--chalk-white);
+  --cartbar-radius: 999px;
+  --cartbar-shadow: 0 6px 20px rgba(38, 51, 43, 0.14);
+  --cartbadge-bg: #3F6B34;
+  --cartbadge-ink: #FFFFFF;
+  --cartbadge-radius: 999px;
+  --summary-ink: var(--chalk-dim);
+  --summary-total-ink: var(--chalk-white);
+  --total-ink: #3F6B34;
+  --confirm-bg: #3F6B34;
+  --confirm-ink: #FFFFFF;
+  --wa-radius: 999px;
+  --wa-weight: 700;
+  --skip-bg: #26332B;
+  --skip-ink: #F7F5EC;
+  --push-bg: #26332B;
+  --push-ink: #FFFFFF;
+  --status-open-bg: rgba(63, 107, 52, 0.08);
+  --status-open-border: rgba(63, 107, 52, 0.35);
+  --status-open-ink: #3F6B34;
+  --status-closed-bg: rgba(194, 78, 58, 0.08);
+  --status-closed-border: rgba(194, 78, 58, 0.35);
+  --status-closed-ink: #C24E3A;
+  --status-later-ink: #8A5600;
+  --tip-active-bg: #3F6B34;
+  --tip-active-ink: #FFFFFF;
+  --meta-bg: var(--surface-card);
+  --meta-ink: var(--chalk-muted);
+  --meta-emoji-opacity: 0.8;
+  --ring-border: rgba(63, 107, 52, 0.3);
+  --ring-active-border: #3F6B34;
+  --empty-bg: var(--surface-card);
+  --empty-border: 1px solid var(--border-chalk);
+  --summary-box-bg: var(--surface-card);
+  --empty-radius: var(--veggie-radius);
+  --empty-title: var(--chalk-white);
+  --empty-btn-bg: var(--chalk-gold);
+  --empty-btn-ink: #FFFFFF;
+  --empty-btn-radius: 999px;
   --surface-card: #FFFFFF;
   --surface-card-hover: #F2F6EE;
   --chalk-white: #26332B;
@@ -11541,67 +11519,21 @@ body.theme-veggie .chef-special-name { color: #26332B; font-weight: 700; }
 body.theme-veggie .chef-special-desc { color: #5F6F60; }
 body.theme-veggie .chef-special-price { color: #3F6B34; font-weight: 700; }
 
-body.theme-veggie #floatingCart {
-  background: #FFFFFF;
-  border: 1px solid #E4E8DD;
-  color: #26332B;
-  border-radius: 999px;
-  box-shadow: 0 6px 20px rgba(38, 51, 43, 0.14);
-}
-body.theme-veggie #floatingCart .cart-total,
-body.theme-veggie #cartTotalBadge { color: #3F6B34; }
-body.theme-veggie #cartTotalBadge {
-  background: #3F6B34;
-  color: #FFFFFF;
-  border-radius: 999px;
-}
+/* Carrito flotante, resumen y confirmacion via variables del bloque del tema (la base las consume). */
 
-body.theme-veggie .total-summary,
-body.theme-veggie [class*="checkout"],
-body.theme-veggie .checkout-summary-box {
-  background: #FFFFFF;
-  border-color: #E4E8DD;
-}
-body.theme-veggie .summary-row { color: #5F6F60; }
-body.theme-veggie .summary-row.total-row { color: #26332B; border-color: #E4E8DD; }
-body.theme-veggie .summary-row.total-row span.total-amount { color: #3F6B34; }
-body.theme-veggie .total-amount { color: #3F6B34; }
 /* Pill activa de propina: JS pinta bg var(--chalk-gold) = hoja con blanco */
-body.theme-veggie button[data-tip-pill].is-tip-active {
-  background: #3F6B34 !important;
-  color: #FFFFFF !important;
-  border-color: #3F6B34 !important;
-}
-body.theme-veggie .dish-note-confirm { background: #3F6B34; color: #FFFFFF; }
 
-body.theme-veggie .btn-wa-submit { border-radius: 999px; box-shadow: none; font-weight: 700; }
 
 /* Overlay y modal via variables del bloque del tema (la base las consume). */
 
-body.theme-veggie .meta-chip,
-body.theme-veggie .dish-meta { background: #FFFFFF; border: 1px solid #E4E8DD; color: #46554A; }
-body.theme-veggie .meta-emoji { opacity: 0.8; }
+/* Meta, anillos y estado vacio via variables del bloque del tema (la base las consume). */
 
-body.theme-veggie .st-ring { border-color: rgba(63, 107, 52, 0.3); }
-body.theme-veggie .st-ring.active { border-color: #3F6B34; }
 
-body.theme-veggie .empty-state-card {
-  background: #FFFFFF;
-  border: 1px solid #E4E8DD;
-  border-radius: var(--veggie-radius);
-  box-shadow: none;
-}
-body.theme-veggie .empty-state-title { color: #26332B; }
-body.theme-veggie .empty-state-desc { color: #5F6F60; }
-body.theme-veggie .empty-state-btn { background: #3F6B34; color: #FFFFFF; border-radius: 999px; }
 
 body.theme-veggie #specialActionsBar { background: #FFFFFF; border: 1px solid #E4E8DD; border-radius: var(--veggie-radius); }
 body.theme-veggie #btnTogglePerfumeryMode { background: rgba(63, 107, 52, 0.1); color: #3F6B34; border: 1px solid rgba(63, 107, 52, 0.35); }
 
-body.theme-veggie :focus-visible { outline: 2px solid #3F6B34; outline-offset: 2px; }
-body.theme-veggie .btn-wa-submit:focus-visible,
-body.theme-veggie .btn-add:focus-visible,
-body.theme-veggie .cat-pill:focus-visible { outline: 2px solid #3F6B34; outline-offset: 2px; }
+/* Foco, skip-link, estado y push via variables del bloque del tema (la base las consume). */
 
 @media (prefers-reduced-motion: reduce) {
   body.theme-veggie .dish-card,
@@ -11609,20 +11541,6 @@ body.theme-veggie .cat-pill:focus-visible { outline: 2px solid #3F6B34; outline-
   body.theme-veggie .cat-pill { transition: none; }
 }
 
-body.theme-veggie .skip-link { background: #26332B; color: #F7F5EC; }
-body.theme-veggie .i18n-demo-theme,
-body.theme-veggie .btn-push-accept { background: #26332B; color: #FFFFFF; }
-body.theme-veggie .status-pill.open {
-  background: rgba(63, 107, 52, 0.08) !important;
-  border-color: rgba(63, 107, 52, 0.35) !important;
-  color: #3F6B34 !important;
-}
-body.theme-veggie .status-pill.closed {
-  background: rgba(194, 78, 58, 0.08) !important;
-  border-color: rgba(194, 78, 58, 0.35) !important;
-  color: #C24E3A !important;
-}
-body.theme-veggie .status-pill.order-later { color: #8A5600 !important; }
 
 /* ============================================================
    NUEVOS TEMAS CLÁSICOS (oct-2026) — Variantes de color sobre

@@ -471,7 +471,7 @@ async function runTests() {
   assert.ok(/body\.theme-nordico\s*\{[^}]*--pill-active-bg:\s*#121212/.test(menuCss) && /\.cat-pill\[aria-pressed="true"\]\s*\{[^}]*background:\s*var\(--pill-active-bg, var\(--chalk-gold\)\)/.test(menuCss), 'nordico: pastilla activa en tinta plena vía --pill-active-* (aria-pressed aliñado con estado a11y)');
   assert.ok(/body\.theme-nordico\s*\{[^}]*--controls-border:\s*1px solid var\(--border-chalk\)/.test(menuCss) && /body\.theme-nordico\s*\{[^}]*--controls-radius:\s*var\(--nordico-radius-card\)/.test(menuCss) && /border:\s*var\(--controls-border, none\)/.test(menuCss), 'nordico: barra sticky = tarjeta blanca con hairline vía variables --controls-*');
   assert.ok(/body\.theme-nordico\.layout-classic \.chef-special-card\s*\{[^}]*border-radius:\s*var\(--nordico-radius-card\)/.test(menuCss), 'nordico: chef specials visten la misma tarjeta fila');
-  assert.ok(/body\.theme-nordico #floatingCart\s*\{[^}]*border-radius:\s*999px/.test(menuCss) && /body\.theme-nordico #cartTotalBadge\s*\{[^}]*background:\s*#121212/.test(menuCss), 'nordico: carrito flotante = barra blanca hairline con chip de tinta');
+  assert.ok(/body\.theme-nordico\s*\{[^}]*--cartbar-radius:\s*999px/.test(menuCss) && /body\.theme-nordico\s*\{[^}]*--cartbadge-bg:\s*#121212/.test(menuCss) && /border-radius:\s*var\(--cartbar-radius, 30px\)/.test(menuCss), 'nordico: carrito flotante = barra blanca hairline con chip de tinta vía variables --cartbar-*/--cartbadge-*');
   assert.ok(/body\.theme-nordico \.dish-badge\s*\{\s*background:\s*none !important;/.test(menuCss), 'nordico: badges como texto mínimo sin chips de color (el AGOTADO rojo queda)');
   console.log('✓ Tema Nordico "BISTRÓ NORDICO": off-white+tinta, tarjeta fila (piedra/figure 112px), kicker horario visible en todos los temas, pills y sticky hairline (AA)');
 
@@ -501,7 +501,7 @@ async function runTests() {
   assert.ok(/body\.theme-veggie\s*\{[^}]*--veggie-radius:\s*16px/.test(menuCss) && /body\.theme-veggie\.layout-classic \.dish-card\s*\{[^}]*border-radius:\s*var\(--veggie-radius\)/.test(menuCss), 'veggie: tarjetas de radio 16 suaves (huerta)');
   assert.ok(/body\.theme-veggie\.layout-classic \.dish-price\s*\{[^}]*color:\s*#3F6B34/.test(menuCss) && /body\.theme-veggie \.btn-add\s*\{[^}]*background:\s*#3F6B34/.test(menuCss), 'veggie: precio y botón + en hoja con blanco');
   assert.ok(/body\.theme-veggie \.dish-badge\.badge-soldout\s*\{[^}]*background:\s*#C24E3A !important/.test(menuCss), 'veggie: AGOTADO en chip tomate con blanco (4.7:1)');
-  assert.ok(/body\.theme-veggie button\[data-tip-pill\]\.is-tip-active/.test(menuCss) && /color:\s*#FFFFFF !important/.test(menuCss.slice(menuCss.indexOf('body.theme-veggie button[data-tip-pill].is-tip-active'), menuCss.indexOf('body.theme-veggie button[data-tip-pill].is-tip-active') + 300)), 'veggie: override de pill de propina hoja con blanco');
+  assert.ok(/body\.theme-veggie\s*\{[^}]*--tip-active-ink:\s*#FFFFFF/.test(menuCss) && /body\.theme-veggie\s*\{[^}]*--tip-active-bg:\s*#3F6B34/.test(menuCss) && /\.tip-pill\.is-tip-active\s*\{[^}]*color:\s*var\(--tip-active-ink, #101614\)/.test(menuCss), 'veggie: pill de propina activa hoja con blanco vía variables --tip-active-*');
 
   console.log('✓ Temas de vertical oct-2026: Fuego (brasa+hornada), Burger (kraft+cuadros) y Veggie (avena+brote) con AA y firmas propias');
 
