@@ -550,7 +550,7 @@ export class IceCreamWizard {
           <span class="icw-flavor-check">${selected ? '✓' : ''}</span>
           ${photo}
           <span class="icw-flavor-info">
-            <span class="icw-flavor-name">${escapeHtml(f.name)}${surcharge > 0 ? ` <span class="dish-badge" style="background:rgba(236,201,75,0.2); color:var(--chalk-gold); border:1px solid rgba(236,201,75,0.5);">+$${surcharge}</span>` : ''}</span>
+            <span class="icw-flavor-name">${escapeHtml(f.name)}${surcharge > 0 ? ` <span class="dish-badge badge-gold">+$${surcharge}</span>` : ''}</span>
             ${f.description ? `<span class="icw-flavor-desc">${escapeHtml(f.description)}</span>` : ''}
             ${tags ? `<span class="icw-flavor-tags">${tags}</span>` : ''}
           </span>

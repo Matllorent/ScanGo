@@ -328,12 +328,12 @@
     }
     /* "✕ AGOTADO HOY" y el precio "Agotado": el rojo pleno inline del JS
        se cambia por trazo de tiza roja (vence con important al inline) */
-    body.theme-classic .dish-badge[style*="E53E3E"] {
+    body.theme-classic .dish-badge.badge-soldout {
       background: rgba(229, 62, 62, 0.16) !important;
       color: #F2A0A0 !important;
       border: 1px solid rgba(229, 62, 62, 0.45);
     }
-    body.theme-classic .dish-price span[style*="E53E3E"] { color: #F2A0A0 !important; }
+    body.theme-classic .dish-price .price-soldout { color: #F2A0A0 !important; }
 
     /* ── Especiales del Chef: la "tablita" escrita aparte ──────── */
     body.theme-classic .chef-specials-section {
@@ -696,7 +696,7 @@
     }
     /* Contador "N en carrito": el render lo pinta inline con
        var(--chalk-gold) (maíz sobre tarjeta clara ≈ 2.3:1) → óxido. */
-    body.theme-taqueria .chef-special-card > div[style*="--chalk-gold"] {
+    body.theme-taqueria .chef-special-card > .in-cart-counter {
       color: var(--chalk-gold-ink) !important;
     }
     body.theme-taqueria .chef-special-footer { border-top-color: var(--border-chalk); }
@@ -5146,6 +5146,26 @@
     .badge-veggie { background: rgba(225, 169, 56, 0.16); color: var(--chalk-gold, #E1A938); border: 1px solid rgba(225, 169, 56, 0.4); }
     .badge-celiac { background: rgba(236, 201, 75, 0.2); color: #F6E05E; border: 1px solid rgba(236, 201, 75, 0.4); }
     .badge-star { background: rgba(229, 62, 62, 0.2); color: #FC8181; border: 1px solid rgba(229, 62, 62, 0.4); }
+    /* Variantes que el render antes pintaba inline (menuRender): ahora el
+       JS solo pone la clase y el color vive acá (los temas que rescopen el
+       agotado apuntan a .badge-soldout, no al estilo inline). */
+    .badge-soldout { background: #E53E3E; color: #fff; }
+    .badge-schedule { background: rgba(237, 137, 54, 0.25); color: #F6AD55; border: 1px solid rgba(237, 137, 54, 0.5); }
+    .badge-chef { background: rgba(236, 201, 75, 0.25); color: var(--chalk-gold); border: 1px solid rgba(236, 201, 75, 0.6); font-weight: 700; }
+    .badge-sinlactosa { background: rgba(99, 179, 237, 0.2); color: #63B3ED; border: 1px solid rgba(99, 179, 237, 0.4); }
+    .badge-picante { background: rgba(237, 137, 54, 0.2); color: #ED8936; border: 1px solid rgba(237, 137, 54, 0.4); }
+    .badge-happyhour { background: rgba(225, 169, 56, 0.16); color: var(--chalk-gold, #E1A938); border: 1px solid rgba(225, 169, 56, 0.4); }
+    .badge-gold { background: rgba(236, 201, 75, 0.2); color: var(--chalk-gold); border: 1px solid rgba(236, 201, 75, 0.5); }
+    /* Precio tachado (oferta) y precio agotado: clases, no estilos inline. */
+    .price-original { text-decoration: line-through; opacity: 0.6; font-size: 0.85em; margin-right: 6px; color: var(--chalk-dim); font-weight: normal; }
+    .price-soldout { color: #E53E3E; font-size: 0.85rem; }
+    /* Agotado/no disponible: atenuación y tachado del nombre por clase. */
+    .dish-card.dish-sold { opacity: 0.6; filter: grayscale(0.5); }
+    .dish-name.is-sold { text-decoration: line-through; }
+    .chef-special-card.is-unavailable { opacity: 0.6; }
+    .btn-add.is-disabled { background: #4A5568; cursor: not-allowed; opacity: 0.6; }
+    .chef-special-card .btn-add { width: 34px; height: 34px; font-size: 1.1rem; }
+    .in-cart-counter { font-size: 0.7rem; color: var(--chalk-gold); font-weight: 700; margin-top: 4px; text-align: right; }
     /* F5 "Tendencia honesta": el chip sale SOLO con ventas reales de la semana.
        Usa el acento del tema para no pelear con ninguna paleta (mismo criterio
        que badge-veggie) y el texto va sin relleno brillante saturado. */
@@ -6555,6 +6575,15 @@
     .status-pill.open { background: rgba(225, 169, 56, 0.18); color: #E1A938; border: 1px solid rgba(225, 169, 56, 0.4); }
     .status-pill.closed { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
     .status-pill.order-later { background: rgba(255, 255, 255, 0.08); color: var(--chalk-muted); border: 1px solid var(--border-chalk); }
+    /* Punto de estado: clase, no estilo inline del JS (menuHeader.js). */
+    .status-pill .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+    .status-pill.open .status-dot { background: #E1A938; box-shadow: 0 0 6px #E1A938; }
+    .status-pill.closed .status-dot { background: #E53E3E; }
+    /* Pills de propina del checkout: el estado activo es clase, no inline. */
+    .tip-pill { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border-chalk); background: var(--surface-card, #16201b); color: var(--chalk-muted, #fff); cursor: pointer; font-weight: 700; font-size: 0.78rem; font-family: inherit; }
+    .tip-pill.is-tip-active { background: var(--chalk-gold, #D4A853); color: #101614; border-color: var(--chalk-gold, #D4A853); }
+    /* Mismo pill, otro toggle: las de modo de retiro se marcan con aria-pressed. */
+    .tip-pill[aria-pressed="true"] { background: var(--chalk-gold, #D4A853); color: #101614; border-color: var(--chalk-gold, #D4A853); }
 
     /* 3. Category Navigation Bar (Pills + Quick Buttons) */
     .category-nav-wrapper {
@@ -9897,7 +9926,7 @@ body.theme-nordico .dish-badge {
   padding: 0;
 }
 /* El badge AGOTADO conserva su gravedad roja (informaci�n, no adorno) */
-body.theme-nordico .dish-badge[style*="background:#E53E3E"] {
+body.theme-nordico .dish-badge.badge-soldout {
   background: #E53E3E !important;
   color: #FFFFFF !important;
   border-radius: 6px !important;
@@ -9983,7 +10012,7 @@ body.theme-nordico .summary-row.total-row span.total-amount { color: #121212; }
 body.theme-nordico .total-amount { color: #121212; }
 /* Pill activa de propina: el JS pinta fondo --chalk-gold (tinta en nordico
    con texto literal #101614) → inversa por presencia del estilo inline */
-body.theme-nordico button[data-tip-pill][style*="chalk-gold"] {
+body.theme-nordico button[data-tip-pill].is-tip-active {
   background: #121212 !important;
   color: #FFFFFF !important;
   border-color: #121212 !important;
@@ -10246,7 +10275,7 @@ body.theme-perfu-farmacia .dish-badge {
   padding: 0;
 }
 /* El AGOTADO conserva su gravedad roja (información, no adorno) */
-body.theme-perfu-farmacia .dish-badge[style*="background:#E53E3E"] {
+body.theme-perfu-farmacia .dish-badge.badge-soldout {
   background: #E53E3E !important;
   color: #FFFFFF !important;
   border-radius: 6px !important;
@@ -10314,7 +10343,7 @@ body.theme-perfu-farmacia .summary-row.total-row span.total-amount { color: #1E2
 body.theme-perfu-farmacia .total-amount { color: #1E2D2A; }
 /* Pill activa de propina: el JS pinta bg var(--chalk-gold) + texto literal;
    en la botica (eucalipto) la inversa correcta es texto blanco */
-body.theme-perfu-farmacia button[data-tip-pill][style*="chalk-gold"] {
+body.theme-perfu-farmacia button[data-tip-pill].is-tip-active {
   background: #3D7C68 !important;
   color: #FFFFFF !important;
   border-color: #3D7C68 !important;
@@ -10496,7 +10525,7 @@ body.theme-perfu-noir .dish-badge {
   border-radius: 6px !important;
 }
 /* El AGOTADO conserva su gravedad roja (información, no adorno) */
-body.theme-perfu-noir .dish-badge[style*="background:#E53E3E"] {
+body.theme-perfu-noir .dish-badge.badge-soldout {
   background: #E53E3E !important;
   color: #FFFFFF !important;
 }
@@ -10563,7 +10592,7 @@ body.theme-perfu-noir .summary-row.total-row { color: #F3E9F0; border-color: var
 body.theme-perfu-noir .summary-row.total-row span.total-amount { color: #E2A9BB; }
 body.theme-perfu-noir .total-amount { color: #E2A9BB; }
 /* Pill activa de propina: JS pinta bg var(--chalk-gold) = blush con tinta */
-body.theme-perfu-noir button[data-tip-pill][style*="chalk-gold"] {
+body.theme-perfu-noir button[data-tip-pill].is-tip-active {
   background: #E2A9BB !important;
   color: #180E1A !important;
   border-color: #E2A9BB !important;
@@ -10722,7 +10751,7 @@ body.theme-perfu-oud .dish-badge {
   color: #C5A059 !important;
   font-weight: 500; font-size: 0.7rem; padding: 2px 7px !important; border-radius: 6px !important;
 }
-body.theme-perfu-oud .dish-badge[style*="background:#E53E3E"] {
+body.theme-perfu-oud .dish-badge.badge-soldout {
   background: #E53E3E !important; color: #FFFFFF !important;
 }
 
@@ -10762,7 +10791,7 @@ body.theme-perfu-oud .summary-row.total-row { color: #F3E9F0; border-color: var(
 body.theme-perfu-oud .summary-row.total-row span.total-amount { color: #C5A059; }
 body.theme-perfu-oud .total-amount { color: #C5A059; }
 
-body.theme-perfu-oud button[data-tip-pill][style*="chalk-gold"] {
+body.theme-perfu-oud button[data-tip-pill].is-tip-active {
   background: #C5A059 !important; color: #180E1A !important; border-color: #C5A059 !important;
 }
 body.theme-perfu-oud .dish-note-confirm { background: #C5A059; color: #180E1A; }
@@ -10959,7 +10988,7 @@ body.theme-fuego .dish-badge {
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
-body.theme-fuego .dish-badge[style*="background:#E53E3E"] {
+body.theme-fuego .dish-badge.badge-soldout {
   background: #E53E3E !important;
   color: #FFFFFF !important;
 }
@@ -11026,7 +11055,7 @@ body.theme-fuego .summary-row.total-row { color: #F5EBDD; border-color: var(--bo
 body.theme-fuego .summary-row.total-row span.total-amount { color: #E8853B; }
 body.theme-fuego .total-amount { color: #E8853B; }
 /* Pill activa de propina: JS pinta bg var(--chalk-gold) = ember con tinta */
-body.theme-fuego button[data-tip-pill][style*="chalk-gold"] {
+body.theme-fuego button[data-tip-pill].is-tip-active {
   background: #E8853B !important;
   color: #201812 !important;
   border-color: #E8853B !important;
@@ -11232,7 +11261,7 @@ body.theme-burger .dish-badge {
   letter-spacing: 0.08em;
 }
 /* El AGOTADO pide su gravedad: chip ketchup con blanco (5.4:1) */
-body.theme-burger .dish-badge[style*="background:#E53E3E"] {
+body.theme-burger .dish-badge.badge-soldout {
   background: #C0392B !important;
   border: none !important;
   color: #FFFFFF !important;
@@ -11301,7 +11330,7 @@ body.theme-burger .summary-row.total-row { color: #241D15; border-color: #E6DAC6
 body.theme-burger .summary-row.total-row span.total-amount { color: #241D15; }
 body.theme-burger .total-amount { color: #241D15; }
 /* Pill activa de propina: JS pinta bg var(--chalk-gold) = mostaza con tinta */
-body.theme-burger button[data-tip-pill][style*="chalk-gold"] {
+body.theme-burger button[data-tip-pill].is-tip-active {
   background: #E3A81F !important;
   color: #241D15 !important;
   border-color: #E3A81F !important;
@@ -11553,7 +11582,7 @@ body.theme-veggie .dish-badge {
   letter-spacing: 0.07em;
 }
 /* El AGOTADO conserva su gravedad: chip tomate con blanco (4.7:1) */
-body.theme-veggie .dish-badge[style*="background:#E53E3E"] {
+body.theme-veggie .dish-badge.badge-soldout {
   background: #C24E3A !important;
   border: none !important;
   color: #FFFFFF !important;
@@ -11622,7 +11651,7 @@ body.theme-veggie .summary-row.total-row { color: #26332B; border-color: #E4E8DD
 body.theme-veggie .summary-row.total-row span.total-amount { color: #3F6B34; }
 body.theme-veggie .total-amount { color: #3F6B34; }
 /* Pill activa de propina: JS pinta bg var(--chalk-gold) = hoja con blanco */
-body.theme-veggie button[data-tip-pill][style*="chalk-gold"] {
+body.theme-veggie button[data-tip-pill].is-tip-active {
   background: #3F6B34 !important;
   color: #FFFFFF !important;
   border-color: #3F6B34 !important;

@@ -42,40 +42,32 @@ import { LAYOUTS, LAYOUT_IDS, IMAGE_MODES, CLASSIC_THEME_IDS, HELADERIA_THEME_ID
       if (!statusBadge) return;
       // El override manual `forceClosed` del dueño gana siempre: ni el horario
       // configurado lo reabre (feriados e imprevistos sin tocar la franja).
+      // Los colores viven en CSS (.status-pill.open/.closed + .status-dot):
+      // el JS solo cambia clase y texto, nunca pinta estilos inline.
+      statusBadge.style.display = 'inline-flex';
       if (restaurant.forceClosed === true) {
-        statusBadge.style.display = 'inline-flex';
-        statusBadge.style.background = 'rgba(229,62,62,0.15)';
-        statusBadge.style.borderColor = 'rgba(229,62,62,0.4)';
-        statusBadge.style.color = '#FC8181';
-        statusBadge.innerHTML = '<span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#E53E3E; margin-right:6px;"></span> Cerrado por el momento';
+        statusBadge.className = 'status-pill closed';
+        statusBadge.innerHTML = '<span class="status-dot"></span> Cerrado por el momento';
       } else if (restaurant.scheduleEnabled && restaurant.scheduleActiveHours) {
         // Badge con la MISMA regla del checkout (espejo ESM openStatus):
         // rango invertido = ventana nocturna, forceClosed ya se cubrió arriba.
         const st = computeOpenStatus(restaurant, -new Date().getTimezoneOffset());
         // La franja del dueño va ESCAPADA: se inyecta en innerHTML (XSS latente cerrado).
         const hoursText = escapeHtml(restaurant.scheduleActiveHours);
-        statusBadge.style.display = 'inline-flex';
         if (st.open) {
-          statusBadge.style.background = 'rgba(225,169,56,0.15)';
-          statusBadge.style.borderColor = 'rgba(225,169,56,0.4)';
-          statusBadge.style.color = '#E1A938';
+          statusBadge.className = 'status-pill open';
           // Contador de cierre (< 60 min y no apagado por el dueño): dice
           // "Abierto · Cierra en N min" en vez de la franja estática.
           const countdown = getClosingCountdown(restaurant, -new Date().getTimezoneOffset());
           const openText = countdown ? `Abierto · ${countdown.label}` : `Abierto (${hoursText} hs)`;
-          statusBadge.innerHTML = `<span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#E1A938; margin-right:6px; box-shadow:0 0 6px #E1A938;"></span> ${openText}`;
+          statusBadge.innerHTML = `<span class="status-dot"></span> ${openText}`;
         } else {
-          statusBadge.style.background = 'rgba(229,62,62,0.15)';
-          statusBadge.style.borderColor = 'rgba(229,62,62,0.4)';
-          statusBadge.style.color = '#FC8181';
-          statusBadge.innerHTML = `<span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#E53E3E; margin-right:6px;"></span> Cerrado (${hoursText} hs)`;
+          statusBadge.className = 'status-pill closed';
+          statusBadge.innerHTML = `<span class="status-dot"></span> Cerrado (${hoursText} hs)`;
         }
       } else {
-        statusBadge.style.display = 'inline-flex';
-        statusBadge.style.background = 'rgba(225,169,56,0.15)';
-        statusBadge.style.borderColor = 'rgba(225,169,56,0.4)';
-        statusBadge.style.color = '#E1A938';
-        statusBadge.innerHTML = '<span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#E1A938; margin-right:6px; box-shadow:0 0 6px #E1A938;"></span> Abierto para pedidos';
+        statusBadge.className = 'status-pill open';
+        statusBadge.innerHTML = '<span class="status-dot"></span> Abierto para pedidos';
       }
     }
 

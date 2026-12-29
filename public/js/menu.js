@@ -2103,13 +2103,11 @@ Object.defineProperties(window, {
     }
 
     function highlightTipPills() {
+      // El color vive en CSS (.tip-pill / .is-tip-active): acá solo se marca
+      // la activa. En temas de papel claro la tinta hereda el modo del tema.
       document.querySelectorAll('[data-tip-pill]').forEach(pill => {
         const isActive = tipCustom === null && String(pill.getAttribute('data-tip-pill')) === String(tipPercent);
-        pill.style.background = isActive ? 'var(--chalk-gold, #D4A853)' : 'var(--surface-card)';
-        // var() y no literal '#fff': en temas de papel claro (basketball) la
-        // tinta del texto debe heredar el modo del tema, no asumir fondos oscuros.
-        pill.style.color = isActive ? '#101614' : 'var(--chalk-muted, #fff)';
-        pill.style.borderColor = isActive ? 'var(--chalk-gold, #D4A853)' : 'var(--border-chalk)';
+        pill.classList.toggle('is-tip-active', isActive);
       });
     }
 

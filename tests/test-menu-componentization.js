@@ -925,7 +925,7 @@ async function runMenuComponentizationTests() {
   assert.ok(headerModSrc24.includes('Cerrado por el momento'), 'Badge y avisos con copy propio (sin "undefined hs")');
   assert.ok(renderModSrc.includes('Local cerrado por el momento'), 'Carta pausada con mensaje dedicado');
   assert.ok(studioHtmlSrc.includes('id="inputForceClosed"'), 'Studio: toggle de cierre manual');
-  assert.ok(studioSrc.includes('restaurant.forceClosed = forceClosedCheck.checked'), 'Studio: guarda el cierre');
+  assert.ok(studioSrc.includes("key: 'forceClosed'") && studioSrc.includes('collectFields(SF_LATE_C'), 'Studio: guarda el cierre (vía tabla de campos SF_LATE_C)');
   assert.strictEqual(sanitizeBe.sanitizeRestaurantPayload({ forceClosed: true }).forceClosed, true, 'Backend: true pasa');
   assert.strictEqual(sanitizeBe.sanitizeRestaurantPayload({ forceClosed: 'si' }).forceClosed, false, 'Backend: no-booleano → false');
   assert.strictEqual(sanitizeBe.sanitizeRestaurantPayload({}).forceClosed, false, 'Backend: ausente → false');
@@ -1275,9 +1275,9 @@ async function runMenuComponentizationTests() {
   assert.ok(studioHtmlSrc.includes('id="inputShowClosingCountdown"'), 'Studio: toggle del contador de cierre');
   assert.ok(studioHtmlSrc.includes('aria-label="Mostrar contador de cierre en el menú"'), 'Studio: toggle con nombre accesible');
   assert.ok(studioHtmlSrc.includes('id="sliderShowClosingCountdown"'), 'Studio: slider del toggle');
-  assert.ok(studioSrc.includes('restaurant.showClosingCountdown = closingCdCheck.checked !== false'), 'Studio: guarda el flag en updateLiveState');
-  assert.ok(studioSrc.includes('closingCdLoad.checked = restaurant.showClosingCountdown !== false'), 'Studio: load respeta default encendido');
-  assert.ok(studioSrc.includes("el('sliderShowClosingCountdown')"), 'Studio: pinta el slider en save y load');
+  assert.ok(studioSrc.includes("id: 'inputShowClosingCountdown', key: 'showClosingCountdown'") && studioSrc.includes('collectFields(SF_LATE_C'), 'Studio: guarda el flag en updateLiveState (vía tabla SF)');
+  assert.ok(studioSrc.includes("closingCountdown: { id: 'inputShowClosingCountdown', key: 'showClosingCountdown', kind: 'toggle', loadMode: 'notFalse'"), 'Studio: load respeta default encendido (loadMode notFalse)');
+  assert.ok(studioSrc.includes("slider: 'sliderShowClosingCountdown'") && studioSrc.includes('paintToggleSlider'), 'Studio: pinta el slider en save y load (vía motor)');
   // Badge en tiempo real: usa getClosingCountdown, timer de 30 s y visibilitychange.
   const menuHeaderSrc31 = fs.readFileSync(path.join(__dirname, '../public/js/menu/menuHeader.js'), 'utf8');
   assert.ok(menuHeaderSrc31.includes('getClosingCountdown('), 'menuHeader usa getClosingCountdown');

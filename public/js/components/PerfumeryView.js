@@ -276,7 +276,7 @@ export class PerfumeryView {
             <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 4px;">
               <span style="font-size: 0.72rem; color: var(--chalk-gold); font-family: var(--font-mono); text-transform: uppercase; font-weight: 700;">${p.brand}</span>
               ${p.concentration ? `<span class="dish-badge" style="background: rgba(99, 179, 237, 0.2); color: #90CDF4; border: 1px solid rgba(99, 179, 237, 0.4);">${p.concentration}</span>` : ''}
-              <span class="dish-badge" style="background: rgba(236, 201, 75, 0.15); color: var(--chalk-gold);">${p.family}</span>
+              <span class="dish-badge badge-gold">${p.family}</span>
             </div>
             
             <h4 style="font-size: 1.1rem; color: #fff; font-family: var(--font-heading); margin-bottom: 4px;">
