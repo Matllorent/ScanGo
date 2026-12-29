@@ -299,8 +299,8 @@ async function runTests() {
   assert.ok(feManifestSrc.includes('"helado-fiesta"') && feManifestSrc.includes('"cioccolato"'), 'el manifest generado debe aceptar los temas de heladería en validThemes');
   // El botón del asistente se ancla en el flag, no en el rubro: un `false` explícito del
   // dueño apaga el asistente aunque businessType sea 'heladeria'.
-  assert.ok(headerModSrc.includes('const isHeladeria = ctx.getRestaurantData().allowIceCreamWizard === true;'), 'menuHeader.js debe respetar allowIceCreamWizard=false para no mostrar el asistente apagado');
-  assert.ok(!headerModSrc.includes("ctx.getRestaurantData().businessType === 'heladeria' || ctx.getRestaurantData().allowIceCreamWizard"), 'menuHeader.js no debe forzar el asistente por rubro cuando el dueño lo apagó');
+  assert.ok(headerModSrc.includes('const isHeladeria = ctx.restaurantData.allowIceCreamWizard === true;'), 'menuHeader.js debe respetar allowIceCreamWizard=false para no mostrar el asistente apagado');
+  assert.ok(!headerModSrc.includes("ctx.restaurantData.businessType === 'heladeria' || ctx.restaurantData.allowIceCreamWizard"), 'menuHeader.js no debe forzar el asistente por rubro cuando el dueño lo apagó');
   assert.ok(renderSrc.includes('Los Mejores Platos de la Casa'), 'El carrusel superior debe mostrar Los Mejores Platos en las morfologías board');
   // Fase E pulido: overlay por clase condicional y títulos del carrusel traducibles
   assert.ok(renderSrc.includes("dish-has-photo"), 'menuRender.js debe marcar los cards con foto con la clase dish-has-photo');

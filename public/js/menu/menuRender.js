@@ -4,13 +4,11 @@
  * Render de la carta (extraído de menu.js sin cambios de comportamiento:
  * misma lógica, mismas strings, mismo orden). Horarios por plato, chef
  * specials, grilla por categorías y card individual. Todo el estado de
- * menu.js llega por `ctx`:
- * {
- *   getRestaurantData, getSelectedCategory: () => string,
- *   getSelectedDietFilter: () => string, getDishCartQuantity,
- *   getDishModifierGroups, sortWeatherCategories, sortWeatherDishes,
- *   renderDietaryFilters, areMenuOrdersEnabled
- * }
+ * menu.js llega por el snapshot `ctx` (buildMenuSnapshot en menuState.js):
+ * datos como campos { restaurantData, selectedCategory: string,
+ * selectedDietFilter: string } + callbacks { getDishCartQuantity,
+ * getDishModifierGroups, sortWeatherCategories, sortWeatherDishes,
+ * renderDietaryFilters, areMenuOrdersEnabled }
  * Sin imports fuera de public/js. Sin DOM en import (seguro en Node).
  */
 import { escapeHtml } from '../utils/escapeHtmlBrowser.js';
@@ -83,8 +81,8 @@ let weddingItineraryTimer = null; // re-render del timeline en vivo cada 30s
       const carousel = document.getElementById('chefSpecialsCarousel');
       if (!section || !carousel) return;
 
-      const dishes = ctx.getRestaurantData().dishes || [];
-      const layout = (document.body.className.match(/layout-(\S+)/) || [])[1] || ctx.getRestaurantData().layout || 'classic';
+      const dishes = ctx.restaurantData.dishes || [];
+      const layout = (document.body.className.match(/layout-(\S+)/) || [])[1] || ctx.restaurantData.layout || 'classic';
       const isBoardMorph = ['billboard', 'ticker', 'sticker', 'delivery'].includes(layout);
 
       // Chef Specials & Menú del Día (siempre, como hasta ahora)
@@ -134,7 +132,7 @@ let weddingItineraryTimer = null; // re-render del timeline en vivo cada 30s
         if (badgeEl) badgeEl.textContent = t('chefSpecialBadge', '⭐ Especial del Día');
       }
 
-      const currency = ctx.getRestaurantData().currency || '$';
+      const currency = ctx.restaurantData.currency || '$';
       let html = '';
       featured.forEach(d => {
         const inCart = ctx.getDishCartQuantity(d.id);
@@ -213,16 +211,16 @@ let weddingItineraryTimer = null; // re-render del timeline en vivo cada 30s
      */
     function renderWeddingItinerary(ctx) {
       const section = document.getElementById('weddingItinerarySection');
-      if (!section || !ctx.getRestaurantData()) return;
+      if (!section || !ctx.restaurantData) return;
       // Un solo intervalo vivo: se limpia en cada re-render.
       if (weddingItineraryTimer) {
         clearInterval(weddingItineraryTimer);
         weddingItineraryTimer = null;
       }
-      const themeActive = Boolean(resolveEventTheme(ctx.getRestaurantData(), window.location.search))
-        || ctx.getRestaurantData().businessType === 'events';
+      const themeActive = Boolean(resolveEventTheme(ctx.restaurantData, window.location.search))
+        || ctx.restaurantData.businessType === 'events';
       const html = themeActive
-        ? renderWeddingItineraryHTMLMod(ctx.getRestaurantData().weddingItinerary, escapeHtml, new Date())
+        ? renderWeddingItineraryHTMLMod(ctx.restaurantData.weddingItinerary, escapeHtml, new Date())
         : '';
       section.innerHTML = html;
       section.style.display = html ? 'block' : 'none';
@@ -255,22 +253,22 @@ let weddingItineraryTimer = null; // re-render del timeline en vivo cada 30s
      */
     function renderGuestInvite(ctx) {
       const host = document.getElementById('guestInviteHero');
-      if (!host || !ctx.getRestaurantData()) return;
+      if (!host || !ctx.restaurantData) return;
       const { guestName, tableNumber } = parseGuestContext(window.location.search);
-      if (!guestName || !resolveEventTheme(ctx.getRestaurantData(), window.location.search)) {
+      if (!guestName || !resolveEventTheme(ctx.restaurantData, window.location.search)) {
         host.style.display = 'none';
         return;
       }
-      const it = ctx.getRestaurantData().weddingItinerary || {};
+      const it = ctx.restaurantData.weddingItinerary || {};
       const couple = String(it.coupleNames || '').trim();
       const eventDay = String(it.date || '').trim();
       const venue = String(it.venue || '').trim();
-      const label = resolveEventMenuLabel(ctx.getRestaurantData().eventType || 'wedding');
+      const label = resolveEventMenuLabel(ctx.restaurantData.eventType || 'wedding');
       const nameEl = document.getElementById('guestHeroName');
       const titleEl = document.getElementById('guestHeroTitle');
       const metaEl = document.getElementById('guestHeroMeta');
       if (nameEl) nameEl.textContent = guestName;
-      if (titleEl) titleEl.textContent = couple ? `${couple} — ${label}` : (ctx.getRestaurantData().name || label);
+      if (titleEl) titleEl.textContent = couple ? `${couple} — ${label}` : (ctx.restaurantData.name || label);
       if (metaEl) {
         const bits = [];
         if (eventDay) bits.push(`📅 ${eventDay}`);
@@ -297,9 +295,9 @@ let weddingItineraryTimer = null; // re-render del timeline en vivo cada 30s
         btnClear.style.display = searchTerm.length > 0 ? 'block' : 'none';
       }
 
-      const currency = ctx.getRestaurantData().currency || '$';
-      const categories = ctx.sortWeatherCategories(ctx.getRestaurantData().categories || [], ctx.getRestaurantData().dishes || []);
-      const dishes = ctx.getRestaurantData().dishes || [];
+      const currency = ctx.restaurantData.currency || '$';
+      const categories = ctx.sortWeatherCategories(ctx.restaurantData.categories || [], ctx.restaurantData.dishes || []);
+      const dishes = ctx.restaurantData.dishes || [];
 
       if (!dishes.length) {
         container.innerHTML = `
@@ -314,7 +312,7 @@ let weddingItineraryTimer = null; // re-render del timeline en vivo cada 30s
       }
 
       // Check for scheduled menu restriction (o cierre manual del dueño)
-      if (ctx.getRestaurantData().forceClosed === true) {
+      if (ctx.restaurantData.forceClosed === true) {
         container.innerHTML = `
           <div style="text-align:center; padding:40px 20px; background:rgba(236,201,75,0.06); border:1px dashed var(--border-gold); border-radius:12px;">
             <p style="font-size:1.2rem; color:var(--chalk-gold); font-family:var(--font-heading); margin-bottom:8px;">Local cerrado por el momento</p>
@@ -323,13 +321,13 @@ let weddingItineraryTimer = null; // re-render del timeline en vivo cada 30s
         `;
         return;
       }
-      if (ctx.getRestaurantData().scheduleEnabled && ctx.getRestaurantData().scheduleActiveHours) {
-        const st = computeOpenStatus(ctx.getRestaurantData(), -new Date().getTimezoneOffset());
+      if (ctx.restaurantData.scheduleEnabled && ctx.restaurantData.scheduleActiveHours) {
+        const st = computeOpenStatus(ctx.restaurantData, -new Date().getTimezoneOffset());
         if (!st.open) {
           container.innerHTML = `
             <div style="text-align:center; padding:40px 20px; background:rgba(236,201,75,0.06); border:1px dashed var(--border-gold); border-radius:12px;">
               <p style="font-size:1.2rem; color:var(--chalk-gold); font-family:var(--font-heading); margin-bottom:8px;">Carta Fuera de Horario</p>
-              <p style="color:var(--chalk-dim); font-size:0.9rem;">Esta carta está disponible de ${ctx.getRestaurantData().scheduleActiveHours} hs. Por favor consulta con el personal.</p>
+              <p style="color:var(--chalk-dim); font-size:0.9rem;">Esta carta está disponible de ${ctx.restaurantData.scheduleActiveHours} hs. Por favor consulta con el personal.</p>
             </div>
           `;
           return;
@@ -338,20 +336,20 @@ let weddingItineraryTimer = null; // re-render del timeline en vivo cada 30s
 
       // Dietary filter predicate
       const matchesDiet = (d) => {
-        if (ctx.getSelectedDietFilter() === 'ALL') return true;
+        if (ctx.selectedDietFilter === 'ALL') return true;
         if (!d.tags) return false;
-        if (ctx.getSelectedDietFilter() === 'veggie') return d.tags.includes('veggie') || d.tags.includes('vegetariano');
-        if (ctx.getSelectedDietFilter() === 'vegan') return d.tags.includes('vegan') || d.tags.includes('vegano');
-        if (ctx.getSelectedDietFilter() === 'celiac') return d.tags.includes('celiac') || d.tags.includes('singluten');
-        if (ctx.getSelectedDietFilter() === 'sinlactosa') return d.tags.includes('sinlactosa');
-        if (ctx.getSelectedDietFilter() === 'picante') return d.tags.includes('picante');
+        if (ctx.selectedDietFilter === 'veggie') return d.tags.includes('veggie') || d.tags.includes('vegetariano');
+        if (ctx.selectedDietFilter === 'vegan') return d.tags.includes('vegan') || d.tags.includes('vegano');
+        if (ctx.selectedDietFilter === 'celiac') return d.tags.includes('celiac') || d.tags.includes('singluten');
+        if (ctx.selectedDietFilter === 'sinlactosa') return d.tags.includes('sinlactosa');
+        if (ctx.selectedDietFilter === 'picante') return d.tags.includes('picante');
         return true;
       };
 
       let html = '';
 
       // Special Mode: Popular / Featured Dishes
-      if (ctx.getSelectedCategory() === 'POPULAR') {
+      if (ctx.selectedCategory === 'POPULAR') {
         const popularDishes = ctx.sortWeatherDishes(dishes.filter(d => {
           const isStar = d.tags && d.tags.includes('star');
           const matchesSearch = !searchTerm || d.name.toLowerCase().includes(searchTerm) || (d.description && d.description.toLowerCase().includes(searchTerm));
@@ -380,7 +378,7 @@ let weddingItineraryTimer = null; // re-render del timeline en vivo cada 30s
 
       // Standard Mode: Loop through categories
       categories.forEach(cat => {
-        if (ctx.getSelectedCategory() !== 'ALL' && ctx.getSelectedCategory() !== cat.id) return;
+        if (ctx.selectedCategory !== 'ALL' && ctx.selectedCategory !== cat.id) return;
 
         const catDishes = ctx.sortWeatherDishes(dishes.filter(d => {
           const matchesCat = d.categoryId === cat.id;
@@ -401,7 +399,7 @@ let weddingItineraryTimer = null; // re-render del timeline en vivo cada 30s
         // Foto protagonista por categoría (image-hero): una sola imagen
         // editorial arriba de la sección (prefiere la sugerencia del chef) y
         // sin miniaturas por plato. Si la categoría no tiene fotos, se omite.
-        if (ctx.getRestaurantData().imageMode === 'hero') {
+        if (ctx.restaurantData.imageMode === 'hero') {
           const heroDish = catDishes.find(d => d.photoUrl && (d.is_chef_recommended || d.isChefSpecial))
             || catDishes.find(d => d.photoUrl);
           if (heroDish) {
@@ -428,8 +426,8 @@ let weddingItineraryTimer = null; // re-render del timeline en vivo cada 30s
               <button type="button" class="empty-state-btn" data-js-click="clearSearchFilter">✕ Limpiar búsqueda</button>
             </div>
           `;
-        } else if (ctx.getSelectedCategory() !== 'ALL') {
-          const currentCatObj = categories.find(c => c.id === ctx.getSelectedCategory());
+        } else if (ctx.selectedCategory !== 'ALL') {
+          const currentCatObj = categories.find(c => c.id === ctx.selectedCategory);
           const catName = currentCatObj ? currentCatObj.name : 'esta sección';
           container.innerHTML = `
             <div class="empty-state-card">

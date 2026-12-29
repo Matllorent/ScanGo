@@ -921,7 +921,7 @@ async function runMenuComponentizationTests() {
   assert.ok(dishEditorSrc.includes('sin foto'), 'El banner cuenta platos sin imagen');
   // 24.5 Cierre manual forceClosed: badge + carta + submit + pago + backend.
   const renderModSrc = fs.readFileSync(path.join(__dirname, '../public/js/menu/menuRender.js'), 'utf8');
-  assert.ok(renderModSrc.includes('ctx.getRestaurantData().forceClosed === true'), 'menuRender.js respeta el cierre manual');
+  assert.ok(renderModSrc.includes('ctx.restaurantData.forceClosed === true'), 'menuRender.js respeta el cierre manual');
   assert.ok(headerModSrc24.includes('Cerrado por el momento'), 'Badge y avisos con copy propio (sin "undefined hs")');
   assert.ok(renderModSrc.includes('Local cerrado por el momento'), 'Carta pausada con mensaje dedicado');
   assert.ok(studioHtmlSrc.includes('id="inputForceClosed"'), 'Studio: toggle de cierre manual');
@@ -1288,11 +1288,23 @@ async function runMenuComponentizationTests() {
   assert.ok(menuHeaderSrc31.includes('if (badgeRefreshTimer) clearInterval(badgeRefreshTimer)'), 'limpia el timer anterior (sin duplicar)');
   assert.ok(menuHeaderSrc31.includes('Abierto · '), 'badge muestra "Abierto · Cierra en N min"');
   assert.ok(
-    /escapeHtml\(\s*(?:ctx\.getRestaurantData\(\)|restaurant)\.scheduleActiveHours\s*\)/.test(menuHeaderSrc31),
+    /escapeHtml\(\s*(?:ctx\.restaurantData|restaurant)\.scheduleActiveHours\s*\)/.test(menuHeaderSrc31),
     'la franja del dueño se escapa antes de innerHTML (XSS latente cerrado)'
   );
   // Cero handlers inline en los archivos tocados (requisito CSP duro).
   assert.ok(!/on[a-z]+=["']/.test(menuHeaderSrc31), 'menuHeader.js sin on*=');
+  // Candidato 4 (snapshot único): cero getters de datos en los submódulos y
+  // una sola construcción del snapshot en menu.js (buildMenuSnapshot).
+  {
+    const snapModules = ['menuHeader.js', 'menuRender.js', 'orderSubmit.js', 'orderTracking.js', 'cartUpsell.js'];
+    for (const mf of snapModules) {
+      const src = fs.readFileSync(path.join(__dirname, '../public/js/menu', mf), 'utf8');
+      assert.ok(!/ctx\.get(RestaurantData|Cart|SelectedCategory|SelectedDietFilter|DeliveryFee|AppliedCoupon|Tip|PickupScheduledFor)\(\)/.test(src), `${mf} no usa getters de datos (snapshot por campos)`);
+    }
+    const menuJsSrc = fs.readFileSync(path.join(__dirname, '../public/js/menu.js'), 'utf8');
+    assert.ok(menuJsSrc.includes('buildMenuSnapshot({') && menuJsSrc.includes('function menuSnapshot()'), 'menu.js construye el snapshot en un solo lugar');
+    assert.ok(!menuJsSrc.includes('const trackingCtx') && !menuJsSrc.includes('const renderCtx') && !menuJsSrc.includes('const upsellCtx'), 'menu.js sin ctx ad-hoc (tracking/render/upsell murieron)');
+  }
   assert.ok(!/ on[a-z]+="/.test(studioHtmlSrc.slice(studioHtmlSrc.indexOf('id="inputShowClosingCountdown"') - 800, studioHtmlSrc.indexOf('id="inputShowClosingCountdown"'))), 'bloque del toggle sin on*=');
   console.log('✓ Contador de cierre: flag del dueño, payload demo+real, badge en vivo (30 s + visibilitychange) y toggle del Studio');
 

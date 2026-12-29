@@ -3,14 +3,11 @@
  * ─────────────────────────────────────────────────────────────────────────────
  * Seguimiento del pedido + engagement post-pedido (extraído de menu.js sin
  * cambios de comportamiento: misma lógica, mismas strings, mismo orden).
- * Todo lo que tocaba estado del módulo menu.js llega por `ctx`:
- * {
- *   getRestaurantData: () => restaurantData,
- *   getSlug: () => slug,
- *   selectCategory: (id) => void,
- *   openReviewModal: () => void,
- *   showToast: (msg) => void
- * }
+ * Todo lo que tocaba estado del módulo menu.js llega por el snapshot `ctx`
+ * (buildMenuSnapshot en menuState.js): dato como campo
+ * { restaurantData } + callbacks { getSlug: () => slug,
+ * selectCategory: (id) => void, openReviewModal: () => void,
+ * showToast: (msg) => void }
  * Sin imports fuera de public/js. Sin DOM en import (seguro en Node).
  * ─────────────────────────────────────────────────────────────────────────────
  */
@@ -260,7 +257,7 @@ function renderOrderTracking(data, ctx) {
   // conversión para pedir la reseña. Solo si el dueño configuró su link
   // de Google (si no, el Studio lo empuja a configurarlo).
   let nudgeHtml = '';
-  const restaurantData = ctx && typeof ctx.getRestaurantData === 'function' ? ctx.getRestaurantData() : null;
+  const restaurantData = ctx ? ctx.restaurantData || null : null;
   if (status === 'delivered' && restaurantData && restaurantData.googleReview) {
     const activeToken = getActiveOrder()?.token;
     if (activeToken && !wasReviewNudged(activeToken)) {
@@ -371,7 +368,7 @@ function forgetOrderTracking() {
 }
 
 function reopenOrderWhatsApp(ctx) {
-  const restaurantData = ctx && typeof ctx.getRestaurantData === 'function' ? ctx.getRestaurantData() : null;
+  const restaurantData = ctx ? ctx.restaurantData || null : null;
   const rawPhone = String((restaurantData && restaurantData.phone) || '').replace(/[^0-9]/g, '');
   if (!rawPhone) return;
   const active = getActiveOrder();
@@ -414,7 +411,7 @@ function initOrderTracking(ctx) {
 
   if (urlToken) {
     const getSlug = ctx && typeof ctx.getSlug === 'function' ? ctx.getSlug : () => '';
-    const restaurantData = ctx && typeof ctx.getRestaurantData === 'function' ? ctx.getRestaurantData() : null;
+    const restaurantData = ctx ? ctx.restaurantData || null : null;
     saveOrderTracking({
       token: urlToken,
       slug: getSlug(),
@@ -469,7 +466,7 @@ function markBillNudgedToday() {
 }
 function scheduleBillNudge(type, ctx) {
   try {
-    const restaurantData = ctx && typeof ctx.getRestaurantData === 'function' ? ctx.getRestaurantData() : null;
+    const restaurantData = ctx ? ctx.restaurantData || null : null;
     let lastDay = null;
     let storageOk = true;
     try {
@@ -497,7 +494,7 @@ function scheduleBillNudge(type, ctx) {
 let dishLinkConsumed = false;
 function maybeOpenDishDeepLink(ctx) {
   if (dishLinkConsumed) return;
-  const restaurantData = ctx && typeof ctx.getRestaurantData === 'function' ? ctx.getRestaurantData() : null;
+  const restaurantData = ctx ? ctx.restaurantData || null : null;
   if (!restaurantData) return;
   let params = null;
   try {
@@ -525,7 +522,7 @@ function maybeOpenDishDeepLink(ctx) {
 let reviewLinkConsumed = false;
 function maybeOpenReviewFromLink(ctx) {
   if (reviewLinkConsumed) return;
-  const restaurantData = ctx && typeof ctx.getRestaurantData === 'function' ? ctx.getRestaurantData() : null;
+  const restaurantData = ctx ? ctx.restaurantData || null : null;
   if (!restaurantData) return;
   let params = null;
   try {

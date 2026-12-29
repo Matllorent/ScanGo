@@ -4,22 +4,20 @@
  * Envío del pedido (extraído de menu.js sin cambios de comportamiento: misma
  * lógica, mismas strings, mismo orden). Cotiza contra /api/orders/quote,
  * arma el mensaje de WhatsApp, registra el pedido para tracking y abre wa.me.
- * Todo el estado de menu.js llega por `ctx`:
- * {
- *   getCart, getRestaurantData, isRestaurantOpenNow, getCustomerPhone,
- *   toOrderItemPayload, getCaptchaToken, getDeliveryFee: () => number,
- *   getAppliedCoupon: () => object|null, getTip: () => { percent, custom },
- *   getPickupScheduledFor: () => string,  // franja programada ('' = inmediato)
- *   saveOrderTracking, showOrderTrackingFab, getSlug, trackPublicEvent,
- *   saveReorderSnapshot: (items) => void   // #5 "Pedir de nuevo"
- * }
+ * Todo el estado de menu.js llega por el snapshot `ctx` (buildMenuSnapshot
+ * en menuState.js): datos como campos { cart, restaurantData,
+ * deliveryFee: number, appliedCoupon: object|null,
+ * tip: { percent, custom }, pickupScheduledFor: string } + callbacks
+ * { isRestaurantOpenNow, getCustomerPhone, toOrderItemPayload,
+ *   getCaptchaToken, saveOrderTracking, showOrderTrackingFab, getSlug,
+ *   trackPublicEvent, saveReorderSnapshot: (items) => void }  // #5
  * Sin imports fuera de public/js. Sin DOM en import (seguro en Node).
  */
 import { computeTipAmount } from './tipCalculator.js';
 
 
     async function submitWhatsAppOrder(ctx) {
-      const items = Object.values(ctx.getCart());
+      const items = Object.values(ctx.cart);
       if (!items.length) {
         alert('Por favor agrega platos a tu pedido primero.');
         return;
@@ -29,10 +27,10 @@ import { computeTipAmount } from './tipCalculator.js';
       // Takeaway Programado (73ª): con una franja de retiro PROGRAMADA sí se
       // puede pedir con el local cerrado (el backend valida el slot; el alta
       // es la autoridad). Sin franja → comportamiento actual intacto.
-      if (!ctx.isRestaurantOpenNow() && !ctx.getPickupScheduledFor()) {
-        alert(ctx.getRestaurantData().forceClosed === true
+      if (!ctx.isRestaurantOpenNow() && !ctx.pickupScheduledFor) {
+        alert(ctx.restaurantData.forceClosed === true
           ? 'El local está cerrado por el momento. Volvé a consultar en unos minutos.'
-          : `El local está cerrado ahora (${ctx.getRestaurantData().scheduleActiveHours} hs). Volvé en horario de atención.`);
+          : `El local está cerrado ahora (${ctx.restaurantData.scheduleActiveHours} hs). Volvé en horario de atención.`);
         return;
       }
 
@@ -52,7 +50,7 @@ import { computeTipAmount } from './tipCalculator.js';
         const customerName = document.getElementById('orderCustomerName').value.trim() || 'Cliente';
         const notes = document.getElementById('orderNotes').value.trim();
         const payment = document.getElementById('orderPayment').value;
-        const currency = ctx.getRestaurantData().currency || '$';
+        const currency = ctx.restaurantData.currency || '$';
         const zoneSelect = document.getElementById('deliveryZoneSelect');
         const tableNumber = document.getElementById('orderTable').value.trim() || '1';
         const address = document.getElementById('orderAddress').value.trim();
@@ -60,12 +58,12 @@ import { computeTipAmount } from './tipCalculator.js';
         // Takeaway Programado (73ª): franja de retiro elegida en el checkout
         // ('' = lo antes posible). El server la re-verifica SIEMPRE (la grilla
         // puede haber cambiado); el valor del client nunca es la autoridad.
-        const scheduledFor = ctx.getPickupScheduledFor();
+        const scheduledFor = ctx.pickupScheduledFor;
         const quoteResponse = await fetch('/api/orders/quote', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            restaurantId: ctx.getRestaurantData().id,
+            restaurantId: ctx.restaurantData.id,
             tableNumber,
             customerName,
             customerPhone: ctx.getCustomerPhone(),
@@ -122,19 +120,19 @@ import { computeTipAmount } from './tipCalculator.js';
           }
         }
         const subtotal = quote.amount;
-        const currentDelivery = mode === 'DELIVERY' ? ctx.getDeliveryFee() : 0;
-        const currentDiscount = ctx.getAppliedCoupon()?.type === 'percent'
-          ? Math.round(subtotal * (ctx.getAppliedCoupon().value / 100) * 100) / 100
-          : (ctx.getAppliedCoupon()?.type === 'free_delivery' && mode === 'DELIVERY' ? currentDelivery : 0);
+        const currentDelivery = mode === 'DELIVERY' ? ctx.deliveryFee : 0;
+        const currentDiscount = ctx.appliedCoupon?.type === 'percent'
+          ? Math.round(subtotal * (ctx.appliedCoupon.value / 100) * 100) / 100
+          : (ctx.appliedCoupon?.type === 'free_delivery' && mode === 'DELIVERY' ? currentDelivery : 0);
         const total = Math.max(0, subtotal + currentDelivery - currentDiscount);
         // Propina opcional elegida por el comensal (base = subtotal de platos).
-        const { percent: tipPercent, custom: tipCustom } = ctx.getTip();
+        const { percent: tipPercent, custom: tipCustom } = ctx.tip;
         const tipAmount = computeTipAmount(subtotal, tipPercent, tipCustom);
         const grandTotal = total + tipAmount;
 
         let msg = isGroupOrder
-          ? `👥 *PEDIDO GRUPAL COLABORATIVO - ${ctx.getRestaurantData().name.toUpperCase()}*\n`
-          : `📋 *NUEVO PEDIDO - ${ctx.getRestaurantData().name.toUpperCase()}*\n`;
+          ? `👥 *PEDIDO GRUPAL COLABORATIVO - ${ctx.restaurantData.name.toUpperCase()}*\n`
+          : `📋 *NUEVO PEDIDO - ${ctx.restaurantData.name.toUpperCase()}*\n`;
         msg += `👤 *Cliente:* ${customerName}\n`;
         const customerPhoneForMsg = ctx.getCustomerPhone();
         if (customerPhoneForMsg) msg += `📱 *Teléfono:* ${customerPhoneForMsg}\n`;
@@ -191,13 +189,13 @@ import { computeTipAmount } from './tipCalculator.js';
 
         if (notes) msg += `\n📝 *Aclaraciones:* ${notes}\n`;
         msg += `\n💵 *Subtotal:* ${currency} ${subtotal.toFixed(2)}\n`;
-        if (ctx.getAppliedCoupon() && currentDiscount > 0) msg += `🎟️ *Descuento Cupón (${ctx.getAppliedCoupon().code}):* -${currency} ${currentDiscount.toFixed(2)}\n`;
-        if (mode === 'DELIVERY' && ctx.getDeliveryFee() > 0) msg += `🛵 *Envío:* ${currency} ${ctx.getDeliveryFee()}\n`;
+        if (ctx.appliedCoupon && currentDiscount > 0) msg += `🎟️ *Descuento Cupón (${ctx.appliedCoupon.code}):* -${currency} ${currentDiscount.toFixed(2)}\n`;
+        if (mode === 'DELIVERY' && ctx.deliveryFee > 0) msg += `🛵 *Envío:* ${currency} ${ctx.deliveryFee}\n`;
         if (tipAmount > 0) msg += `🙌 *Propina:* ${currency} ${tipAmount.toFixed(2)}\n`;
         msg += `💰 *TOTAL A PAGAR:* ${currency} ${grandTotal.toFixed(2)}\n`;
         msg += `💳 *Método de Pago Seleccionado:* [${payment.toUpperCase()}]\n`;
         if (payment.includes('Transferencia')) msg += `ℹ️ _Se adjuntará el comprobante de transferencia por este chat._\n`;
-        if (ctx.getRestaurantData().paymentLink) msg += `🔗 _Link de Pago:_ ${ctx.getRestaurantData().paymentLink}\n`;
+        if (ctx.restaurantData.paymentLink) msg += `🔗 _Link de Pago:_ ${ctx.restaurantData.paymentLink}\n`;
         msg += `\n_Enviado desde ScanGo (Menú Digital)_`;
 
         // Registrar pedido en backend y guardar el token de seguimiento:
@@ -209,7 +207,7 @@ import { computeTipAmount } from './tipCalculator.js';
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            restaurantId: ctx.getRestaurantData().id,
+            restaurantId: ctx.restaurantData.id,
             tableNumber,
             customerName,
             customerPhone: ctx.getCustomerPhone(),
@@ -218,7 +216,7 @@ import { computeTipAmount } from './tipCalculator.js';
             currency,
             notes,
             isGroupOrder,
-            coupon: ctx.getAppliedCoupon(),
+            coupon: ctx.appliedCoupon,
             tipAmount,
             captchaToken: captchaToken || undefined,
             utcOffsetMinutes: -new Date().getTimezoneOffset(),
@@ -246,7 +244,7 @@ import { computeTipAmount } from './tipCalculator.js';
               ctx.saveOrderTracking({
                 token: trackingToken,
                 slug: ctx.getSlug(),
-                restaurantName: ctx.getRestaurantData().name || '',
+                restaurantName: ctx.restaurantData.name || '',
                 tableNumber,
                 createdAt: Date.now()
               });
@@ -270,7 +268,7 @@ import { computeTipAmount } from './tipCalculator.js';
           window.groupCartManagerInstance.clearTableCart();
         }
 
-        const rawPhone = (ctx.getRestaurantData().phone || '').replace(/[^0-9]/g, '');
+        const rawPhone = (ctx.restaurantData.phone || '').replace(/[^0-9]/g, '');
         const waUrl = `https://wa.me/${rawPhone}?text=${encodeURIComponent(msg)}`;
         if (popup) popup.location = waUrl;
         else window.location.assign(waUrl);

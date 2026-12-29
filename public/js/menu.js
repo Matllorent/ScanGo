@@ -73,6 +73,7 @@ import {
   detectCrossSellOpportunity as detectCrossSellOpportunityMod,
   renderCrossSellSection as renderCrossSellSectionMod
 } from './menu/cartUpsell.js';
+import { buildMenuSnapshot } from './menu/menuState.js';
 import { submitWhatsAppOrder as submitWhatsAppOrderMod } from './menu/orderSubmit.js';
 import { renderHeader as renderHeaderMod } from './menu/menuHeader.js';
 import {
@@ -559,7 +560,7 @@ Object.defineProperties(window, {
       window.open(`https://wa.me/${restaurantData.phone}?text=${msg}`, '_blank');
       closeWaiterModal();
       // 🧾 Nudge al pedir la cuenta (lógica en orderTracking.js).
-      scheduleBillNudgeMod(type, trackingCtx);
+      scheduleBillNudgeMod(type, menuSnapshot());
     }
 
     // (nudge de cuenta: scheduleBillNudge en orderTracking.js)
@@ -682,28 +683,68 @@ Object.defineProperties(window, {
       updatePickupScheduleBox();
     }
 
+    // ── Snapshot único para submódulos (única construcción de ctx) ─────────
+    // El estado vivo sigue en este scope; cada llamada a un submódulo recibe
+    // un snapshot fresco (buildMenuSnapshot en menu/menuState.js). Antes
+    // había 5 ctx ad-hoc (trackingCtx, renderCtx, upsellCtx + 2 inline).
+    function menuSnapshot() {
+      return buildMenuSnapshot({
+        restaurantData,
+        cart,
+        selectedCategory,
+        selectedDietFilter,
+        deliveryFee,
+        appliedCoupon,
+        tipPercent,
+        tipCustom,
+        pickupScheduledFor: getPickupScheduledFor(),
+        getSlug,
+        selectCategory,
+        openReviewModal: () => openSmartReviewModal(),
+        showToast,
+        renderWeddingItinerary,
+        renderGuestInvite,
+        areMenuOrdersEnabled,
+        updateTableServiceUI,
+        getDishCartQuantity,
+        getDishModifierGroups,
+        sortWeatherCategories,
+        sortWeatherDishes,
+        renderDietaryFilters,
+        isRestaurantOpenNow,
+        getCustomerPhone,
+        toOrderItemPayload,
+        getCaptchaToken,
+        saveOrderTracking,
+        showOrderTrackingFab,
+        // orderSubmit llama con (items); el módulo guarda por slug del local.
+        saveReorderSnapshot: (items) => saveReorderSnapshot(getSlug(), items),
+        trackPublicEvent,
+        getActiveWeatherContext,
+        isMozoVirtualEnabled,
+        addDishToCart,
+        updateCartUI,
+        renderDishes,
+        renderCartModalList,
+        formatMenuPrice
+      });
+    }
+
     // ── Seguimiento del pedido + nudges (lógica en orderTracking.js) ──────
     // menu.js conserva wrappers del MISMO nombre (contratos window/binder
     // intactos); el estado vive en el módulo.
-    const trackingCtx = {
-      getRestaurantData: () => restaurantData,
-      getSlug,
-      selectCategory,
-      openReviewModal: () => openSmartReviewModal(),
-      showToast
-    };
     function saveOrderTracking(entry) { return saveOrderTrackingMod(entry); }
     function showOrderTrackingFab() { return showOrderTrackingFabMod(); }
-    function initOrderTracking() { return initOrderTrackingMod(trackingCtx); }
-    function openOrderTracking() { return openOrderTrackingMod(trackingCtx); }
+    function initOrderTracking() { return initOrderTrackingMod(menuSnapshot()); }
+    function openOrderTracking() { return openOrderTrackingMod(menuSnapshot()); }
     function closeOrderTracking() { return closeOrderTrackingMod(); }
-    function refreshOrderTracking() { return refreshOrderTrackingMod(trackingCtx); }
-    function openReviewNudge() { return openReviewNudgeMod(trackingCtx); }
-    function selectTrackedOrder(token) { return selectTrackedOrderMod(token, trackingCtx); }
+    function refreshOrderTracking() { return refreshOrderTrackingMod(menuSnapshot()); }
+    function openReviewNudge() { return openReviewNudgeMod(menuSnapshot()); }
+    function selectTrackedOrder(token) { return selectTrackedOrderMod(token, menuSnapshot()); }
     function forgetOrderTracking() { return forgetOrderTrackingMod(); }
-    function reopenOrderWhatsApp() { return reopenOrderWhatsAppMod(trackingCtx); }
-    function maybeOpenDishDeepLink() { return maybeOpenDishDeepLinkMod(trackingCtx); }
-    function maybeOpenReviewFromLink() { return maybeOpenReviewFromLinkMod(trackingCtx); }
+    function reopenOrderWhatsApp() { return reopenOrderWhatsAppMod(menuSnapshot()); }
+    function maybeOpenDishDeepLink() { return maybeOpenDishDeepLinkMod(menuSnapshot()); }
+    function maybeOpenReviewFromLink() { return maybeOpenReviewFromLinkMod(menuSnapshot()); }
     function flashDishCard(dishId, deps) { return flashDishCardMod(dishId, { selectCategory, ...(deps || {}) }); }
 
     // ── #5 "Pedir de nuevo" (lógica de snapshot/plan en reorder.js) ────────
@@ -867,13 +908,7 @@ Object.defineProperties(window, {
     }
 
     function renderHeader() {
-      return renderHeaderMod({
-        getRestaurantData: () => restaurantData,
-        renderWeddingItinerary,
-        renderGuestInvite,
-        areMenuOrdersEnabled,
-        updateTableServiceUI
-      });
+      return renderHeaderMod(menuSnapshot());
     }
 
     function getActiveWeatherContext() {
@@ -1038,25 +1073,14 @@ Object.defineProperties(window, {
       renderDishes();
     }
 
-    // Render de la carta: lógica en menu/menuRender.js con ctx explícito;
+    // Render de la carta: lógica en menu/menuRender.js con snapshot explícito;
     // acá quedan wrappers del mismo nombre (renders internos, tests y binder).
-    const renderCtx = {
-      getRestaurantData: () => restaurantData,
-      getSelectedCategory: () => selectedCategory,
-      getSelectedDietFilter: () => selectedDietFilter,
-      getDishCartQuantity,
-      getDishModifierGroups,
-      sortWeatherCategories,
-      sortWeatherDishes,
-      renderDietaryFilters,
-      areMenuOrdersEnabled
-    };
     function getDishScheduleStatus(d) { return getDishScheduleStatusMod(d); }
-    function renderChefSpecials() { return renderChefSpecialsMod(renderCtx); }
-    function renderDishes() { return renderDishesMod(renderCtx); }
-    function renderSingleDishCard(d, currency) { return renderSingleDishCardMod(renderCtx, d, currency); }
-    function renderGuestInvite() { return renderGuestInviteMod(renderCtx); }
-    function renderWeddingItinerary() { return renderWeddingItineraryMod(renderCtx); }
+    function renderChefSpecials() { return renderChefSpecialsMod(menuSnapshot()); }
+    function renderDishes() { return renderDishesMod(menuSnapshot()); }
+    function renderSingleDishCard(d, currency) { return renderSingleDishCardMod(menuSnapshot(), d, currency); }
+    function renderGuestInvite() { return renderGuestInviteMod(menuSnapshot()); }
+    function renderWeddingItinerary() { return renderWeddingItineraryMod(menuSnapshot()); }
 
     function filterDishes() {
       renderDishes();
@@ -1936,7 +1960,7 @@ Object.defineProperties(window, {
 
     // ── Seguimiento del pedido + nudges ────────────────────────────────────
     // Extraído a orderTracking.js (módulo; menu.js conserva wrappers del mismo
-    // nombre). Ver trackingCtx + wrappers junto a notifyMenuReady.
+    // nombre). Ver menuSnapshot() + wrappers junto a notifyMenuReady.
 
     // (render + polling + modales + init: ver orderTracking.js)
 
@@ -2184,22 +2208,7 @@ Object.defineProperties(window, {
       return payload;
     }
     async function submitWhatsAppOrder() {
-      return submitWhatsAppOrderMod({
-        getCart: () => cart,
-        getRestaurantData: () => restaurantData,
-        isRestaurantOpenNow,
-        getCustomerPhone,
-        toOrderItemPayload,
-        getCaptchaToken,
-        getDeliveryFee: () => deliveryFee,
-        getAppliedCoupon: () => appliedCoupon,
-        getTip: () => ({ percent: tipPercent, custom: tipCustom }),
-        getPickupScheduledFor,
-        saveOrderTracking,
-        showOrderTrackingFab,
-        getSlug,
-        trackPublicEvent
-      });
+      return submitWhatsAppOrderMod(menuSnapshot());
     }
 
     // =========================================================================
@@ -2217,27 +2226,15 @@ Object.defineProperties(window, {
       handleMozoVirtualToggleMod(checked, renderUpsellSuggestions);
     }
 
-    // Mozo Virtual + cross-selling: lógica en menu/cartUpsell.js con ctx
+    // Mozo Virtual + cross-selling: lógica en menu/cartUpsell.js con snapshot
     // explícito; acá quedan wrappers del mismo nombre (binder window, tests
     // de presencia y handleMozoVirtualToggle intactos).
-    const upsellCtx = {
-      getCart: () => cart,
-      getRestaurantData: () => restaurantData,
-      getActiveWeatherContext,
-      isMozoVirtualEnabled,
-      areMenuOrdersEnabled,
-      addDishToCart,
-      updateCartUI,
-      renderDishes,
-      renderCartModalList,
-      formatMenuPrice
-    };
-    function analyzeCartContextForUpsell() { return analyzeCartContextForUpsellMod(upsellCtx); }
-    function getUpsellCandidates() { return getUpsellCandidatesMod(upsellCtx); }
-    function renderUpsellSuggestions() { return renderUpsellSuggestionsMod(upsellCtx); }
-    function quickAddUpsellItem(dishId, btnEl) { return quickAddUpsellItemMod(upsellCtx, dishId, btnEl); }
+    function analyzeCartContextForUpsell() { return analyzeCartContextForUpsellMod(menuSnapshot()); }
+    function getUpsellCandidates() { return getUpsellCandidatesMod(menuSnapshot()); }
+    function renderUpsellSuggestions() { return renderUpsellSuggestionsMod(menuSnapshot()); }
+    function quickAddUpsellItem(dishId, btnEl) { return quickAddUpsellItemMod(menuSnapshot(), dishId, btnEl); }
     function detectCrossSellOpportunity(cartItems) { return detectCrossSellOpportunityMod(cartItems, restaurantData); }
-    function renderCrossSellSection() { return renderCrossSellSectionMod(upsellCtx); }
+    function renderCrossSellSection() { return renderCrossSellSectionMod(menuSnapshot()); }
 
     // =========================================================================
     // MERCADO PAGO CHECKOUT PRO: PAYMENT METHOD HANDLER
