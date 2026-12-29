@@ -493,7 +493,7 @@ async function runTests() {
   assert.ok(/conic-gradient\(#C0392B 25%, #E3A81F 0 50%, #C0392B 0 75%, #E3A81F 0\)/.test(menuCss) && /body\.theme-burger \.category-title::after/.test(menuCss), 'burger: firma = franja de cuadros ketchup-mostaza (conic checkerboard)');
   assert.ok(/body\.theme-burger \.btn-add\s*\{[^}]*background:\s*#241D15/.test(menuCss) && /body\.theme-burger \.btn-add\s*\{[^}]*color:\s*#E3A81F/.test(menuCss) && /body\.theme-burger \.btn-add:hover\s*\{[^}]*background:\s*#C0392B/.test(menuCss), 'burger: botón + tinta con mostaza, hover ketchup');
   assert.ok(/body\.theme-burger \.dish-badge\.badge-soldout\s*\{[^}]*background:\s*#C0392B !important/.test(menuCss), 'burger: AGOTADO queda en chip ketchup con blanco (información, no adorno)');
-  assert.ok(/body\.theme-burger \.menu-header\s*\{[^}]*--chalk-white:\s*#241D15/.test(menuCss) && /body\.theme-burger\.has-hero-banner \.menu-header/.test(menuCss), 'burger: header re-scopeado a tinta + scrim kraft con portada');
+  assert.ok(/body\.theme-burger\s*\{[^}]*--header-ink:\s*#241D15/.test(menuCss) && /body\.theme-burger\s*\{[^}]*--header-bg-hero:\s*linear-gradient\(180deg, rgba\(243, 236, 224, 0\.92\)/.test(menuCss) && /background:\s*var\(--header-bg, #101614\)/.test(menuCss), 'burger: header por variables --header-* (tinta + scrim kraft con portada, consumidas por la base)');
 
   // VEGGIE — avena + hoja, morfología brote (teardrop rotado)
   assert.ok(/body\.theme-veggie\s*\{[^}]*--bg-chalkboard:\s*#F7F5EC/.test(menuCss) && /body\.theme-veggie\s*\{[^}]*--chalk-gold:\s*#3F6B34/.test(menuCss), 'veggie: avena #F7F5EC + hoja #3F6B34 como acento (--chalk-gold)');

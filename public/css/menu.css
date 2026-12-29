@@ -4712,14 +4712,13 @@
 
     /* Chalkboard Frame & Header */
     .menu-header {
-      background: #101614;
-      /* El header es SIEMPRE oscuro. Re-scopeamos las tintas de texto a valores
-         claros para que sus controles (Información, estado, barra de meta) sean
-         legibles incluso en los temas claros, donde --chalk-white/--chalk-dim
-         se redefinen a tinta oscura sobre fondo marfil. */
-      --chalk-white: #FAFDFB;
-      --chalk-muted: #CBD5E0;
-      --chalk-dim: #B7A99E;
+      /* Fondo y tintas por variables del tema (--header-*): el default es el
+         header oscuro histórico; un tema claro define sus variables en su
+         bloque y no necesita regla .menu-header propia. */
+      background: var(--header-bg, #101614);
+      --chalk-white: var(--header-ink, #FAFDFB);
+      --chalk-muted: var(--header-muted, #CBD5E0);
+      --chalk-dim: var(--header-dim, #B7A99E);
       border-bottom: 2px solid var(--border-gold);
       padding: 18px 12px 16px 12px;
       text-align: center;
@@ -6996,12 +6995,7 @@
       border-radius: 0 0 24px 24px;
       backdrop-filter: blur(16px) saturate(130%);
       -webkit-backdrop-filter: blur(16px) saturate(130%);
-      background: linear-gradient(
-        180deg,
-        rgba(0, 0, 0, 0.25) 0%,
-        rgba(0, 0, 0, 0.12) 45%,
-        transparent 100%
-      );
+      background: var(--header-bg-hero, linear-gradient(180deg, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.12) 45%, transparent 100%));
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-top: none;
       padding-top: 52px;
@@ -9782,6 +9776,10 @@
 /* ---- Paleta (todos los layouts) ---- */
 body.theme-nordico {
   --bg-chalkboard: #F8F8F6;
+  --header-bg: #F8F8F6;
+  --header-bg-hero: linear-gradient(180deg, rgba(248, 248, 246, 0.92) 0%, rgba(248, 248, 246, 0.96) 100%);
+  --header-ink: #121212;
+  --header-dim: #6E6E6E;
   --surface-card: #FFFFFF;
   --surface-card-hover: #FDFDFB;
   --chalk-white: #121212;              /* la tinta ES el texto del tema claro */
@@ -9800,17 +9798,10 @@ body.theme-nordico {
 }
 /* El men�-container deja ver el off-white del body (transparente!) */
 body.theme-nordico .menu-container { background: #F8F8F6; box-shadow: none; }
-/* El header base asume fondo oscuro; el claro re-scopes a tinta */
-body.theme-nordico .menu-header { --chalk-white: #121212; --chalk-dim: #6E6E6E; }
-
+/* Header vía variables --header-* del bloque del tema (base las consume). */
 /* ---- Cabecera de tienda: nombre grande, slogan en tinta suave ---- */
 body.theme-nordico .restaurant-title { color: #121212; }
 body.theme-nordico .restaurant-slogan { color: #6E6E6E; }
-body.theme-nordico .menu-header { background: #F8F8F6; }
-/* Con portada: scrim claro para que la tinta se mantenga legible */
-body.theme-nordico.has-hero-banner .menu-header {
-  background: linear-gradient(180deg, rgba(248, 248, 246, 0.92) 0%, rgba(248, 248, 246, 0.96) 100%);
-}
 
 /* ---- Barra sticky de controles: card blanca con hairline ---- */
 body.theme-nordico .controls-wrapper {
@@ -10137,6 +10128,10 @@ body.theme-nordico .btn-push-accept { background: #121212; color: #FFFFFF; }
    ------------------------------------------------------------ */
 body.theme-perfu-farmacia {
   --bg-chalkboard: #F4F7F6;
+  --header-bg: #F4F7F6;
+  --header-bg-hero: linear-gradient(180deg, rgba(244, 247, 246, 0.93) 0%, rgba(244, 247, 246, 0.97) 100%);
+  --header-ink: #1E2D2A;
+  --header-dim: #5C6B67;
   --surface-card: #FFFFFF;
   --surface-card-hover: #FBFDFC;
   --chalk-white: #1E2D2A;              /* tinta sapoverde ≈ 13:1 s/ porcelana */
@@ -10154,20 +10149,13 @@ body.theme-perfu-farmacia {
   font-family: 'Plus Jakarta Sans', 'Montserrat', system-ui, sans-serif;
 }
 body.theme-perfu-farmacia .menu-container { background: #F4F7F6; box-shadow: none; }
-/* El header base asume fondo oscuro; el claro re-scopea a tinta */
-body.theme-perfu-farmacia .menu-header { --chalk-white: #1E2D2A; --chalk-dim: #5C6B67; }
-
+/* Header vía variables --header-* del bloque del tema (base las consume). */
 body.theme-perfu-farmacia .restaurant-title {
   color: #1E2D2A;
   font-family: 'Playfair Display', serif;   /* etiqueta de botica */
   letter-spacing: 0.01em;
 }
 body.theme-perfu-farmacia .restaurant-slogan { color: #5C6B67; }
-body.theme-perfu-farmacia .menu-header { background: #F4F7F6; }
-/* Con portada: scrim porcelana para mantener legible la tinta */
-body.theme-perfu-farmacia.has-hero-banner .menu-header {
-  background: linear-gradient(180deg, rgba(244, 247, 246, 0.93) 0%, rgba(244, 247, 246, 0.97) 100%);
-}
 
 body.theme-perfu-farmacia .controls-wrapper {
   background: rgba(255, 255, 255, 0.96);
@@ -11134,6 +11122,10 @@ body.theme-fuego .status-pill.order-later { color: #F2A3A3 !important; }
    ------------------------------------------------------------ */
 body.theme-burger {
   --bg-chalkboard: #F3ECE0;
+  --header-bg: #F3ECE0;
+  --header-bg-hero: linear-gradient(180deg, rgba(243, 236, 224, 0.92) 0%, rgba(243, 236, 224, 0.97) 100%);
+  --header-ink: #241D15;
+  --header-dim: #6E6355;
   --surface-card: #FFFFFF;
   --surface-card-hover: #FBF6EC;
   --chalk-white: #241D15;
@@ -11150,16 +11142,9 @@ body.theme-burger {
   font-family: 'Montserrat', system-ui, sans-serif;
 }
 body.theme-burger .menu-container { background: #F3ECE0; box-shadow: none; }
-/* El header base asume fondo oscuro; el papel kraft re-scopea a tinta */
-body.theme-burger .menu-header { --chalk-white: #241D15; --chalk-dim: #6E6355; }
-
+/* Header vía variables --header-* del bloque del tema (base las consume). */
 body.theme-burger .restaurant-title { color: #241D15; font-weight: 900; letter-spacing: -0.01em; }
 body.theme-burger .restaurant-slogan { color: #6E6355; }
-body.theme-burger .menu-header { background: #F3ECE0; }
-/* Con portada: scrim kraft para sostener la tinta */
-body.theme-burger.has-hero-banner .menu-header {
-  background: linear-gradient(180deg, rgba(243, 236, 224, 0.92) 0%, rgba(243, 236, 224, 0.97) 100%);
-}
 
 body.theme-burger .controls-wrapper {
   background: rgba(255, 255, 255, 0.97);
@@ -11454,6 +11439,10 @@ body.theme-burger .status-pill.order-later { color: #8A5600 !important; }
    ------------------------------------------------------------ */
 body.theme-veggie {
   --bg-chalkboard: #F7F5EC;
+  --header-bg: #F7F5EC;
+  --header-bg-hero: linear-gradient(180deg, rgba(247, 245, 236, 0.93) 0%, rgba(247, 245, 236, 0.97) 100%);
+  --header-ink: #26332B;
+  --header-dim: #5F6F60;
   --surface-card: #FFFFFF;
   --surface-card-hover: #F2F6EE;
   --chalk-white: #26332B;
@@ -11470,16 +11459,9 @@ body.theme-veggie {
   font-family: 'Plus Jakarta Sans', 'Montserrat', system-ui, sans-serif;
 }
 body.theme-veggie .menu-container { background: #F7F5EC; box-shadow: none; }
-/* El header base asume fondo oscuro; la huerta re-scopea a tinta */
-body.theme-veggie .menu-header { --chalk-white: #26332B; --chalk-dim: #5F6F60; }
-
+/* Header vía variables --header-* del bloque del tema (base las consume). */
 body.theme-veggie .restaurant-title { color: #26332B; font-weight: 700; letter-spacing: -0.2px; }
 body.theme-veggie .restaurant-slogan { color: #5F6F60; }
-body.theme-veggie .menu-header { background: #F7F5EC; }
-/* Con portada: scrim avena para sostener la tinta */
-body.theme-veggie.has-hero-banner .menu-header {
-  background: linear-gradient(180deg, rgba(247, 245, 236, 0.93) 0%, rgba(247, 245, 236, 0.97) 100%);
-}
 
 body.theme-veggie .controls-wrapper {
   background: rgba(255, 255, 255, 0.97);
