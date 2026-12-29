@@ -27,6 +27,7 @@ const { pathToFileURL } = require('url');
 
 const manifest = require('../api/utils/themeManifest');
 const { TARGET, buildManifestEsm } = require('../scripts/regen-theme-manifest');
+const { MARK_START: LIGHT_MARK_START, MARK_END: LIGHT_MARK_END, buildGeneratedBlock: buildLightBlock } = require('../scripts/regen-theme-controls-css');
 const { sanitizeRestaurantPayload, ALLOWED_LAYOUTS, CLASSIC_THEMES, HELADERIA_THEMES, PERFUMERY_THEMES, ALL_THEMES } = require('../api/utils/sanitizeRestaurant');
 const { computePopTiers, DISH_POPULARITY_MIN_SAMPLES } = require('../api/utils/popularityTiers');
 
@@ -134,6 +135,28 @@ async function runTests() {
   assert.deepStrictEqual(fe.PERFUMERY_THEME_IDS, manifest.PERFUMERY_THEME_IDS, 'PERFUMERY_THEME_IDS idéntico');
   assert.deepStrictEqual(fe.THEME_PAIRINGS, manifest.THEME_PAIRINGS, 'THEME_PAIRINGS idéntico canónico ↔ espejo');
   console.log('✓ Espejo ESM generado sin drift (contenido + arrays == canónico)');
+
+  // ── 3b) Listas de temas claros generadas en menu.css: paridad + invariantes ─
+  // La membresía clara vive SOLO en el manifest (LIGHT_SURFACE_THEME_IDS);
+  // la región [generated:theme-light-rules] de menu.css se regenera con
+  // scripts/regen-theme-controls-css.js y acá se exige byte a byte.
+  assert.strictEqual(new Set(manifest.LIGHT_SURFACE_THEME_IDS).size, manifest.LIGHT_SURFACE_THEME_IDS.length, 'LIGHT_SURFACE sin duplicados');
+  assert.deepStrictEqual(manifest.EVENT_THEME_IDS, ['wedding', 'cumple15', 'birthday', 'catering'], 'EVENT_THEME_IDS canónicos');
+  assert.ok(manifest.EVENT_THEME_IDS.every((id) => !manifest.THEME_IDS.includes(id)), 'eventos fuera de THEME_IDS (viven por resolveEventTheme)');
+  assert.ok(manifest.LIGHT_SURFACE_THEME_IDS.every((id) => manifest.THEME_IDS.includes(id) || manifest.EVENT_THEME_IDS.includes(id)), 'toda superficie clara es tema del manifest o de evento');
+  assert.deepStrictEqual([...manifest.HELADERIA_LIGHT_THEME_IDS].sort(), manifest.LIGHT_SURFACE_THEME_IDS.filter((id) => manifest.HELADERIA_THEME_IDS.includes(id)).sort(), 'HELADERIA_LIGHT == intersección');
+  assert.strictEqual(manifest.HELADERIA_LIGHT_THEME_IDS.length, 14, '14 heladerías claras en la lista generada');
+  for (const dark of ['cioccolato', 'helado-mora', 'helado-neon-sunset']) {
+    assert.ok(!manifest.LIGHT_SURFACE_THEME_IDS.includes(dark), `${dark} oscura fuera de la lista clara`);
+  }
+  const menuCssLight = fs.readFileSync(path.join(__dirname, '..', 'public', 'css', 'menu.css'), 'utf8');
+  const markStartIdx = menuCssLight.indexOf(LIGHT_MARK_START);
+  const markEndIdx = menuCssLight.indexOf(LIGHT_MARK_END);
+  assert.ok(markStartIdx >= 0 && markEndIdx > markStartIdx, 'región [generated:theme-light-rules] presente en menu.css');
+  const regionStart = menuCssLight.indexOf('\n', markStartIdx) + 1;
+  const regionEnd = menuCssLight.lastIndexOf('\n', markEndIdx) + 1;
+  assert.strictEqual(menuCssLight.slice(regionStart, regionEnd), buildLightBlock(), 'región de temas claros == generada desde el manifest (regenerar: node scripts/regen-theme-controls-css.js)');
+  console.log('✓ Listas de temas claros generadas sin drift (manifest → región CSS byte a byte)');
 
   // ── 4) Sanitizer: allowlists del manifest + campos nuevos ─────────────────
   assert.deepStrictEqual(ALLOWED_LAYOUTS, manifest.LAYOUT_IDS, 'ALLOWED_LAYOUTS DERIVA del manifest (misma lista)');

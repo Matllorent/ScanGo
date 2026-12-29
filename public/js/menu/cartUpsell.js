@@ -3,13 +3,11 @@
  * ────────────────────────────
  * Mozo Virtual + cross-selling (extraído de menu.js sin cambios de
  * comportamiento: misma lógica, mismas strings, mismo orden). Todo lo que
- * tocaba estado del módulo menu.js llega por `ctx`:
- * {
- *   getCart: () => cart, getRestaurantData: () => restaurantData,
- *   getActiveWeatherContext: () => string|null,
- *   isMozoVirtualEnabled, areMenuOrdersEnabled, addDishToCart,
- *   updateCartUI, renderCartModalList, formatMenuPrice: (n) => string
- * }
+ * tocaba estado del módulo menu.js llega por el snapshot `ctx`
+ * (buildMenuSnapshot en menuState.js): datos como campos { cart,
+ * restaurantData } + callbacks { getActiveWeatherContext: () => string|null,
+ * isMozoVirtualEnabled, areMenuOrdersEnabled, addDishToCart,
+ * updateCartUI, renderCartModalList, formatMenuPrice: (n) => string }
  * Sin imports fuera de public/js. Sin DOM en import (seguro en Node).
  */
 import { escapeHtml } from '../utils/escapeHtmlBrowser.js';
@@ -28,19 +26,19 @@ import { isDishSoldOut } from '../utils/dishAvailability.js';
      * Motor heurístico en tiempo real: evalúa el carrito y genera recomendaciones con argumentos persuasivos
      */
     function analyzeCartContextForUpsell(ctx) {
-      const cart = ctx.getCart();
-      const restaurant = ctx.getRestaurantData();
+      const cart = ctx.cart;
+      const restaurant = ctx.restaurantData;
       const getActiveWeatherContext = ctx.getActiveWeatherContext;
       const restaurantData = restaurant;
-      const cartItems = Object.values(ctx.getCart());
-      if (!cartItems.length || !ctx.getRestaurantData() || !ctx.getRestaurantData().dishes) {
+      const cartItems = Object.values(ctx.cart);
+      if (!cartItems.length || !ctx.restaurantData || !ctx.restaurantData.dishes) {
         return { candidates: [], reason: '', badge: '' };
       }
 
       const cartDishIds = new Set(cartItems.map(ci => ci.dish.id));
       const cartDishNames = cartItems.map(ci => (ci.dish.name || '').toLowerCase());
       const cartCategories = cartItems.map(ci => {
-        const cat = (ctx.getRestaurantData().categories || []).find(c => c.id === ci.dish.categoryId);
+        const cat = (ctx.restaurantData.categories || []).find(c => c.id === ci.dish.categoryId);
         return (cat ? cat.name : '').toLowerCase();
       });
       const allCartText = cartDishNames.join(' ') + ' ' + cartCategories.join(' ');
@@ -60,7 +58,7 @@ import { isDishSoldOut } from '../utils/dishAvailability.js';
 
       // Platos disponibles que no están en el carrito (agotado manual u
       // "Agotado hoy" derivado del stock diario, ambos fuera).
-      const availableDishes = (ctx.getRestaurantData().dishes || []).filter(dish =>
+      const availableDishes = (ctx.restaurantData.dishes || []).filter(dish =>
         !cartDishIds.has(dish.id) && !isDishSoldOut(dish) && (dish.price || 0) > 0
       );
 
@@ -69,7 +67,7 @@ import { isDishSoldOut } from '../utils/dishAvailability.js';
       }
 
       // Reglas personalizadas del restaurante (si existen)
-      const customRules = ctx.getRestaurantData().upsellRules || [];
+      const customRules = ctx.restaurantData.upsellRules || [];
       if (customRules.length) {
         for (const rule of customRules) {
           const triggered = (rule.triggerCategoryIds || []).some(catId =>
@@ -95,7 +93,7 @@ import { isDishSoldOut } from '../utils/dishAvailability.js';
       if (weatherContext) {
         const weatherMatches = availableDishes.filter(dish => (dish.weatherTags || []).includes(weatherContext));
         if (weatherMatches.length) {
-          const temperature = Number(ctx.getRestaurantData().weatherTemperatureC);
+          const temperature = Number(ctx.restaurantData.weatherTemperatureC);
           const hotDay = weatherContext === 'muy_caluroso' || weatherContext === 'caluroso';
           const drinkPattern = /bebida|limonada|jugo|refresco|cerveza|helad|agua|fr[ií]a/i;
           const relevantMatches = hotDay
@@ -131,7 +129,7 @@ import { isDishSoldOut } from '../utils/dishAvailability.js';
       // Heurística 2: Plato principal sin bebida fresca
       if (hasMain && !hasDrink) {
         const drinks = availableDishes.filter(d => {
-          const cat = (ctx.getRestaurantData().categories || []).find(c => c.id === d.categoryId);
+          const cat = (ctx.restaurantData.categories || []).find(c => c.id === d.categoryId);
           const t = `${d.name} ${d.description || ''} ${cat ? cat.name : ''}`.toLowerCase();
           return /bebida|refresco|gaseosa|coca|cerveza|agua|jugo|limonada|vino/i.test(t);
         });
@@ -148,7 +146,7 @@ import { isDishSoldOut } from '../utils/dishAvailability.js';
       // Heurística 3: Ticket robusto sin postre dulce
       if (cartSubtotal >= 350 && !hasDessert) {
         const desserts = availableDishes.filter(d => {
-          const cat = (ctx.getRestaurantData().categories || []).find(c => c.id === d.categoryId);
+          const cat = (ctx.restaurantData.categories || []).find(c => c.id === d.categoryId);
           const t = `${d.name} ${d.description || ''} ${cat ? cat.name : ''}`.toLowerCase();
           return /postre|helado|flan|brownie|torta|dulce|tiramisu/i.test(t);
         });
@@ -207,7 +205,7 @@ import { isDishSoldOut } from '../utils/dishAvailability.js';
         return;
       }
 
-      const currency = ctx.getRestaurantData().currency || '$';
+      const currency = ctx.restaurantData.currency || '$';
       let cardsHtml = '';
       candidates.forEach(dish => {
         const thumbHtml = dish.photoUrl
@@ -245,7 +243,7 @@ import { isDishSoldOut } from '../utils/dishAvailability.js';
 
     function quickAddUpsellItem(ctx, dishId, btnEl) {
       if (!ctx.areMenuOrdersEnabled()) return; // vitrina: sin agregados
-      const dish = (ctx.getRestaurantData().dishes || []).find(d => d.id === dishId);
+      const dish = (ctx.restaurantData.dishes || []).find(d => d.id === dishId);
       if (!dish) return;
 
       ctx.addDishToCart(dish, '', []);
@@ -299,7 +297,7 @@ import { isDishSoldOut } from '../utils/dishAvailability.js';
       const section = document.getElementById('crossSellSection');
       if (!section) return;
 
-      const items = Object.values(ctx.getCart());
+      const items = Object.values(ctx.cart);
       if (!items.length) {
         section.style.display = 'none';
         section.innerHTML = '';
@@ -324,12 +322,12 @@ import { isDishSoldOut } from '../utils/dishAvailability.js';
         return;
       }
 
-      const currency = ctx.getRestaurantData().currency || '$';
+      const currency = ctx.restaurantData.currency || '$';
       let html = '';
 
       opportunities.slice(0, 2).forEach(opp => {
         const matches = availableDishes.filter(d => {
-          const cat = (ctx.getRestaurantData().categories || []).find(c => c.id === d.categoryId);
+          const cat = (ctx.restaurantData.categories || []).find(c => c.id === d.categoryId);
           const text = `${d.name} ${d.description || ''} ${cat ? cat.name : ''}`.toLowerCase();
           return CROSS_SELL_PATTERNS[opp.type] && CROSS_SELL_PATTERNS[opp.type].test(text);
         }).sort((a, b) => (a.price || 0) - (b.price || 0));

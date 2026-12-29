@@ -25,7 +25,8 @@ description = """Solo falsos positivos, verificados contra el historial completo
      de ejemplo ("token": "...", GOOGLE_API_KEY=..., JWT del tutorial de jwt.io).
   3. Passwords de fixture de las suites de test (valor actual "test_password";
      versiones históricas de reset concurrente/device tokens usaron
-     "otra_clave_123"). Cualquier otra password/secret SÍ queda marcado.
+     "otra_clave_123"; las suites de auth de nov-2026, "NuevaClaveSegura123").
+     Cualquier otra password/secret SÍ queda marcado.
   4. `tests/test-indexnow.js` → `VALID_KEY` es un UUID secuencial de fixture
      (`01234567-89ab-...`), documentado en el propio test como patrón válido.
   5. Docs con placeholders angulares (`<password>`, `<ref>`, `<region>` en
@@ -51,9 +52,11 @@ paths = [
 ]
 regexes = [
   # Fixtures de password de los tests (actual "test_password"; versiones
-  # históricas usaron "otra_clave_123"). Allowlist de nombre exacto: cualquier
-  # otra password/secret en el historial o el working tree sigue marcándose.
-  '''(test_password|otra_clave_123)''',
+  # históricas usaron "otra_clave_123"; las suites de auth de nov-2026 usan
+  # "NuevaClaveSegura123" como password nueva de fixture). Allowlist de
+  # nombre exacto: cualquier otra password/secret en el historial o el
+  # working tree sigue marcándose.
+  '''(test_password|otra_clave_123|NuevaClaveSegura123)''',
   # UUID secuencial de fixture del test de IndexNow (ver §4).
   '''01234567-89ab-cdef-0123-456789abcdef''',
   # Placeholders angulares de la documentación (ver §5).

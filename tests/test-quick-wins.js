@@ -233,12 +233,12 @@ async function runTests() {
   const single = reorder.describeReorderPlan({ lines: [{ dish: DISHES[0], quantity: 1, note: '', choices: [] }], skipped: [{ label: 'Papas', reason: 'soldout', copy: 'agotado' }] });
   assert.ok(/🛒 1 plato agregado/.test(single) && /1 omitido \(Papas\)/.test(single), 'singular + nombre del omitido');
 
-  // ── Barrel: los exports viven en menu/index.js (sin colisiones) ───────────
-  const barrel = await import('../public/js/menu/index.js');
-  assert.strictEqual(typeof barrel.buildReorderPlan, 'function', 'barrel expone buildReorderPlan');
-  assert.strictEqual(typeof barrel.describeReorderPlan, 'function', 'barrel expone describeReorderPlan');
-  assert.strictEqual(typeof barrel.getReorderForSlug, 'function', 'barrel expone getReorderForSlug');
-  assert.strictEqual(typeof barrel.saveReorderForSlug, 'function', 'barrel expone saveReorderForSlug');
+  // ── Import directo: los exports viven en menu/reorder.js (sin barrel) ────
+  const reorderDirect = await import('../public/js/menu/reorder.js');
+  assert.strictEqual(typeof reorderDirect.buildReorderPlan, 'function', 'reorder.js exporta buildReorderPlan');
+  assert.strictEqual(typeof reorderDirect.describeReorderPlan, 'function', 'reorder.js exporta describeReorderPlan');
+  assert.strictEqual(typeof reorderDirect.getReorderForSlug, 'function', 'reorder.js exporta getReorderForSlug');
+  assert.strictEqual(typeof reorderDirect.saveReorderForSlug, 'function', 'reorder.js exporta saveReorderForSlug');
 
   // ── §1b Wiring estático ───────────────────────────────────────────────────
   const orderSubmitSrc = readSrc('public/js/menu/orderSubmit.js');
@@ -253,7 +253,7 @@ async function runTests() {
   assert.ok(/addDishToCart\(line\.dish, line\.note, line\.choices\)/.test(menuJs), 'menu.js: re-agrega por el flujo existente (semántica exacta en solo y grupal)');
   assert.ok(/trackPublicEvent\('reorder_click'/.test(menuJs), 'menu.js: el click se mide como tipo crudo');
   assert.ok(/^      reorderLastOrder,\s*$/m.test(menuJs), 'menu.js: reorderLastOrder en window (binder data-js-click)');
-  assert.ok(/buildReorderPlan as buildReorderPlanMod/.test(menuJs), 'menu.js importa el módulo por el barrel');
+  assert.ok(/buildReorderPlan as buildReorderPlanMod/.test(menuJs) && /from '\.\/menu\/reorder\.js'/.test(menuJs), 'menu.js importa el módulo directo de reorder.js (sin barrel)');
   assert.ok(/getDishScheduleStatus\(dish\)\.isAvailable/.test(menuJs), 'menu.js: el gate de horario es el MISMO del botón +');
 
   const menuHtml = readSrc('public/menu.html');
@@ -266,8 +266,8 @@ async function runTests() {
   assert.ok(/#reorderFab \{ bottom: 146px; \}/.test(menuCss), 'menu.css: el FAB comparte la columna de FABs');
   assert.ok(!/on\*=/.test(readSrc('public/js/menu/reorder.js')), 'reorder.js: cero on*=');
   assert.ok(!/document\./.test(readSrc('public/js/menu/reorder.js')), 'reorder.js: cero DOM (puro, seguro en Node)');
-  assert.ok(/export \* from '\.\/reorder\.js';/.test(readSrc('public/js/menu/index.js')), 'barrel: reorder.js re-exportado');
-  console.log('✓ §1b wiring estático: orderSubmit hook + menu.js + FAB CSP-safe + barrel');
+  assert.ok(!fs.existsSync(path.join(__dirname, '../public/js/menu/index.js')), 'el barrel menu/index.js ya no existe');
+  console.log('✓ §1b wiring estático: orderSubmit hook + menu.js + FAB CSP-safe + imports directos');
 
   // ══════════════════════════════════════════════════════════════════════════
   // §2a Módulo puro: clamp de minVisits [1,10] (churnRecovery)

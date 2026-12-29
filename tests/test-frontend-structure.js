@@ -21,6 +21,8 @@
  *   J) Páginas legales: botón "Volver" con default seguro "/" y decisión por
  *      referrer same-origin (/studio o /studio.html → panel; resto → inicio).
  *      Nunca se hardcodea /studio en el HTML.
+ *   K) Studio: tabla de campos única — el motor fieldTable (collect/load
+ *      espejo) con DOM falso + cableado sin paints de slider sueltos.
  *
  * Son assert de fuente (estilo house: test-menu-componentization §9/§10) — sin DOM.
  */
@@ -28,6 +30,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
+const { pathToFileURL } = require('url');
 
 const root = path.join(__dirname, '..');
 
@@ -107,7 +110,7 @@ function depthBeforeTag(markup, tagName, index) {
   return depth;
 }
 
-function runFrontendStructureTests() {
+async function runFrontendStructureTests() {
   console.log('🧪 Iniciando verificación de estructura HTML frontend + orden de importación IA ...');
 
   // ---------- A + B: balance de <div> y modales de nivel body ----------
@@ -628,13 +631,93 @@ function runFrontendStructureTests() {
   console.log('✓ §I contenido fuera del sticky + delivery con fondo sólido (sin solapes al scrollear)');
   console.log('✓ Studio: hasPhoto definida + CSS del editor de portada (chips/wrap/preview)');
 
+  // ── §K) Studio: motor de tabla de campos (load/collect espejo en una fila) ──
+  const ft = await import(pathToFileURL(path.join(root, 'public/js/studio/fieldTable.js')).href);
+  const mkNode = (props = {}) => ({ value: '', checked: false, style: {}, ...props });
+  const fakeEl = (map) => (id) => map[id] || null;
+  {
+    // text: sin trim conserva; con trim+slice recorta; clave punteada crea el anidado.
+    const dom = { a: mkNode({ value: '  Casa  ' }), b: mkNode({ value: '  abcdefghij  ' }), c: mkNode({ value: 'wifi-x' }) };
+    const st = {};
+    ft.collectFields([
+      { id: 'a', key: 'name', kind: 'text' },
+      { id: 'b', key: 'city', kind: 'text', trim: true, slice: 4 },
+      { id: 'c', key: 'wifi.ssid', kind: 'text' },
+      { id: 'ausente', key: 'phone', kind: 'text' }
+    ], fakeEl(dom), st);
+    assert.strictEqual(st.name, '  Casa  ', 'text sin trim conserva el valor');
+    assert.strictEqual(st.city, 'abcd', 'text con trim+slice recorta');
+    assert.strictEqual(st.wifi.ssid, 'wifi-x', 'clave punteada crea el objeto anidado');
+    assert.strictEqual(st.phone, undefined, 'elemento ausente: no pisa el estado');
+  }
+  {
+    // toggle: collect escribe boolean y pinta; load respeta el modo de la fila.
+    const dom = { t: mkNode({ checked: true }), s: mkNode() };
+    const st = {};
+    const paints = [];
+    ft.collectFields([{ id: 't', key: 'on', kind: 'toggle', slider: 's' }], fakeEl(dom), st, (elFn, sliderId, checked, onColor) => paints.push([sliderId, checked, onColor]));
+    assert.strictEqual(st.on, true, 'toggle collect escribe checked');
+    assert.deepStrictEqual(paints, [['s', true, undefined]], 'toggle collect pinta el slider (onColor undefined = default del helper)');
+    const load = (loadMode, value) => {
+      const d = { t: mkNode(), s: mkNode() };
+      ft.loadFields([{ id: 't', key: 'on', kind: 'toggle', loadMode, slider: 's' }], fakeEl(d), { on: value });
+      return d.t.checked;
+    };
+    assert.strictEqual(load('strict', undefined), false, 'strict: undefined → apagado');
+    assert.strictEqual(load('notFalse', undefined), true, 'notFalse: undefined → encendido (default ON)');
+    assert.strictEqual(load('notFalse', false), false, 'notFalse: false explícito se respeta');
+    assert.strictEqual(load('truthy', 1), true, 'truthy: 1 → encendido');
+    // checkedValue por rubro: heladería sin bandera → encendido; restaurante → apagado.
+    const biz = (stIn) => {
+      const d = { t: mkNode() };
+      ft.loadFields([{ id: 't', key: 'flag', kind: 'toggle', checkedValue: (v, s) => v === true || (s.businessType === 'heladeria' && v !== false) }], fakeEl(d), stIn);
+      return d.t.checked;
+    };
+    assert.strictEqual(biz({ businessType: 'heladeria' }), true, 'rubro heladería sin bandera → encendido');
+    assert.strictEqual(biz({ businessType: 'restaurant' }), false, 'otro rubro sin bandera → apagado');
+    assert.strictEqual(biz({ businessType: 'heladeria', flag: false }), false, 'false explícito nunca se pisa');
+  }
+  {
+    // number/select: parse que devuelve undefined salta; fallback de select aplica.
+    const dom = { n: mkNode({ value: 'abc' }), s: mkNode({ value: '' }) };
+    const st = { stamps: 6, currency: '$' };
+    ft.collectFields([
+      { id: 'n', key: 'stamps', kind: 'number', parse: (raw) => (raw === '' ? undefined : Math.max(2, Number(raw) || 6)) },
+      { id: 's', key: 'currency', kind: 'select', fallback: '$' }
+    ], fakeEl(dom), st);
+    assert.strictEqual(st.stamps, 6, 'parse undefined → no pisa el estado');
+    assert.strictEqual(st.currency, '$', 'select vacío → fallback');
+    const dom2 = { n: mkNode({ value: '1' }) };
+    ft.collectFields([{ id: 'n', key: 'stamps', kind: 'number', parse: (raw) => Math.max(2, Number(raw) || 6) }], fakeEl(dom2), st);
+    assert.strictEqual(st.stamps, 2, 'parse con clamp aplica (mínimo 2)');
+  }
+  {
+    // paintToggleSlider: colores del sistema + onColor custom (forceClosed).
+    const dom = { s: mkNode() };
+    ft.paintToggleSlider(fakeEl(dom), 's', true);
+    assert.strictEqual(dom.s.style.backgroundColor, '#38A169', 'encendido verde del sistema');
+    ft.paintToggleSlider(fakeEl(dom), 's', false, '#E53E3E');
+    assert.strictEqual(dom.s.style.backgroundColor, '#2a3a33', 'apagado gris del sistema');
+    ft.paintToggleSlider(fakeEl(dom), 's', true, '#E53E3E');
+    assert.strictEqual(dom.s.style.backgroundColor, '#E53E3E', 'onColor custom pinta encendido');
+  }
+  {
+    // Cableado: studio.js consume la tabla y ya no quedan paints sueltos.
+    const studioSrc = read('public/js/studio.js');
+    for (const needle of ['collectFields(SF_IDENTITY_A', 'collectFields(SF_LATE_B', 'collectFields(SF_LATE_C', 'loadFields(SF_LATE_B', 'loadFields(SF_LATE_C', 'paintToggleSlider(el,']) {
+      assert.ok(studioSrc.includes(needle), `studio.js consume la tabla en: ${needle}`);
+    }
+    assert.ok(!/\.style\.backgroundColor\s*=/.test(studioSrc), 'sin paints de slider sueltos en studio.js (todo pasa por paintToggleSlider)');
+    assert.ok(!studioSrc.includes("sliderL.style.backgroundColor"), 'sin restos del patrón espejo viejo');
+  }
+  console.log('✓ §K motor fieldTable (collect/load/pintado con DOM falso) + cableado sin paints sueltos');
+
   console.log('\n🎉 ¡TODAS LAS PRUEBAS DE ESTRUCTURA FRONTEND PASARON AL 100%!');
 }
 
-try {
-  runFrontendStructureTests();
-  process.exit(0);
-} catch (err) {
-  console.error('❌ Falló:', err.message);
-  process.exit(1);
-}
+runFrontendStructureTests()
+  .then(() => process.exit(0))
+  .catch((err) => {
+    console.error('❌ Falló:', err.message);
+    process.exit(1);
+  });

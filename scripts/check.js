@@ -14,6 +14,7 @@
  *   test-differential.js       differential escapeHtml/máquina/telemetría (Bloque 3)
  *   test-business-hours.js     tabla de decisión ejecutable de horarios (Bloque 1)
  *   test-theme-manifest.js     manifest del motor de plantillas (paridad CJS↔ESM, Suite 52)
+ *   test-theme-visual-qa.js    contraste visual por tema (estática siempre; navegador SKIP honesto)
  *
  * SOFT (no bloquean; avisan en el resumen):
  *   test-semgrep.js            estático Semgrep (hace SKIP exit 0 si no está instalado)
@@ -99,7 +100,8 @@ const hard = [
   { key: 'money', label: 'propiedades del dinero', args: ['tests/test-money-properties.js'] },
   { key: 'differential', label: 'differential testing', args: ['tests/test-differential.js'] },
   { key: 'hours', label: 'tabla de horarios (Bloque 1)', args: ['tests/test-business-hours.js'] },
-  { key: 'theme-manifest', label: 'manifest de plantillas (Suite 52)', args: ['tests/test-theme-manifest.js'] }
+  { key: 'theme-manifest', label: 'manifest de plantillas (Suite 52)', args: ['tests/test-theme-manifest.js'] },
+  { key: 'theme-visual-qa', label: 'contraste visual por tema (75ª suite)', args: ['tests/test-theme-visual-qa.js'] }
 ];
 for (const s of hard) {
   steps.push({ ...s, cmd: node, soft: false });

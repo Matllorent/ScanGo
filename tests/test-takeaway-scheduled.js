@@ -1121,7 +1121,7 @@ async function runTests() {
 
   const orderSubmit = readSource('public/js/menu/orderSubmit.js');
   assert.ok(orderSubmit.includes('scheduledFor'), 'el checkout manda scheduledFor');
-  assert.ok(orderSubmit.includes('getPickupScheduledFor'), 'el submit conoce el contexto de retiro');
+  assert.ok(orderSubmit.includes('ctx.pickupScheduledFor'), 'el submit conoce el contexto de retiro (snapshot por campos)');
   assert.ok(orderSubmit.includes('HORARIO PROGRAMADO'), 'el mensaje de WhatsApp declara la franja');
 
   const orderTracking = readSource('public/js/menu/orderTracking.js');

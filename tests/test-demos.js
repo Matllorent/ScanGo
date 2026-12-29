@@ -218,7 +218,7 @@ async function runTests() {
   assert.ok(i18nSrc.includes('document.body.appendChild(panel)'), 'panel montado en body (fuera del stacking context del tema)');
   const menuCss = fs.readFileSync(path.join(ROOT, 'public', 'css', 'menu.css'), 'utf8');
   assert.ok(/body\.theme-glass-gastro #demoThemePanel\s*\{[^}]*background/.test(menuCss), 'panel con fondo sólido en glass-gastro');
-  assert.ok(/\.i18n-demo-theme\s*\{[^}]*background:\s*var\(--chalk-gold\)/.test(menuCss), 'disparador con acento sólido (visible)');
+  assert.ok(/\.i18n-demo-theme\s*\{[^}]*background:\s*var\(--push-bg, var\(--chalk-gold\)\)/.test(menuCss), 'disparador con acento sólido (visible)');
   const menuJs = fs.readFileSync(path.join(ROOT, 'public', 'js', 'menu.js'), 'utf8');
   assert.ok(menuJs.includes('THEME_SHORT_NAMES'), 'menu.js trae nombres cortos de temas');
   const themeNamesBlock = menuJs.slice(menuJs.indexOf('const THEME_SHORT_NAMES'), menuJs.indexOf('const DEMO_LAYOUT_NAMES'));

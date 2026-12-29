@@ -34,6 +34,7 @@ import {
   buildGoogleMapsUrl
 } from './studio/locationField.js';
 import { state } from './studio/state.js';
+import { collectFields, loadFields, paintToggleSlider } from './studio/fieldTable.js';
 import { PLANS } from './studio/data/plans.js';
 import { PRESETS } from './studio/data/presetsData.js';
 import { ICE_CREAM_PRESETS_DATA } from './studio/data/iceCreamPresets.js';
@@ -692,7 +693,7 @@ export function updateBusinessTypeControls() {
     if (bizType === 'perfumery' && perfCheckbox && restaurant.allowPerfumery === undefined) {
       perfCheckbox.checked = true;
       restaurant.allowPerfumery = true;
-      if (sliderP) sliderP.style.backgroundColor = '#38A169';
+      paintToggleSlider(el, 'sliderPerfumery', true);
     }
   }
   const iceCreamSection = document.getElementById('iceCreamControlsSection');
@@ -705,7 +706,7 @@ export function updateBusinessTypeControls() {
     if (bizType === 'heladeria' && iceCreamCheckbox && restaurant.allowIceCreamWizard === undefined) {
       iceCreamCheckbox.checked = true;
       restaurant.allowIceCreamWizard = true;
-      if (sliderI) sliderI.style.backgroundColor = '#38A169';
+      paintToggleSlider(el, 'sliderIceCreamWizard', true);
     }
     // Una heladería nueva sin estilo de botón nace con 'fiesta' (premium visible).
     if (bizType === 'heladeria' && restaurant.iceCreamButtonStyle === undefined) {
@@ -729,10 +730,7 @@ export function updateBusinessTypeControls() {
 
 export function updateWeatherToggleStyle() {
   const toggle = document.getElementById('inputSmartWeatherEnabled');
-  const slider = document.getElementById('sliderSmartWeather');
-  if (slider && toggle) {
-    slider.style.backgroundColor = toggle.checked ? '#38A169' : '#2a3a33';
-  }
+  if (toggle) paintToggleSlider((id) => document.getElementById(id), 'sliderSmartWeather', toggle.checked === true);
 }
 
 // Media & Banner Handlers
@@ -1180,46 +1178,107 @@ export function updateLayoutCapabilityRows() {
   if (sizingRow) sizingRow.style.display = layout.menuSizing.includes('popularity') ? 'block' : 'none';
 }
 
+// ── Tabla de campos escalares (load/collect espejo en un solo lugar) ───────
+// Cada fila: elemento ↔ clave de estado. `updateLiveState` (collect) y
+// `renderStudioUI` (load) consumen los mismos grupos en los mismos landmarks:
+// un campo nuevo entra UNA vez acá. Lo que NO es escalar (geo con último
+// válido, pairing tema↔morfología, saneo de pickup/reservas, filas repetibles
+// de niveles e itinerario) sigue imperativo junto a su grupo.
+const SF = {
+  // Identidad (collect temprano; load repartido: ver grupos de abajo)
+  name: { id: 'inputLocalName', key: 'name', kind: 'text' },
+  slogan: { id: 'inputLocalSlogan', key: 'slogan', kind: 'text' },
+  simpleMode: { id: 'inputSimpleMode', key: 'simpleMode', kind: 'toggle', loadMode: 'strict', slider: 'sliderSimpleMode' },
+  currency: { id: 'inputLocalCurrency', key: 'currency', kind: 'select', fallback: '$' },
+  phone: { id: 'inputPhone', key: 'phone', kind: 'text' },
+  city: { id: 'inputRestaurantCity', key: 'city', kind: 'text', trim: true, slice: 100 },
+  weather: { id: 'inputSmartWeatherEnabled', key: 'smartWeatherEnabled', kind: 'toggle', loadMode: 'strict' },
+  businessType: {
+    id: 'inputBusinessType', key: 'businessType', kind: 'select',
+    collectTransform: (v) => normalizeBusinessType(v),
+    loadTransform: (v) => normalizeBusinessType(v)
+  },
+  // Club: toggle + números anidados (la recompensa por visita y las filas
+  // de niveles quedan imperativos: construyen objetos/filas, no escalares)
+  loyaltyToggle: { id: 'inputAllowLoyaltyPoints', key: 'allowLoyaltyPoints', kind: 'toggle', loadMode: 'strict', slider: 'sliderLoyaltyPoints' },
+  pointsPerOrder: { id: 'inputLoyaltyPointsPerOrder', key: 'loyaltyConfig.pointsPerOrder', kind: 'number', parse: (raw) => Math.max(0, Number(raw) || 0), loadFallback: 10 },
+  pointsPerCurrency: { id: 'inputLoyaltyPointsPerCurrency', key: 'loyaltyConfig.pointsPerCurrency', kind: 'number', parse: (raw) => Math.max(0, Number(raw) || 0), loadFallback: 1 },
+  stampsTarget: { id: 'inputLoyaltyStampsTarget', key: 'loyaltyConfig.stampsTarget', kind: 'number', parse: (raw) => Math.max(2, Number(raw) || 6), loadFallback: 6 },
+  // Rubros: toggles con default por rubro al cargar (nunca pisan un false explícito)
+  iceCreamToggle: {
+    id: 'inputAllowIceCreamWizard', key: 'allowIceCreamWizard', kind: 'toggle', slider: 'sliderIceCreamWizard',
+    checkedValue: (v, st) => v === true || (st.businessType === 'heladeria' && v !== false)
+  },
+  iceCreamLabel: { id: 'inputIceCreamBuilderLabel', key: 'iceCreamBuilderLabel', kind: 'text', trim: true, slice: 60 },
+  iceCreamBtnStyle: {
+    id: 'inputIceCreamButtonStyle', key: 'iceCreamButtonStyle', kind: 'select',
+    collectTransform: (v) => { const raw = String(v || '').trim().toLowerCase(); return ICE_CREAM_BUTTON_STYLES.includes(raw) ? raw : 'clasico'; },
+    loadTransform: (v) => resolveIceCreamButtonStyle(v)
+  },
+  perfumeryToggle: {
+    id: 'inputAllowPerfumery', key: 'allowPerfumery', kind: 'toggle', slider: 'sliderPerfumery',
+    checkedValue: (v, st) => v === true || (st.businessType === 'perfumery' && v !== false)
+  },
+  // Sociales + SEO local
+  instagram: { id: 'inputInstagram', key: 'instagram', kind: 'text', trim: true },
+  facebook: { id: 'inputFacebook', key: 'facebook', kind: 'text', trim: true },
+  tiktok: { id: 'inputTiktok', key: 'tiktok', kind: 'text', trim: true },
+  x: { id: 'inputX', key: 'x', kind: 'text', trim: true },
+  googleReview: { id: 'inputGoogleReview', key: 'googleReview', kind: 'text', trim: true },
+  priceRange: { id: 'inputPriceRange', key: 'priceRange', kind: 'select' },
+  // Wi-Fi
+  wifiSsid: { id: 'inputWifiSsid', key: 'wifi.ssid', kind: 'text' },
+  wifiPassword: { id: 'inputWifiPass', key: 'wifi.password', kind: 'text' },
+  // Segmento tardío de collect (tras el autosave intermedio, como siempre):
+  // interruptores con su slider y los textos intercalados en el mismo orden.
+  reservations: { id: 'inputAllowReservations', key: 'allowReservations', kind: 'toggle', loadMode: 'notFalse', slider: 'sliderReservations' },
+  coupons: { id: 'inputAllowCoupons', key: 'allowCoupons', kind: 'toggle', loadMode: 'notFalse', slider: 'sliderCoupons' },
+  splitBill: { id: 'inputAllowBillSplitter', key: 'allowBillSplitter', kind: 'toggle', loadMode: 'notFalse', slider: 'sliderBillSplitter' },
+  announcement: { id: 'inputAnnouncement', key: 'announcement', kind: 'text', trim: true },
+  paymentLink: { id: 'inputPaymentLink', key: 'paymentLink', kind: 'text', trim: true },
+  onlinePayment: { id: 'inputAllowOnlinePayment', key: 'allowOnlinePayment', kind: 'toggle', loadMode: 'strict', slider: 'sliderOnlinePayment' },
+  discovery: { id: 'inputAllowDiscovery', key: 'allowDiscovery', kind: 'toggle', loadMode: 'strict', slider: 'sliderDiscovery' },
+  waiterCall: { id: 'inputAllowWaiterCall', key: 'allowWaiterCall', kind: 'toggle', loadMode: 'notFalse', slider: 'sliderWaiterCall' },
+  billRequest: { id: 'inputAllowBillRequest', key: 'allowBillRequest', kind: 'toggle', loadMode: 'notFalse', slider: 'sliderBillRequest' },
+  vibration: { id: 'inputAllowVibrationOnAdd', key: 'allowVibrationOnAdd', kind: 'toggle', loadMode: 'notFalse', slider: 'sliderVibrationOnAdd' },
+  menuOrders: { id: 'inputAllowMenuOrders', key: 'allowMenuOrders', kind: 'toggle', loadMode: 'notFalse', slider: 'sliderMenuOrders' },
+  preOrders: { id: 'inputAllowPreOrders', key: 'allowPreOrders', kind: 'toggle', loadMode: 'strict', slider: 'sliderPreOrders' },
+  scheduleToggle: { id: 'inputScheduleEnabled', key: 'scheduleEnabled', kind: 'toggle', loadMode: 'truthy', slider: 'sliderSchedule' },
+  scheduleHours: { id: 'inputScheduleActiveHours', key: 'scheduleActiveHours', kind: 'text', trim: true },
+  forceClosed: { id: 'inputForceClosed', key: 'forceClosed', kind: 'toggle', loadMode: 'strict', slider: 'sliderForceClosed', onColor: '#E53E3E' },
+  closingCountdown: { id: 'inputShowClosingCountdown', key: 'showClosingCountdown', kind: 'toggle', loadMode: 'notFalse', slider: 'sliderShowClosingCountdown' },
+  trendingChip: { id: 'inputShowTrendingChip', key: 'showTrendingChip', kind: 'toggle', loadMode: 'notFalse', slider: 'sliderShowTrendingChip' },
+  prepEstimate: { id: 'inputShowPrepEstimate', key: 'showPrepEstimate', kind: 'toggle', loadMode: 'notFalse', slider: 'sliderShowPrepEstimate' },
+  tableCount: { id: 'inputTableCount', key: 'tableCount', kind: 'number', parse: (raw) => parseInt(raw, 10) || 10, loadTransform: (v) => v || 10 }
+};
+const SF_IDENTITY_A = [SF.name, SF.slogan, SF.simpleMode];
+const SF_IDENTITY_B = [SF.currency, SF.phone, SF.city, SF.weather, SF.businessType];
+const SF_IDENTITY_LATE_LOAD = [SF.city, SF.businessType, SF.weather];
+const SF_LOYALTY_NUMS = [SF.pointsPerOrder, SF.pointsPerCurrency, SF.stampsTarget];
+const SF_SOCIAL = [SF.instagram, SF.facebook, SF.tiktok, SF.x, SF.googleReview];
+const SF_LATE_B = [SF.coupons, SF.splitBill, SF.announcement, SF.paymentLink, SF.onlinePayment, SF.discovery, SF.waiterCall, SF.billRequest, SF.vibration, SF.menuOrders];
+const SF_LATE_C = [SF.scheduleToggle, SF.scheduleHours, SF.forceClosed, SF.closingCountdown, SF.trendingChip, SF.prepEstimate, SF.tableCount];
+
 export function updateLiveState() {
   if (!restaurant) return;
   const el = id => document.getElementById(id);
-  restaurant.name = el('inputLocalName')?.value || '';
-  restaurant.slogan = el('inputLocalSlogan')?.value || '';
-  // Modo simple / avanzado: oculta opciones avanzadas del Studio para dueños
-  // que no manejan bien la tecnología.
-  restaurant.simpleMode = el('inputSimpleMode')?.checked === true;
-  restaurant.slug = normalizeMenuSlug(el('inputLocalSlug')?.value || '');
+  collectFields(SF_IDENTITY_A, el, restaurant);
   // Misma regla de normalización que el server (api/utils/menuSlug.js): acentos
   // fuera, minúsculas, guiones colapsados y tope de 30. La URL mostrada y el
-  // preview usan el slug ya normalizado.
+  // preview usan el slug ya normalizado. (Imperativo: alimenta el último slug
+  // válido conocido, no es un campo escalar más de la tabla.)
   restaurant.slug = normalizeMenuSlug(el('inputLocalSlug')?.value || '');
   if (restaurant.slug) lastValidSlug = restaurant.slug;
-  restaurant.currency = el('inputLocalCurrency')?.value || '$';
-  restaurant.phone = el('inputPhone')?.value || '';
-  restaurant.city = el('inputRestaurantCity')?.value.trim().slice(0, 100) || '';
-  restaurant.smartWeatherEnabled = el('inputSmartWeatherEnabled')?.checked === true;
+  collectFields(SF_IDENTITY_B, el, restaurant);
   updateWeatherToggleStyle();
 
-  const bizSelect = el('inputBusinessType');
-  if (bizSelect) restaurant.businessType = normalizeBusinessType(bizSelect.value);
-
-  const loyaltyCheckbox = el('inputAllowLoyaltyPoints');
-  if (loyaltyCheckbox) {
-    restaurant.allowLoyaltyPoints = loyaltyCheckbox.checked;
-    const sliderL = el('sliderLoyaltyPoints');
-    if (sliderL) sliderL.style.backgroundColor = loyaltyCheckbox.checked ? '#38A169' : '#2a3a33';
-  }
+  collectFields([SF.loyaltyToggle], el, restaurant);
 
   // Reglas del Club Fidelización (loyaltyConfig)
-  const loyaltyPerOrder = el('inputLoyaltyPointsPerOrder');
-  const loyaltyPerCurrency = el('inputLoyaltyPointsPerCurrency');
-  const loyaltyStamps = el('inputLoyaltyStampsTarget');
   const loyaltyVisit = el('inputLoyaltyVisitRewardTitle');
-  if (loyaltyPerOrder || loyaltyPerCurrency || loyaltyStamps || loyaltyVisit) {
+  if (el('inputLoyaltyPointsPerOrder') || el('inputLoyaltyPointsPerCurrency') || el('inputLoyaltyStampsTarget') || loyaltyVisit) {
     if (!restaurant.loyaltyConfig) restaurant.loyaltyConfig = {};
-    if (loyaltyPerOrder) restaurant.loyaltyConfig.pointsPerOrder = Math.max(0, Number(loyaltyPerOrder.value) || 0);
-    if (loyaltyPerCurrency) restaurant.loyaltyConfig.pointsPerCurrency = Math.max(0, Number(loyaltyPerCurrency.value) || 0);
-    if (loyaltyStamps) restaurant.loyaltyConfig.stampsTarget = Math.max(2, Number(loyaltyStamps.value) || 6);
+    collectFields(SF_LOYALTY_NUMS, el, restaurant);
     if (loyaltyVisit) {
       restaurant.loyaltyConfig.visitReward = {
         id: (restaurant.loyaltyConfig.visitReward && restaurant.loyaltyConfig.visitReward.id) || 'visita_completa',
@@ -1246,28 +1305,9 @@ export function updateLiveState() {
     }
   }
 
-  const iceCreamCheckbox = el('inputAllowIceCreamWizard');
-  if (iceCreamCheckbox) {
-    restaurant.allowIceCreamWizard = iceCreamCheckbox.checked;
-    const sliderI = el('sliderIceCreamWizard');
-    if (sliderI) sliderI.style.backgroundColor = iceCreamCheckbox.checked ? '#38A169' : '#2a3a33';
-  }
-  const iceCreamLabelInput = el('inputIceCreamBuilderLabel');
-  if (iceCreamLabelInput) {
-    restaurant.iceCreamBuilderLabel = iceCreamLabelInput.value.trim().slice(0, 60);
-  }
-  const iceCreamBtnSelect = el('inputIceCreamButtonStyle');
-  if (iceCreamBtnSelect) {
-    const rawBtn = String(iceCreamBtnSelect.value || '').trim().toLowerCase();
-    restaurant.iceCreamButtonStyle = ICE_CREAM_BUTTON_STYLES.includes(rawBtn) ? rawBtn : 'clasico';
-  }
+  collectFields([SF.iceCreamToggle, SF.iceCreamLabel, SF.iceCreamBtnStyle], el, restaurant);
 
-  const perfumeryCheckbox = el('inputAllowPerfumery');
-  if (perfumeryCheckbox) {
-    restaurant.allowPerfumery = perfumeryCheckbox.checked;
-    const sliderP = el('sliderPerfumery');
-    if (sliderP) sliderP.style.backgroundColor = perfumeryCheckbox.checked ? '#38A169' : '#2a3a33';
-  }
+  collectFields([SF.perfumeryToggle], el, restaurant);
 
   // Itinerario visual de boda (sólo rubro Eventos; las filas viven en el array)
   const weddingEnabled = el('inputWeddingItineraryEnabled');
@@ -1275,8 +1315,7 @@ export function updateLiveState() {
     const it = getWeddingItineraryRef(restaurant) || (restaurant.weddingItinerary = { enabled: false, title: '', coupleNames: '', date: '', venue: '', items: [] });
     if (weddingEnabled) {
       it.enabled = weddingEnabled.checked;
-      const sliderW = el('sliderWeddingItinerary');
-      if (sliderW) sliderW.style.backgroundColor = weddingEnabled.checked ? '#38A169' : '#2a3a33';
+      paintToggleSlider(el, 'sliderWeddingItinerary', weddingEnabled.checked);
     }
     if (el('inputWeddingTitle')) it.title = el('inputWeddingTitle').value.trim().slice(0, 60);
     if (el('inputWeddingCouple')) it.coupleNames = el('inputWeddingCouple').value.trim().slice(0, 80);
@@ -1289,15 +1328,11 @@ export function updateLiveState() {
   }
   updateBusinessTypeControls();
 
-  restaurant.instagram = el('inputInstagram')?.value.trim() || '';
-  restaurant.facebook = el('inputFacebook')?.value.trim() || '';
-  restaurant.tiktok = el('inputTiktok')?.value.trim() || '';
-  restaurant.x = el('inputX')?.value.trim() || '';
-  restaurant.googleReview = el('inputGoogleReview')?.value.trim() || '';
+  collectFields(SF_SOCIAL, el, restaurant);
 
   // Visibilidad SEO local (JSON-LD de /m/:slug): priceRange, sameAs (URL de
   // Google Business) y geo como lat/lng numérico. El backend valida/permite.
-  restaurant.priceRange = el('inputPriceRange')?.value || '';
+  collectFields([SF.priceRange], el, restaurant);
   const sameAsValue = el('inputSameAs')?.value.trim() || '';
   restaurant.sameAs = sameAsValue ? [sameAsValue] : [];
   // Coordenadas: vacío = null (el dueño las borró a propósito); un valor
@@ -1397,16 +1432,9 @@ export function updateLiveState() {
     restaurant.bannerUrl = bannerInput.value.trim();
   }
 
-  if (!restaurant.wifi) restaurant.wifi = {};
-  if (el('inputWifiSsid')) restaurant.wifi.ssid = el('inputWifiSsid').value;
-  if (el('inputWifiPass')) restaurant.wifi.password = el('inputWifiPass').value;
+  collectFields([SF.wifiSsid, SF.wifiPassword], el, restaurant);
 
-  const resCheckbox = el('inputAllowReservations');
-  if (resCheckbox) {
-    restaurant.allowReservations = resCheckbox.checked;
-    const slider = el('sliderReservations');
-    if (slider) slider.style.backgroundColor = resCheckbox.checked ? '#38A169' : '#2a3a33';
-  }
+  collectFields([SF.reservations], el, restaurant);
 
   // Reservas v2 (69ª suite): capacidad editable. Número vacío = campo fuera;
   // vaciar TODO el bloque REMUEVE reservationConfig (defaults server-side
@@ -1429,73 +1457,14 @@ export function updateLiveState() {
     else delete restaurant.reservationConfig;
   }
 
-  const couponsCheckbox = el('inputAllowCoupons');
-  if (couponsCheckbox) {
-    restaurant.allowCoupons = couponsCheckbox.checked;
-    const sliderC = el('sliderCoupons');
-    if (sliderC) sliderC.style.backgroundColor = couponsCheckbox.checked ? '#38A169' : '#2a3a33';
-  }
-
-  const splitCheckbox = el('inputAllowBillSplitter');
-  if (splitCheckbox) {
-    restaurant.allowBillSplitter = splitCheckbox.checked;
-    const sliderS = el('sliderBillSplitter');
-    if (sliderS) sliderS.style.backgroundColor = splitCheckbox.checked ? '#38A169' : '#2a3a33';
-  }
-
-  const annInput = el('inputAnnouncement');
-  if (annInput) restaurant.announcement = annInput.value.trim();
-  const payInput = el('inputPaymentLink');
-  if (payInput) restaurant.paymentLink = payInput.value.trim();
-  const onlinePayCheckbox = el('inputAllowOnlinePayment');
-  if (onlinePayCheckbox) {
-    restaurant.allowOnlinePayment = onlinePayCheckbox.checked;
-    const sliderOP = el('sliderOnlinePayment');
-    if (sliderOP) sliderOP.style.backgroundColor = onlinePayCheckbox.checked ? '#38A169' : '#2a3a33';
-  }
-  // Descubrir beta: opt-in explícito (default apagado).
-  const discoveryCheckbox = el('inputAllowDiscovery');
-  if (discoveryCheckbox) {
-    restaurant.allowDiscovery = discoveryCheckbox.checked === true;
-    const sliderD = el('sliderDiscovery');
-    if (sliderD) sliderD.style.backgroundColor = discoveryCheckbox.checked ? '#38A169' : '#2a3a33';
-  }
-  // Servicio de mesa: interruptores del dueño (defaults encendidos).
-  const waiterCheckbox = el('inputAllowWaiterCall');
-  if (waiterCheckbox) {
-    restaurant.allowWaiterCall = waiterCheckbox.checked !== false;
-    const sliderW = el('sliderWaiterCall');
-    if (sliderW) sliderW.style.backgroundColor = waiterCheckbox.checked ? '#38A169' : '#2a3a33';
-  }
-  const billCheckbox = el('inputAllowBillRequest');
-  if (billCheckbox) {
-    restaurant.allowBillRequest = billCheckbox.checked !== false;
-    const sliderB = el('sliderBillRequest');
-    if (sliderB) sliderB.style.backgroundColor = billCheckbox.checked ? '#38A169' : '#2a3a33';
-  }
-  // Vibración al agregar al carrito (default ON).
-  const vibrationCheckbox = el('inputAllowVibrationOnAdd');
-  if (vibrationCheckbox) {
-    restaurant.allowVibrationOnAdd = vibrationCheckbox.checked !== false;
-    const sliderV = el('sliderVibrationOnAdd');
-    if (sliderV) sliderV.style.backgroundColor = vibrationCheckbox.checked ? '#38A169' : '#2a3a33';
-  }
-  // Vitrina vs con pedidos (default encendido).
-  const ordersCheckbox = el('inputAllowMenuOrders');
-  if (ordersCheckbox) {
-    restaurant.allowMenuOrders = ordersCheckbox.checked !== false;
-    const sliderO = el('sliderMenuOrders');
-    if (sliderO) sliderO.style.backgroundColor = ordersCheckbox.checked ? '#38A169' : '#2a3a33';
-  }
+  // Segmento tardío B: cupones → vitrina, en el orden histórico.
+  collectFields(SF_LATE_B, el, restaurant);
 
   // Takeaway Programado (73ª): opt-in. La config solo viaja con el feature
   // encendido y se sanea con la MISMA regla del servidor (una sola fuente).
   // Vaciar el aviso previo REMUEVE la clave (vuelve al automático de F7).
-  const preOrdersCheckbox = el('inputAllowPreOrders');
-  if (preOrdersCheckbox) {
-    restaurant.allowPreOrders = preOrdersCheckbox.checked === true;
-    const sliderP = el('sliderPreOrders');
-    if (sliderP) sliderP.style.backgroundColor = preOrdersCheckbox.checked ? '#38A169' : '#2a3a33';
+  collectFields([SF.preOrders], el, restaurant);
+  if (el('inputAllowPreOrders')) {
     if (restaurant.allowPreOrders) {
       const nextPickupConfig = sanitizePickupConfig({
         intervalMinutes: el('inputPickupInterval') ? el('inputPickupInterval').value : undefined,
@@ -1510,48 +1479,8 @@ export function updateLiveState() {
     }
   }
 
-  const schedCheck = el('inputScheduleEnabled');
-  if (schedCheck) {
-    restaurant.scheduleEnabled = schedCheck.checked;
-    const sliderSched = el('sliderSchedule');
-    if (sliderSched) sliderSched.style.backgroundColor = schedCheck.checked ? '#38A169' : '#2a3a33';
-  }
-  const schedHours = el('inputScheduleActiveHours');
-  if (schedHours) restaurant.scheduleActiveHours = schedHours.value.trim();
-
-  // Cierre manual del dueño (override del horario; default apagado).
-  const forceClosedCheck = el('inputForceClosed');
-  if (forceClosedCheck) {
-    restaurant.forceClosed = forceClosedCheck.checked === true;
-    const sliderFC = el('sliderForceClosed');
-    if (sliderFC) sliderFC.style.backgroundColor = forceClosedCheck.checked ? '#E53E3E' : '#2a3a33';
-  }
-
-  // Contador "Cierra en…" en el badge del menú (default encendido).
-  const closingCdCheck = el('inputShowClosingCountdown');
-  if (closingCdCheck) {
-    restaurant.showClosingCountdown = closingCdCheck.checked !== false;
-    const sliderCd = el('sliderShowClosingCountdown');
-    if (sliderCd) sliderCd.style.backgroundColor = closingCdCheck.checked ? '#38A169' : '#2a3a33';
-  }
-
-  // F5 "Tendencia honesta": chip "Muy pedido" con ventas reales (default ON).
-  const trendingCheck = el('inputShowTrendingChip');
-  if (trendingCheck) {
-    restaurant.showTrendingChip = trendingCheck.checked !== false;
-    const sliderTrending = el('sliderShowTrendingChip');
-    if (sliderTrending) sliderTrending.style.backgroundColor = trendingCheck.checked ? '#38A169' : '#2a3a33';
-  }
-
-  // F7 "El Tiempo Real": estimación honesta de preparación (default ON).
-  const prepEstimateCheck = el('inputShowPrepEstimate');
-  if (prepEstimateCheck) {
-    restaurant.showPrepEstimate = prepEstimateCheck.checked !== false;
-    const sliderPrep = el('sliderShowPrepEstimate');
-    if (sliderPrep) sliderPrep.style.backgroundColor = prepEstimateCheck.checked ? '#38A169' : '#2a3a33';
-  }
-
-  if (el('inputTableCount')) restaurant.tableCount = parseInt(el('inputTableCount').value) || 10;
+  // Segmento tardío C: horario/cierre/contador/tendencia/ETA/mesas.
+  collectFields(SF_LATE_C, el, restaurant);
 
   if (el('studioNavRestaurantName')) el('studioNavRestaurantName').textContent = restaurant.name;
   // URL pública real (https + dominio de la app) en vez de `/m/slug` a secas:
@@ -1578,8 +1507,7 @@ export function toggleSimpleMode(checked) {
   const el = id => document.getElementById(id);
   const cb = el('inputSimpleMode');
   if (cb) cb.checked = checked === true;
-  const slider = el('sliderSimpleMode');
-  if (slider) slider.style.backgroundColor = checked ? '#38A169' : '#2a3a33';
+  paintToggleSlider(el, 'sliderSimpleMode', checked === true);
   applySimpleModeVisibility();
   triggerAutoSave();
 }
@@ -1930,12 +1858,7 @@ export function renderStudioUI() {
   if (el('studioNavUserEmail')) el('studioNavUserEmail').textContent = currentUser.email;
 
   // Modo simple / avanzado: aplicar visibilidad de secciones avanzadas
-  const simpleCb = el('inputSimpleMode');
-  if (simpleCb) {
-    simpleCb.checked = restaurant.simpleMode === true;
-    const slider = el('sliderSimpleMode');
-    if (slider) slider.style.backgroundColor = restaurant.simpleMode === true ? '#38A169' : '#2a3a33';
-  }
+  loadFields([SF.simpleMode], el, restaurant);
   applySimpleModeVisibility();
 
   lastValidSlug = normalizeMenuSlug(restaurant.slug || '') || lastValidSlug;
@@ -1947,23 +1870,13 @@ export function renderStudioUI() {
   renderQuickMetrics();
   renderOnboardingMod(restaurant);
 
-  if (el('inputLocalName')) el('inputLocalName').value = restaurant.name || '';
-  if (el('inputLocalSlogan')) el('inputLocalSlogan').value = restaurant.slogan || '';
+  loadFields([SF.name, SF.slogan], el, restaurant);
   if (el('inputLocalSlug')) el('inputLocalSlug').value = lastValidSlug;
-  if (el('inputLocalCurrency')) el('inputLocalCurrency').value = restaurant.currency || '$';
-  if (el('inputPhone')) el('inputPhone').value = restaurant.phone || '';
+  loadFields([SF.currency, SF.phone], el, restaurant);
 
-  if (restaurant.wifi) {
-    if (el('inputWifiSsid')) el('inputWifiSsid').value = restaurant.wifi.ssid || '';
-    if (el('inputWifiPass')) el('inputWifiPass').value = restaurant.wifi.password || '';
-  }
+  loadFields([SF.wifiSsid, SF.wifiPassword], el, restaurant);
 
-  const resCheckbox = el('inputAllowReservations');
-  if (resCheckbox) {
-    resCheckbox.checked = restaurant.allowReservations !== false;
-    const slider = el('sliderReservations');
-    if (slider) slider.style.backgroundColor = resCheckbox.checked ? '#38A169' : '#2a3a33';
-  }
+  loadFields([SF.reservations], el, restaurant);
 
   // Reservas v2: config de capacidad → inputs (vacío = default del sistema).
   const resvCfg = restaurant.reservationConfig || {};
@@ -1972,11 +1885,7 @@ export function renderStudioUI() {
   if (el('inputResvMaxPax')) el('inputResvMaxPax').value = resvCfg.maxPax !== undefined && resvCfg.maxPax !== null ? String(resvCfg.maxPax) : '';
   if (el('inputResvMaxAdvance')) el('inputResvMaxAdvance').value = resvCfg.maxAdvanceDays !== undefined && resvCfg.maxAdvanceDays !== null ? String(resvCfg.maxAdvanceDays) : '';
 
-  if (el('inputInstagram')) el('inputInstagram').value = restaurant.instagram || '';
-  if (el('inputFacebook')) el('inputFacebook').value = restaurant.facebook || '';
-  if (el('inputTiktok')) el('inputTiktok').value = restaurant.tiktok || '';
-  if (el('inputX')) el('inputX').value = restaurant.x || '';
-  if (el('inputGoogleReview')) el('inputGoogleReview').value = restaurant.googleReview || '';
+  loadFields(SF_SOCIAL, el, restaurant);
   validateGoogleReviewLink();
   // Embudo Google: se carga solo una vez por sesión (el botón ↻ fuerza).
   if (!window.__stFunnelLoaded) {
@@ -1988,7 +1897,7 @@ export function renderStudioUI() {
 
   // Visibilidad SEO local: priceRange con allowlist, sameAs como [url],
   // lat/lng numérico (0 es válido — Ecuador está sobre el ecuador).
-  if (el('inputPriceRange')) el('inputPriceRange').value = restaurant.priceRange || '';
+  loadFields([SF.priceRange], el, restaurant);
   if (el('inputSameAs')) el('inputSameAs').value = (Array.isArray(restaurant.sameAs) ? restaurant.sameAs[0] : restaurant.sameAs) || '';
   if (el('inputLatitude')) el('inputLatitude').value = formatCoordinate(restaurant.latitude, 'lat');
   if (el('inputLongitude')) el('inputLongitude').value = formatCoordinate(restaurant.longitude, 'lng');
@@ -2029,106 +1938,18 @@ export function renderStudioUI() {
   const neonCustomRowLoad = document.getElementById('neonCustomRow');
   if (neonCustomRowLoad) neonCustomRowLoad.style.display = (isNeonLoad && Boolean(storedCustom)) ? 'flex' : 'none';
 
-  const couponsCheckbox = el('inputAllowCoupons');
-  if (couponsCheckbox) {
-    couponsCheckbox.checked = restaurant.allowCoupons !== false;
-    const sliderC = el('sliderCoupons');
-    if (sliderC) sliderC.style.backgroundColor = couponsCheckbox.checked ? '#38A169' : '#2a3a33';
-  }
-
-  const splitCheckbox = el('inputAllowBillSplitter');
-  if (splitCheckbox) {
-    splitCheckbox.checked = restaurant.allowBillSplitter !== false;
-    const sliderS = el('sliderBillSplitter');
-    if (sliderS) sliderS.style.backgroundColor = splitCheckbox.checked ? '#38A169' : '#2a3a33';
-  }
-
-  if (el('inputAnnouncement')) el('inputAnnouncement').value = restaurant.announcement || '';
-  if (el('inputPaymentLink')) el('inputPaymentLink').value = restaurant.paymentLink || '';
-
-  const onlinePayCheckbox = el('inputAllowOnlinePayment');
-  if (onlinePayCheckbox) {
-    onlinePayCheckbox.checked = restaurant.allowOnlinePayment === true;
-    const sliderOP = el('sliderOnlinePayment');
-    if (sliderOP) sliderOP.style.backgroundColor = onlinePayCheckbox.checked ? '#38A169' : '#2a3a33';
-  }
-  const discoveryCheckbox = el('inputAllowDiscovery');
-  if (discoveryCheckbox) {
-    discoveryCheckbox.checked = restaurant.allowDiscovery === true;
-    const sliderD = el('sliderDiscovery');
-    if (sliderD) sliderD.style.backgroundColor = discoveryCheckbox.checked ? '#38A169' : '#2a3a33';
-  }
-  const waiterLoad = el('inputAllowWaiterCall');
-  if (waiterLoad) {
-    waiterLoad.checked = restaurant.allowWaiterCall !== false;
-    const sliderW = el('sliderWaiterCall');
-    if (sliderW) sliderW.style.backgroundColor = waiterLoad.checked ? '#38A169' : '#2a3a33';
-  }
-  const billLoad = el('inputAllowBillRequest');
-  if (billLoad) {
-    billLoad.checked = restaurant.allowBillRequest !== false;
-    const sliderB = el('sliderBillRequest');
-    if (sliderB) sliderB.style.backgroundColor = billLoad.checked ? '#38A169' : '#2a3a33';
-  }
-  const vibrationLoad = el('inputAllowVibrationOnAdd');
-  if (vibrationLoad) {
-    vibrationLoad.checked = restaurant.allowVibrationOnAdd !== false;
-    const sliderV = el('sliderVibrationOnAdd');
-    if (sliderV) sliderV.style.backgroundColor = vibrationLoad.checked ? '#38A169' : '#2a3a33';
-  }
-  const ordersLoad = el('inputAllowMenuOrders');
-  if (ordersLoad) {
-    ordersLoad.checked = restaurant.allowMenuOrders !== false;
-    const sliderO = el('sliderMenuOrders');
-    if (sliderO) sliderO.style.backgroundColor = ordersLoad.checked ? '#38A169' : '#2a3a33';
-  }
+  loadFields(SF_LATE_B, el, restaurant);
 
   // Takeaway Programado (73ª): toggle + config del dueño (defaults del server).
-  const preOrdersLoad = el('inputAllowPreOrders');
-  if (preOrdersLoad) {
-    preOrdersLoad.checked = restaurant.allowPreOrders === true;
-    const sliderP = el('sliderPreOrders');
-    if (sliderP) sliderP.style.backgroundColor = preOrdersLoad.checked ? '#38A169' : '#2a3a33';
+  loadFields([SF.preOrders], el, restaurant);
+  if (el('inputAllowPreOrders')) {
     const cfg = sanitizePickupConfig(restaurant.pickupConfig) || {};
     if (el('inputPickupInterval')) el('inputPickupInterval').value = String(cfg.intervalMinutes || 15);
     if (el('inputPickupMaxPerSlot')) el('inputPickupMaxPerSlot').value = String(cfg.maxPerSlot || 4);
     if (el('inputPickupLead')) el('inputPickupLead').value = cfg.leadMinutes != null ? String(cfg.leadMinutes) : '';
   }
 
-  const schedCheck = el('inputScheduleEnabled');
-  if (schedCheck) {
-    schedCheck.checked = !!restaurant.scheduleEnabled;
-    const sliderSched = el('sliderSchedule');
-    if (sliderSched) sliderSched.style.backgroundColor = schedCheck.checked ? '#38A169' : '#2a3a33';
-  }
-  if (el('inputScheduleActiveHours')) el('inputScheduleActiveHours').value = restaurant.scheduleActiveHours || '';
-  const forceClosedLoad = el('inputForceClosed');
-  if (forceClosedLoad) {
-    forceClosedLoad.checked = restaurant.forceClosed === true;
-    const sliderFC = el('sliderForceClosed');
-    if (sliderFC) sliderFC.style.backgroundColor = forceClosedLoad.checked ? '#E53E3E' : '#2a3a33';
-  }
-  const closingCdLoad = el('inputShowClosingCountdown');
-  if (closingCdLoad) {
-    closingCdLoad.checked = restaurant.showClosingCountdown !== false;
-    const sliderCd = el('sliderShowClosingCountdown');
-    if (sliderCd) sliderCd.style.backgroundColor = closingCdLoad.checked ? '#38A169' : '#2a3a33';
-  }
-  // F5: chip de tendencia (default encendido).
-  const trendingLoad = el('inputShowTrendingChip');
-  if (trendingLoad) {
-    trendingLoad.checked = restaurant.showTrendingChip !== false;
-    const sliderTrending = el('sliderShowTrendingChip');
-    if (sliderTrending) sliderTrending.style.backgroundColor = trendingLoad.checked ? '#38A169' : '#2a3a33';
-  }
-  // F7: tiempo estimado de preparación (default encendido).
-  const prepLoad = el('inputShowPrepEstimate');
-  if (prepLoad) {
-    prepLoad.checked = restaurant.showPrepEstimate !== false;
-    const sliderPrep = el('sliderShowPrepEstimate');
-    if (sliderPrep) sliderPrep.style.backgroundColor = prepLoad.checked ? '#38A169' : '#2a3a33';
-  }
-  if (el('inputTableCount')) el('inputTableCount').value = restaurant.tableCount || 10;
+  loadFields(SF_LATE_C, el, restaurant);
 
   if (restaurant.logoUrl) {
     if (el('logoPreviewBox')) el('logoPreviewBox').innerHTML = `<img src="${escapeHtml(restaurant.logoUrl)}" style="width:100%; height:100%; object-fit:cover;">`;
@@ -2142,28 +1963,13 @@ export function renderStudioUI() {
   if (bannerInput) bannerInput.value = restaurant.bannerUrl || '';
   renderBannerPreviewUI();
 
-  const bizSelect = el('inputBusinessType');
-  if (bizSelect) bizSelect.value = normalizeBusinessType(restaurant.businessType);
-
-  if (el('inputRestaurantCity')) el('inputRestaurantCity').value = restaurant.city || '';
-  const weatherToggle = el('inputSmartWeatherEnabled');
-  if (weatherToggle) weatherToggle.checked = restaurant.smartWeatherEnabled === true;
+  loadFields(SF_IDENTITY_LATE_LOAD, el, restaurant);
   updateWeatherToggleStyle();
 
-  const loyaltyCheckbox = el('inputAllowLoyaltyPoints');
-  if (loyaltyCheckbox) {
-    loyaltyCheckbox.checked = restaurant.allowLoyaltyPoints === true;
-    const sliderL = el('sliderLoyaltyPoints');
-    if (sliderL) sliderL.style.backgroundColor = loyaltyCheckbox.checked ? '#38A169' : '#2a3a33';
-  }
+  loadFields([SF.loyaltyToggle], el, restaurant);
 
   const loyaltyCfg = restaurant.loyaltyConfig || {};
-  const loyaltyPerOrder = el('inputLoyaltyPointsPerOrder');
-  if (loyaltyPerOrder) loyaltyPerOrder.value = loyaltyCfg.pointsPerOrder ?? 10;
-  const loyaltyPerCurrency = el('inputLoyaltyPointsPerCurrency');
-  if (loyaltyPerCurrency) loyaltyPerCurrency.value = loyaltyCfg.pointsPerCurrency ?? 1;
-  const loyaltyStamps = el('inputLoyaltyStampsTarget');
-  if (loyaltyStamps) loyaltyStamps.value = loyaltyCfg.stampsTarget ?? 6;
+  loadFields(SF_LOYALTY_NUMS, el, restaurant);
   const loyaltyVisit = el('inputLoyaltyVisitRewardTitle');
   if (loyaltyVisit) loyaltyVisit.value = (loyaltyCfg.visitReward && loyaltyCfg.visitReward.title) || 'Café de bienvenida';
   renderLoyaltyRewardRows();
@@ -2174,8 +1980,7 @@ export function renderStudioUI() {
   if (loyaltyLevelsToggle) {
     const levels = Array.isArray(loyaltyCfg.levels) ? loyaltyCfg.levels : [];
     loyaltyLevelsToggle.checked = levels.length > 0;
-    const sliderLL = el('sliderLoyaltyLevels');
-    if (sliderLL) sliderLL.style.backgroundColor = loyaltyLevelsToggle.checked ? '#38A169' : '#2a3a33';
+    paintToggleSlider(el, 'sliderLoyaltyLevels', loyaltyLevelsToggle.checked);
     const levelsRows = el('loyaltyLevelsRows');
     if (levelsRows) levelsRows.style.display = loyaltyLevelsToggle.checked ? 'flex' : 'none';
     for (let i = 1; i <= 3; i++) {
@@ -2190,35 +1995,16 @@ export function renderStudioUI() {
     }
   }
 
-  const iceCreamCheckbox = el('inputAllowIceCreamWizard');
-  if (iceCreamCheckbox) {
-    iceCreamCheckbox.checked = restaurant.allowIceCreamWizard === true || (restaurant.businessType === 'heladeria' && restaurant.allowIceCreamWizard !== false);
-    const sliderI = el('sliderIceCreamWizard');
-    if (sliderI) sliderI.style.backgroundColor = iceCreamCheckbox.checked ? '#38A169' : '#2a3a33';
-  }
-  const iceCreamLabelInput = el('inputIceCreamBuilderLabel');
-  if (iceCreamLabelInput) {
-    iceCreamLabelInput.value = restaurant.iceCreamBuilderLabel || '';
-  }
-  const iceCreamBtnSelect = el('inputIceCreamButtonStyle');
-  if (iceCreamBtnSelect) {
-    iceCreamBtnSelect.value = resolveIceCreamButtonStyle(restaurant.iceCreamButtonStyle);
-  }
+  loadFields([SF.iceCreamToggle, SF.iceCreamLabel, SF.iceCreamBtnStyle], el, restaurant);
 
-  const perfumeryCheckbox = el('inputAllowPerfumery');
-  if (perfumeryCheckbox) {
-    perfumeryCheckbox.checked = restaurant.allowPerfumery === true || (restaurant.businessType === 'perfumery' && restaurant.allowPerfumery !== false);
-    const sliderP = el('sliderPerfumery');
-    if (sliderP) sliderP.style.backgroundColor = perfumeryCheckbox.checked ? '#38A169' : '#2a3a33';
-  }
+  loadFields([SF.perfumeryToggle], el, restaurant);
 
   // Itinerario visual de boda: poblar editor + filas
   const wedIt = restaurant.weddingItinerary || {};
   const weddingEnabledInput = el('inputWeddingItineraryEnabled');
   if (weddingEnabledInput) {
     weddingEnabledInput.checked = wedIt.enabled === true;
-    const sliderW = el('sliderWeddingItinerary');
-    if (sliderW) sliderW.style.backgroundColor = weddingEnabledInput.checked ? '#38A169' : '#2a3a33';
+    paintToggleSlider(el, 'sliderWeddingItinerary', weddingEnabledInput.checked);
   }
   if (el('inputWeddingTitle')) el('inputWeddingTitle').value = wedIt.title || '';
   if (el('inputWeddingCouple')) el('inputWeddingCouple').value = wedIt.coupleNames || '';
@@ -3480,8 +3266,7 @@ export function setReservationStatus(id, status) { return setReservationStatusMo
 export function toggleLoyaltyLevels(inputEl) {
   const rowsEl = el('loyaltyLevelsRows');
   if (rowsEl) rowsEl.style.display = inputEl && inputEl.checked ? 'flex' : 'none';
-  const sliderLL = el('sliderLoyaltyLevels');
-  if (sliderLL) sliderLL.style.backgroundColor = inputEl && inputEl.checked ? '#38A169' : '#2a3a33';
+  paintToggleSlider(el, 'sliderLoyaltyLevels', Boolean(inputEl && inputEl.checked));
 }
 
 // Bind all functions to window for HTML inline event handlers

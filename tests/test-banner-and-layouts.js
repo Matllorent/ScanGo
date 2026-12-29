@@ -299,8 +299,8 @@ async function runTests() {
   assert.ok(feManifestSrc.includes('"helado-fiesta"') && feManifestSrc.includes('"cioccolato"'), 'el manifest generado debe aceptar los temas de heladería en validThemes');
   // El botón del asistente se ancla en el flag, no en el rubro: un `false` explícito del
   // dueño apaga el asistente aunque businessType sea 'heladeria'.
-  assert.ok(headerModSrc.includes('const isHeladeria = ctx.getRestaurantData().allowIceCreamWizard === true;'), 'menuHeader.js debe respetar allowIceCreamWizard=false para no mostrar el asistente apagado');
-  assert.ok(!headerModSrc.includes("ctx.getRestaurantData().businessType === 'heladeria' || ctx.getRestaurantData().allowIceCreamWizard"), 'menuHeader.js no debe forzar el asistente por rubro cuando el dueño lo apagó');
+  assert.ok(headerModSrc.includes('const isHeladeria = ctx.restaurantData.allowIceCreamWizard === true;'), 'menuHeader.js debe respetar allowIceCreamWizard=false para no mostrar el asistente apagado');
+  assert.ok(!headerModSrc.includes("ctx.restaurantData.businessType === 'heladeria' || ctx.restaurantData.allowIceCreamWizard"), 'menuHeader.js no debe forzar el asistente por rubro cuando el dueño lo apagó');
   assert.ok(renderSrc.includes('Los Mejores Platos de la Casa'), 'El carrusel superior debe mostrar Los Mejores Platos en las morfologías board');
   // Fase E pulido: overlay por clase condicional y títulos del carrusel traducibles
   assert.ok(renderSrc.includes("dish-has-photo"), 'menuRender.js debe marcar los cards con foto con la clase dish-has-photo');
@@ -468,11 +468,11 @@ async function runTests() {
   // suite 66ª test-quick-wins §3 cubre los slots por morfología).
   assert.ok(/\.dish-schedule-kicker\s*\{\s*display:\s*block;/.test(menuCss) && /var\(--chalk-dim, #6E6E6E\)/.test(menuCss), 'kicker de horario VISIBLE en todos los temas (base global con --chalk-dim, invariante #6 de test-quick-wins)');
   assert.ok(!/body\.theme-nordico \.dish-schedule-kicker/.test(menuCss), 'nordico: sin regla duplicada del kicker (la base global la cubre)');
-  assert.ok(/body\.theme-nordico \.cat-pill\.active,\s*body\.theme-nordico \.cat-pill\[aria-pressed="true"\]/.test(menuCss), 'nordico: pastilla activa en tinta plena (aria-pressed aliñado con estado a11y)');
-  assert.ok(/body\.theme-nordico \.controls-wrapper\s*\{[^}]*border:\s*1px solid #E9E9EA/.test(menuCss) && /body\.theme-nordico \.controls-wrapper\s*\{[^}]*border-radius:\s*var\(--nordico-radius-card\)/.test(menuCss), 'nordico: barra sticky = tarjeta blanca con hairline');
-  assert.ok(/body\.theme-nordico\.layout-classic \.chef-special-card\s*\{[^}]*border-radius:\s*var\(--nordico-radius-card\)/.test(menuCss), 'nordico: chef specials visten la misma tarjeta fila');
-  assert.ok(/body\.theme-nordico #floatingCart\s*\{[^}]*border-radius:\s*999px/.test(menuCss) && /body\.theme-nordico #cartTotalBadge\s*\{[^}]*background:\s*#121212/.test(menuCss), 'nordico: carrito flotante = barra blanca hairline con chip de tinta');
-  assert.ok(/body\.theme-nordico \.dish-badge\s*\{\s*background:\s*none !important;/.test(menuCss), 'nordico: badges como texto mínimo sin chips de color (el AGOTADO rojo queda)');
+  assert.ok(/body\.theme-nordico\s*\{[^}]*--pill-active-bg:\s*#121212/.test(menuCss) && /\.cat-pill\[aria-pressed="true"\]\s*\{[^}]*background:\s*var\(--pill-active-bg, var\(--chalk-gold\)\)/.test(menuCss), 'nordico: pastilla activa en tinta plena vía --pill-active-* (aria-pressed aliñado con estado a11y)');
+  assert.ok(/body\.theme-nordico\s*\{[^}]*--controls-border:\s*1px solid var\(--border-chalk\)/.test(menuCss) && /body\.theme-nordico\s*\{[^}]*--controls-radius:\s*var\(--nordico-radius-card\)/.test(menuCss) && /border:\s*var\(--controls-border, none\)/.test(menuCss), 'nordico: barra sticky = tarjeta blanca con hairline vía variables --controls-*');
+  assert.ok(/body\.theme-nordico\s*\{[^}]*--chef-card-radius:\s*var\(--nordico-radius-card\)/.test(menuCss) && /\.chef-special-card\s*\{[^}]*border-radius:\s*var\(--chef-card-radius, 12px\)/.test(menuCss), 'nordico: chef specials visten la misma tarjeta fila vía --chef-card-*');
+  assert.ok(/body\.theme-nordico\s*\{[^}]*--cartbar-radius:\s*999px/.test(menuCss) && /body\.theme-nordico\s*\{[^}]*--cartbadge-bg:\s*#121212/.test(menuCss) && /border-radius:\s*var\(--cartbar-radius, 30px\)/.test(menuCss), 'nordico: carrito flotante = barra blanca hairline con chip de tinta vía variables --cartbar-*/--cartbadge-*');
+  assert.ok(/body\.theme-nordico\s*\{[^}]*--badge-bg:\s*none/.test(menuCss) && /\.dish-badge\s*\{[^}]*background:\s*var\(--badge-bg, transparent\)/.test(menuCss), 'nordico: badges como texto mínimo sin chips de color vía --badge-* (el AGOTADO rojo queda)');
   console.log('✓ Tema Nordico "BISTRÓ NORDICO": off-white+tinta, tarjeta fila (piedra/figure 112px), kicker horario visible en todos los temas, pills y sticky hairline (AA)');
 
   // ─────────────────────────────────────────────────────────────
@@ -485,23 +485,23 @@ async function runTests() {
   assert.ok(/body\.theme-fuego\.layout-classic \.dish-card\s*\{[^}]*grid-template-columns:\s*104px 1fr auto/.test(menuCss) && /body\.theme-fuego\.layout-classic \.dish-body\s*\{[^}]*display:\s*flex/.test(menuCss), 'fuego: fila de hornada (miniatura 104 | cuerpo flex | acción)');
   assert.ok(/body\.theme-fuego \.category-title::after\s*\{[^}]*width:\s*46px/.test(menuCss) && /body\.theme-fuego \.category-title::after\s*\{[^}]*height:\s*4px/.test(menuCss), 'fuego: firma = barrita ember 46×4 bajo el título de categoría');
   assert.ok(/body\.theme-fuego \.btn-add\s*\{[^}]*background:\s*#E8853B/.test(menuCss) && /body\.theme-fuego \.btn-add\s*\{[^}]*color:\s*#201812/.test(menuCss), 'fuego: botón + = brasa con tinta de masa');
-  assert.ok(/body\.theme-fuego button\[data-tip-pill\]\[style\*="chalk-gold"\]/.test(menuCss) && /background:\s*#E8853B !important/.test(menuCss.slice(menuCss.indexOf('body.theme-fuego button[data-tip-pill]'), menuCss.indexOf('body.theme-fuego button[data-tip-pill]') + 300)), 'fuego: override de pill de propina ember con tinta (JS pinta chalk-gold)');
+  assert.ok(/body\.theme-fuego button\[data-tip-pill\]\.is-tip-active/.test(menuCss) && /background:\s*#E8853B !important/.test(menuCss.slice(menuCss.indexOf('body.theme-fuego button[data-tip-pill].is-tip-active'), menuCss.indexOf('body.theme-fuego button[data-tip-pill].is-tip-active') + 300)), 'fuego: override de pill de propina ember con tinta (clase is-tip-active)');
 
   // BURGER — papel kraft + mostaza/ketchup, morfología franja de cuadros
   assert.ok(/body\.theme-burger\s*\{[^}]*--bg-chalkboard:\s*#F3ECE0/.test(menuCss) && /body\.theme-burger\s*\{[^}]*--chalk-white:\s*#241D15/.test(menuCss), 'burger: papel kraft #F3ECE0 + tinta calada #241D15');
   assert.ok(/body\.theme-burger\.layout-classic \.dish-name\s*\{[^}]*text-transform:\s*uppercase/.test(menuCss) && /body\.theme-burger\.layout-classic \.dish-desc\s*\{[^}]*text-transform:\s*none/.test(menuCss), 'burger: nombre de plato uppercase 800 con descripción en caja normal');
   assert.ok(/conic-gradient\(#C0392B 25%, #E3A81F 0 50%, #C0392B 0 75%, #E3A81F 0\)/.test(menuCss) && /body\.theme-burger \.category-title::after/.test(menuCss), 'burger: firma = franja de cuadros ketchup-mostaza (conic checkerboard)');
-  assert.ok(/body\.theme-burger \.btn-add\s*\{[^}]*background:\s*#241D15/.test(menuCss) && /body\.theme-burger \.btn-add\s*\{[^}]*color:\s*#E3A81F/.test(menuCss) && /body\.theme-burger \.btn-add:hover\s*\{[^}]*background:\s*#C0392B/.test(menuCss), 'burger: botón + tinta con mostaza, hover ketchup');
-  assert.ok(/body\.theme-burger \.dish-badge\[style\*="background:#E53E3E"\]\s*\{[^}]*background:\s*#C0392B !important/.test(menuCss), 'burger: AGOTADO queda en chip ketchup con blanco (información, no adorno)');
-  assert.ok(/body\.theme-burger \.menu-header\s*\{[^}]*--chalk-white:\s*#241D15/.test(menuCss) && /body\.theme-burger\.has-hero-banner \.menu-header/.test(menuCss), 'burger: header re-scopeado a tinta + scrim kraft con portada');
+  assert.ok(/body\.theme-burger\s*\{[^}]*--add-bg:\s*#241D15/.test(menuCss) && /body\.theme-burger\s*\{[^}]*--add-ink:\s*#E3A81F/.test(menuCss) && /body\.theme-burger\s*\{[^}]*--add-hover-bg:\s*#C0392B/.test(menuCss), 'burger: botón + tinta con mostaza, hover ketchup vía variables --add-*');
+  assert.ok(/body\.theme-burger\s*\{[^}]*--soldout-bg:\s*#C0392B/.test(menuCss) && /\.badge-soldout\s*\{[^}]*background:\s*var\(--soldout-bg, #E53E3E\)/.test(menuCss), 'burger: AGOTADO queda en chip ketchup con blanco vía --soldout-bg (información, no adorno)');
+  assert.ok(/body\.theme-burger\s*\{[^}]*--header-ink:\s*#241D15/.test(menuCss) && /body\.theme-burger\s*\{[^}]*--header-bg-hero:\s*linear-gradient\(180deg, rgba\(243, 236, 224, 0\.92\)/.test(menuCss) && /background:\s*var\(--header-bg, #101614\)/.test(menuCss), 'burger: header por variables --header-* (tinta + scrim kraft con portada, consumidas por la base)');
 
   // VEGGIE — avena + hoja, morfología brote (teardrop rotado)
   assert.ok(/body\.theme-veggie\s*\{[^}]*--bg-chalkboard:\s*#F7F5EC/.test(menuCss) && /body\.theme-veggie\s*\{[^}]*--chalk-gold:\s*#3F6B34/.test(menuCss), 'veggie: avena #F7F5EC + hoja #3F6B34 como acento (--chalk-gold)');
   assert.ok(/body\.theme-veggie \.category-title::before\s*\{[^}]*border-radius:\s*0 50% 50% 50%/.test(menuCss) && /transform:\s*rotate\(-45deg\)/.test(menuCss.slice(menuCss.indexOf('body.theme-veggie .category-title::before'), menuCss.indexOf('body.theme-veggie .category-title::before') + 300)), 'veggie: firma = brote teardrop CSS rotado -45° junto al título');
   assert.ok(/body\.theme-veggie\s*\{[^}]*--veggie-radius:\s*16px/.test(menuCss) && /body\.theme-veggie\.layout-classic \.dish-card\s*\{[^}]*border-radius:\s*var\(--veggie-radius\)/.test(menuCss), 'veggie: tarjetas de radio 16 suaves (huerta)');
-  assert.ok(/body\.theme-veggie\.layout-classic \.dish-price\s*\{[^}]*color:\s*#3F6B34/.test(menuCss) && /body\.theme-veggie \.btn-add\s*\{[^}]*background:\s*#3F6B34/.test(menuCss), 'veggie: precio y botón + en hoja con blanco');
-  assert.ok(/body\.theme-veggie \.dish-badge\[style\*="background:#E53E3E"\]\s*\{[^}]*background:\s*#C24E3A !important/.test(menuCss), 'veggie: AGOTADO en chip tomate con blanco (4.7:1)');
-  assert.ok(/body\.theme-veggie button\[data-tip-pill\]\[style\*="chalk-gold"\]/.test(menuCss) && /color:\s*#FFFFFF !important/.test(menuCss.slice(menuCss.indexOf('body.theme-veggie button[data-tip-pill]'), menuCss.indexOf('body.theme-veggie button[data-tip-pill]') + 300)), 'veggie: override de pill de propina hoja con blanco');
+  assert.ok(/body\.theme-veggie\.layout-classic \.dish-price\s*\{[^}]*color:\s*#3F6B34/.test(menuCss) && /\.btn-add\s*\{[^}]*background:\s*var\(--add-bg, var\(--chalk-gold\)\)/.test(menuCss), 'veggie: precio y botón + en hoja con blanco (botón hereda --chalk-gold vía --add-bg)');
+  assert.ok(/body\.theme-veggie\s*\{[^}]*--soldout-bg:\s*#C24E3A/.test(menuCss) && /\.badge-soldout\s*\{[^}]*background:\s*var\(--soldout-bg, #E53E3E\)/.test(menuCss), 'veggie: AGOTADO en chip tomate con blanco vía --soldout-bg (4.7:1)');
+  assert.ok(/body\.theme-veggie\s*\{[^}]*--tip-active-ink:\s*#FFFFFF/.test(menuCss) && /body\.theme-veggie\s*\{[^}]*--tip-active-bg:\s*#3F6B34/.test(menuCss) && /\.tip-pill\.is-tip-active\s*\{[^}]*color:\s*var\(--tip-active-ink, #101614\)/.test(menuCss), 'veggie: pill de propina activa hoja con blanco vía variables --tip-active-*');
 
   console.log('✓ Temas de vertical oct-2026: Fuego (brasa+hornada), Burger (kraft+cuadros) y Veggie (avena+brote) con AA y firmas propias');
 

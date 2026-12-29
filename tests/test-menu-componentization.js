@@ -169,18 +169,30 @@ async function runMenuComponentizationTests() {
   assert.ok(reservationMsg.includes('*Comensales:* 4'));
   console.log('✓ Módulo de eventos, resolución de temas y reservas WhatsApp validado');
 
-  // 7. Test barrel export menu/index.js
-  const menuIndexModule = await import('../public/js/menu/index.js');
-  assert.ok(typeof menuIndexModule.openSmartReviewModal === 'function', 'index.js debe re-exportar openSmartReviewModal');
-  assert.ok(typeof menuIndexModule.analyzeCartContextForUpsell === 'function', 'index.js debe re-exportar analyzeCartContextForUpsell');
-  assert.ok(typeof menuIndexModule.calculateSplitPerPerson === 'function', 'index.js debe re-exportar calculateSplitPerPerson');
-  assert.ok(typeof menuIndexModule.getCartUnitPrice === 'function', 'index.js debe re-exportar getCartUnitPrice');
-  assert.ok(typeof menuIndexModule.openWifiModal === 'function', 'index.js debe re-exportar openWifiModal');
-  assert.ok(typeof menuIndexModule.resolveEventTheme === 'function', 'index.js debe re-exportar resolveEventTheme');
-  assert.ok(typeof menuIndexModule.buildCustomFlavors === 'function', 'index.js debe re-exportar buildCustomFlavors (sabores de heladería)');
-  assert.ok(typeof menuIndexModule.buildPerfumeryCatalog === 'function', 'index.js debe re-exportar buildPerfumeryCatalog (catálogo de perfumería)');
-  assert.ok(typeof menuIndexModule.computeTipAmount === 'function', 'index.js debe re-exportar computeTipAmount (propina del comensal)');
-  console.log('✓ Barrel export public/js/menu/index.js verificado y unificado');
+  // 7. Imports directos por módulo (el barrel menu/index.js murió en el
+  // refactor del snapshot: cada consumidor importa de su archivo fuente).
+  const directMods = {
+    smartReviews: await import('../public/js/menu/smartReviews.js'),
+    cartUpsell: await import('../public/js/menu/cartUpsell.js'),
+    orderCheckout: await import('../public/js/menu/orderCheckout.js'),
+    cartOperations: await import('../public/js/menu/cartOperations.js'),
+    menuModals: await import('../public/js/menu/menuModals.js'),
+    eventGuestMode: await import('../public/js/menu/eventGuestMode.js'),
+    iceCreamHeuristics: await import('../public/js/menu/iceCreamHeuristics.js'),
+    perfumeryHeuristics: await import('../public/js/menu/perfumeryHeuristics.js'),
+    tipCalculator: await import('../public/js/menu/tipCalculator.js'),
+  };
+  assert.ok(typeof directMods.smartReviews.openSmartReviewModal === 'function', 'smartReviews.js exporta openSmartReviewModal');
+  assert.ok(typeof directMods.cartUpsell.analyzeCartContextForUpsell === 'function', 'cartUpsell.js exporta analyzeCartContextForUpsell');
+  assert.ok(typeof directMods.orderCheckout.calculateSplitPerPerson === 'function', 'orderCheckout.js exporta calculateSplitPerPerson');
+  assert.ok(typeof directMods.cartOperations.getCartUnitPrice === 'function', 'cartOperations.js exporta getCartUnitPrice');
+  assert.ok(typeof directMods.menuModals.openWifiModal === 'function', 'menuModals.js exporta openWifiModal');
+  assert.ok(typeof directMods.eventGuestMode.resolveEventTheme === 'function', 'eventGuestMode.js exporta resolveEventTheme');
+  assert.ok(typeof directMods.iceCreamHeuristics.buildCustomFlavors === 'function', 'iceCreamHeuristics.js exporta buildCustomFlavors (sabores de heladería)');
+  assert.ok(typeof directMods.perfumeryHeuristics.buildPerfumeryCatalog === 'function', 'perfumeryHeuristics.js exporta buildPerfumeryCatalog (catálogo de perfumería)');
+  assert.ok(typeof directMods.tipCalculator.computeTipAmount === 'function', 'tipCalculator.js exporta computeTipAmount (propina del comensal)');
+  assert.ok(!fs.existsSync(path.join(__dirname, '../public/js/menu/index.js')), 'el barrel menu/index.js ya no existe (imports directos)');
+  console.log('✓ Imports directos por módulo verificados (sin barrel)');
 
   // 8. Test menu-modules.js integration
   const menuModulesSrc = fs.readFileSync(path.join(__dirname, '../public/js/menu-modules.js'), 'utf8');
@@ -193,7 +205,7 @@ async function runMenuComponentizationTests() {
   assert.ok(menuModulesSrc.includes('/js/menu/eventGuestMode.js'), 'menu-modules.js debe importar eventGuestMode.js');
   assert.ok(menuModulesSrc.includes('/js/menu/iceCreamHeuristics.js'), 'menu-modules.js debe importar iceCreamHeuristics.js (sabores reales, no demo)');
   assert.ok(menuModulesSrc.includes('/js/menu/perfumeryHeuristics.js'), 'menu-modules.js debe importar perfumeryHeuristics.js (catálogo real, no demo)');
-  assert.ok(menuModulesSrc.includes('/js/menu/index.js'), 'menu-modules.js debe importar index.js');
+  assert.ok(!menuModulesSrc.includes('/js/menu/index.js') && !menuModulesSrc.includes('window.menuBundle'), 'menu-modules.js sin barrel (imports directos; window.menuBundle murió sin consumidores)');
   assert.ok(menuModulesSrc.includes('window.togglePerfumeryMode = function()'), 'menu-modules.js debe registrar el interruptor de perfumería en window');
   assert.ok(menuModulesSrc.includes('window.toggleGroupConsolidatedView = function()'), 'menu-modules.js debe registrar la vista consolidada grupal en window');
   assert.ok(!/^[\t ]*togglePerfumeryMode,$/m.test(menuMainSrc), 'menu.js no debe exponer como local una función registrada solo en window');
@@ -232,17 +244,43 @@ async function runMenuComponentizationTests() {
   );
   console.log(`✓ ${exposed.size} funciones expuestas en window: handlers inline de menu.html y menu.js 100% resueltos`);
 
-  // 9b. Barrel link-check: todo lo que menu.js importa del barrel debe
-  // existir (un import roto tumba TODO menu.js en el navegador: cazado en
-  // el refactor de orderTracking con selectTrackedOrder).
-  const barrelImport = menuMainSrc.match(/import\s*\{([\s\S]*?)\}\s*from\s*['"]\.\/menu\/index\.js['"]/);
-  assert.ok(barrelImport, 'menu.js debe importar del barrel menu/index.js');
-  const needed = [...barrelImport[1].matchAll(/(\w+)\s+as\s+(\w+)/g)].map(m => m[1]);
-  assert.ok(needed.length > 10, 'el barrel se usa de verdad (decenas de imports)');
-  const barrel = await import('../public/js/menu/index.js');
-  const missingExports = needed.filter(n => barrel[n] === undefined);
-  assert.deepStrictEqual(missingExports, [], `Exports faltantes en el barrel (rompen menu.js): ${missingExports.join(', ')}`);
-  console.log(`✓ Barrel link-check: ${needed.length} imports de menu.js resuelven en menu/index.js`);
+  // 9b. Link-check directo: todo lo que menu.js importa de ./menu/* debe
+  // existir en su módulo fuente (un import roto tumba TODO menu.js en el
+  // navegador: cazado en el refactor de orderTracking con
+  // selectTrackedOrder). El barrel menu/index.js murió: sin re-exports.
+  assert.ok(!/from\s*['"]\.\/menu\/index\.js['"]/.test(menuMainSrc), 'menu.js no debe importar del barrel muerto menu/index.js');
+  const directImports = [...menuMainSrc.matchAll(/import\s*\{([^{}]*)\}\s*from\s*'(\.\/menu\/[^']+)'/g)];
+  assert.ok(directImports.length > 10, 'menu.js importa directo de decenas de módulos ./menu/*');
+  // Resolución ESTÁTICA de exports (sin importar: menuRender.js toca DOM
+  // al evaluarse y reventaría en Node; el link-check es de nombres).
+  const staticExportsOf = (spec) => {
+    const src = fs.readFileSync(path.join(__dirname, '../public/js', spec.slice(2)), 'utf8');
+    const names = new Set();
+    for (const re of [/export\s+(?:async\s+)?function\*?\s*([A-Za-z_$][\w$]*)/g, /export\s+class\s+([A-Za-z_$][\w$]*)/g, /export\s+(?:const|let|var)\s+([A-Za-z_$][\w$]*)/g]) {
+      for (const m of src.matchAll(re)) names.add(m[1]);
+    }
+    for (const m of src.matchAll(/export\s*\{([^}]*)\}/g)) {
+      for (const part of m[1].split(',')) {
+        const original = part.trim().split(/\s+as\s+/)[0].trim();
+        if (/^[A-Za-z_$][\w$]*$/.test(original)) names.add(original);
+      }
+    }
+    return names;
+  };
+  let directChecked = 0;
+  const missingExports = [];
+  for (const imp of directImports) {
+    const spec = imp[2];
+    const exported = staticExportsOf(spec);
+    for (const part of imp[1].split(',')) {
+      const original = part.trim().split(/\s+as\s+/)[0].trim();
+      if (!original) continue;
+      directChecked++;
+      if (!exported.has(original)) missingExports.push(`${spec} :: ${original}`);
+    }
+  }
+  assert.deepStrictEqual(missingExports, [], `Exports faltantes en módulos directos (rompen menu.js): ${missingExports.join(', ')}`);
+  console.log(`✓ Link-check directo: ${directChecked} imports de menu.js resuelven en su módulo fuente`);
 
   // 10. Puente window ↔ estado del módulo: menu-modules.js lee window.restaurantData
   //     (GroupCartManager, wizards, i18n) y escribe window.cart; deben apuntar al estado real.
@@ -546,11 +584,10 @@ async function runMenuComponentizationTests() {
   assert.ok(!xssHtml.includes('<script>'), 'El título del momento se escapa (XSS)');
   assert.strictEqual(wedModule.renderWeddingItineraryHTML({ enabled: false, items: [{ time: '1', title: 'X' }] }), '', 'Apagado → HTML vacío');
   assert.strictEqual(wedModule.renderWeddingItineraryHTML({ enabled: true, items: [] }), '', 'Sin momentos → HTML vacío');
-  // Cableado: barrel + menú + sección + estilos + Studio + backend
-  const barrelSrc = fs.readFileSync(path.join(__dirname, '../public/js/menu/index.js'), 'utf8');
-  assert.ok(barrelSrc.includes("export * from './weddingItinerary.js'"), 'El barrel debe exportar weddingItinerary');
-  assert.ok(barrelSrc.includes("export * from './menuPresentation.js'"), 'El barrel debe exportar menuPresentation');
+  // Cableado: menú (import directo, sin barrel) + sección + estilos + Studio + backend
   const menuSrc = fs.readFileSync(path.join(__dirname, '../public/js/menu.js'), 'utf8');
+  assert.ok(menuSrc.includes("from './menu/weddingItinerary.js'"), 'menu.js debe importar weddingItinerary directo (sin barrel)');
+  assert.ok(menuSrc.includes("from './menu/menuPresentation.js'"), 'menu.js debe importar menuPresentation directo (sin barrel)');
   assert.ok(menuSrc.includes('renderWeddingItineraryHTMLMod'), 'menu.js debe importar el render del itinerario');
   assert.ok(menuSrc.includes('function renderWeddingItinerary()'), 'menu.js debe definir renderWeddingItinerary()');
   assert.ok(menuHtmlSrc.includes('id="weddingItinerarySection"'), 'menu.html debe tener el contenedor de la sección');
@@ -921,11 +958,11 @@ async function runMenuComponentizationTests() {
   assert.ok(dishEditorSrc.includes('sin foto'), 'El banner cuenta platos sin imagen');
   // 24.5 Cierre manual forceClosed: badge + carta + submit + pago + backend.
   const renderModSrc = fs.readFileSync(path.join(__dirname, '../public/js/menu/menuRender.js'), 'utf8');
-  assert.ok(renderModSrc.includes('ctx.getRestaurantData().forceClosed === true'), 'menuRender.js respeta el cierre manual');
+  assert.ok(renderModSrc.includes('ctx.restaurantData.forceClosed === true'), 'menuRender.js respeta el cierre manual');
   assert.ok(headerModSrc24.includes('Cerrado por el momento'), 'Badge y avisos con copy propio (sin "undefined hs")');
   assert.ok(renderModSrc.includes('Local cerrado por el momento'), 'Carta pausada con mensaje dedicado');
   assert.ok(studioHtmlSrc.includes('id="inputForceClosed"'), 'Studio: toggle de cierre manual');
-  assert.ok(studioSrc.includes('restaurant.forceClosed = forceClosedCheck.checked'), 'Studio: guarda el cierre');
+  assert.ok(studioSrc.includes("key: 'forceClosed'") && studioSrc.includes('collectFields(SF_LATE_C'), 'Studio: guarda el cierre (vía tabla de campos SF_LATE_C)');
   assert.strictEqual(sanitizeBe.sanitizeRestaurantPayload({ forceClosed: true }).forceClosed, true, 'Backend: true pasa');
   assert.strictEqual(sanitizeBe.sanitizeRestaurantPayload({ forceClosed: 'si' }).forceClosed, false, 'Backend: no-booleano → false');
   assert.strictEqual(sanitizeBe.sanitizeRestaurantPayload({}).forceClosed, false, 'Backend: ausente → false');
@@ -1006,8 +1043,8 @@ async function runMenuComponentizationTests() {
   assert.ok(waUrl && waUrl.startsWith('https://wa.me/59899123456?text='), 'wa.me con texto codificado');
   assert.strictEqual(inviteModule.buildGuestInviteUrl('123', inviteMsg), null, 'Teléfono inválido → null (no abre chat roto)');
   assert.strictEqual(inviteModule.buildGuestInviteUrl('59899123456', '  '), null, 'Sin mensaje → null');
-  // Barrel + Studio + backend (teléfono del invitado).
-  assert.ok(barrelSrc.includes("export * from './eventInvitations.js'"), 'El barrel debe exportar eventInvitations');
+  // Sin barrel: cada consumidor importa eventInvitations directo (Studio, arriba).
+  assert.ok(!menuSrc.includes("from './menu/index.js'"), 'menu.js sin barrel (imports directos por módulo)');
   assert.ok(studioHtmlSrc.includes('id="eventGuestsSection"'), 'Studio: sección de invitados (solo eventos)');
   assert.ok(studioHtmlSrc.includes('data-js-click="addEventGuest"'), 'Studio: botón agregar invitado sin on*=');
   assert.ok(studioSrc.includes('data-js-click="sendGuestInvite|'), 'Studio: botón invitar por invitado');
@@ -1275,9 +1312,9 @@ async function runMenuComponentizationTests() {
   assert.ok(studioHtmlSrc.includes('id="inputShowClosingCountdown"'), 'Studio: toggle del contador de cierre');
   assert.ok(studioHtmlSrc.includes('aria-label="Mostrar contador de cierre en el menú"'), 'Studio: toggle con nombre accesible');
   assert.ok(studioHtmlSrc.includes('id="sliderShowClosingCountdown"'), 'Studio: slider del toggle');
-  assert.ok(studioSrc.includes('restaurant.showClosingCountdown = closingCdCheck.checked !== false'), 'Studio: guarda el flag en updateLiveState');
-  assert.ok(studioSrc.includes('closingCdLoad.checked = restaurant.showClosingCountdown !== false'), 'Studio: load respeta default encendido');
-  assert.ok(studioSrc.includes("el('sliderShowClosingCountdown')"), 'Studio: pinta el slider en save y load');
+  assert.ok(studioSrc.includes("id: 'inputShowClosingCountdown', key: 'showClosingCountdown'") && studioSrc.includes('collectFields(SF_LATE_C'), 'Studio: guarda el flag en updateLiveState (vía tabla SF)');
+  assert.ok(studioSrc.includes("closingCountdown: { id: 'inputShowClosingCountdown', key: 'showClosingCountdown', kind: 'toggle', loadMode: 'notFalse'"), 'Studio: load respeta default encendido (loadMode notFalse)');
+  assert.ok(studioSrc.includes("slider: 'sliderShowClosingCountdown'") && studioSrc.includes('paintToggleSlider'), 'Studio: pinta el slider en save y load (vía motor)');
   // Badge en tiempo real: usa getClosingCountdown, timer de 30 s y visibilitychange.
   const menuHeaderSrc31 = fs.readFileSync(path.join(__dirname, '../public/js/menu/menuHeader.js'), 'utf8');
   assert.ok(menuHeaderSrc31.includes('getClosingCountdown('), 'menuHeader usa getClosingCountdown');
@@ -1288,11 +1325,23 @@ async function runMenuComponentizationTests() {
   assert.ok(menuHeaderSrc31.includes('if (badgeRefreshTimer) clearInterval(badgeRefreshTimer)'), 'limpia el timer anterior (sin duplicar)');
   assert.ok(menuHeaderSrc31.includes('Abierto · '), 'badge muestra "Abierto · Cierra en N min"');
   assert.ok(
-    /escapeHtml\(\s*(?:ctx\.getRestaurantData\(\)|restaurant)\.scheduleActiveHours\s*\)/.test(menuHeaderSrc31),
+    /escapeHtml\(\s*(?:ctx\.restaurantData|restaurant)\.scheduleActiveHours\s*\)/.test(menuHeaderSrc31),
     'la franja del dueño se escapa antes de innerHTML (XSS latente cerrado)'
   );
   // Cero handlers inline en los archivos tocados (requisito CSP duro).
   assert.ok(!/on[a-z]+=["']/.test(menuHeaderSrc31), 'menuHeader.js sin on*=');
+  // Candidato 4 (snapshot único): cero getters de datos en los submódulos y
+  // una sola construcción del snapshot en menu.js (buildMenuSnapshot).
+  {
+    const snapModules = ['menuHeader.js', 'menuRender.js', 'orderSubmit.js', 'orderTracking.js', 'cartUpsell.js'];
+    for (const mf of snapModules) {
+      const src = fs.readFileSync(path.join(__dirname, '../public/js/menu', mf), 'utf8');
+      assert.ok(!/ctx\.get(RestaurantData|Cart|SelectedCategory|SelectedDietFilter|DeliveryFee|AppliedCoupon|Tip|PickupScheduledFor)\(\)/.test(src), `${mf} no usa getters de datos (snapshot por campos)`);
+    }
+    const menuJsSrc = fs.readFileSync(path.join(__dirname, '../public/js/menu.js'), 'utf8');
+    assert.ok(menuJsSrc.includes('buildMenuSnapshot({') && menuJsSrc.includes('function menuSnapshot()'), 'menu.js construye el snapshot en un solo lugar');
+    assert.ok(!menuJsSrc.includes('const trackingCtx') && !menuJsSrc.includes('const renderCtx') && !menuJsSrc.includes('const upsellCtx'), 'menu.js sin ctx ad-hoc (tracking/render/upsell murieron)');
+  }
   assert.ok(!/ on[a-z]+="/.test(studioHtmlSrc.slice(studioHtmlSrc.indexOf('id="inputShowClosingCountdown"') - 800, studioHtmlSrc.indexOf('id="inputShowClosingCountdown"'))), 'bloque del toggle sin on*=');
   console.log('✓ Contador de cierre: flag del dueño, payload demo+real, badge en vivo (30 s + visibilitychange) y toggle del Studio');
 

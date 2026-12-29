@@ -372,10 +372,10 @@
           <span id="tipAmountDisplay" aria-live="polite" aria-atomic="true" style="font-size:11px; font-weight:700; color:var(--chalk-muted, #68D391);">$0</span>
         </label>
         <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-          <button type="button" data-js-click="setTipPercent|0" data-tip-pill="0" style="padding:6px 10px; border-radius:8px; border:1px solid var(--border-chalk); background:var(--surface-card, #16201b); color:var(--chalk-white); cursor:pointer; font-weight:700; font-size:0.78rem;">Sin propina</button>
-          <button type="button" data-js-click="setTipPercent|5" data-tip-pill="5" style="padding:6px 10px; border-radius:8px; border:1px solid var(--border-chalk); background:var(--surface-card, #16201b); color:var(--chalk-white); cursor:pointer; font-weight:700; font-size:0.78rem;">5%</button>
-          <button type="button" data-js-click="setTipPercent|10" data-tip-pill="10" style="padding:6px 10px; border-radius:8px; border:1px solid var(--border-chalk); background:var(--surface-card, #16201b); color:var(--chalk-white); cursor:pointer; font-weight:700; font-size:0.78rem;">10%</button>
-          <button type="button" data-js-click="setTipPercent|15" data-tip-pill="15" style="padding:6px 10px; border-radius:8px; border:1px solid var(--border-chalk); background:var(--surface-card, #16201b); color:var(--chalk-white); cursor:pointer; font-weight:700; font-size:0.78rem;">15%</button>
+          <button type="button" data-js-click="setTipPercent|0" data-tip-pill="0" class="tip-pill">Sin propina</button>
+          <button type="button" data-js-click="setTipPercent|5" data-tip-pill="5" class="tip-pill">5%</button>
+          <button type="button" data-js-click="setTipPercent|10" data-tip-pill="10" class="tip-pill">10%</button>
+          <button type="button" data-js-click="setTipPercent|15" data-tip-pill="15" class="tip-pill">15%</button>
           <input type="number" id="tipCustomInput" name="tip" class="form-input" min="0" step="1" placeholder="Otro $" aria-label="Otro monto de propina" data-js-input="setTipCustom|this.value" style="width:84px; margin:0;">
         </div>
       </div>
@@ -391,8 +391,8 @@
           <span id="pickupScheduleVerdict" role="status" aria-live="polite" style="font-size:11px; font-weight:700; color:#B794F4;"></span>
         </label>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button type="button" id="pickupModeNow" data-js-click="setPickupMode|now" aria-pressed="true" style="padding:6px 10px; border-radius:8px; border:1px solid var(--border-chalk); background:var(--surface-card, #16201b); color:var(--chalk-white); cursor:pointer; font-weight:700; font-size:0.78rem;">Lo antes posible</button>
-          <button type="button" id="pickupModeScheduled" data-js-click="setPickupMode|scheduled" aria-pressed="false" style="padding:6px 10px; border-radius:8px; border:1px solid var(--border-chalk); background:var(--surface-card, #16201b); color:var(--chalk-white); cursor:pointer; font-weight:700; font-size:0.78rem;">Programar retiro</button>
+          <button type="button" id="pickupModeNow" data-js-click="setPickupMode|now" aria-pressed="true" class="tip-pill">Lo antes posible</button>
+          <button type="button" id="pickupModeScheduled" data-js-click="setPickupMode|scheduled" aria-pressed="false" class="tip-pill">Programar retiro</button>
         </div>
         <div id="pickupSlotGrid" style="display:none; gap:6px; flex-wrap:wrap; margin-top:8px;" role="group" aria-label="Horarios disponibles de retiro"></div>
       </div>

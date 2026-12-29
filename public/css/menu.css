@@ -21,7 +21,7 @@
        ACCESSIBILITY & FOCUS VISIBLE (WCAG 2.1 AA)
        ============================================================ */
     *:focus-visible {
-      outline: 3px solid var(--chalk-gold);
+      outline: var(--focus-outline, 3px solid var(--chalk-gold));
       outline-offset: 2px;
     }
     button:focus-visible,
@@ -31,7 +31,7 @@
     textarea:focus-visible,
     [role="button"]:focus-visible,
     [tabindex]:focus-visible {
-      outline: 3px solid var(--chalk-gold);
+      outline: var(--focus-outline, 3px solid var(--chalk-gold));
       outline-offset: 2px;
     }
     /* Skip link for keyboard navigation */
@@ -40,8 +40,8 @@
       top: -100%;
       left: 50%;
       transform: translateX(-50%);
-      background: var(--chalk-gold);
-      color: #0E1412;
+      background: var(--skip-bg, var(--chalk-gold));
+      color: var(--skip-ink, #0E1412);
       padding: 12px 24px;
       border-radius: 8px;
       font-weight: 700;
@@ -328,12 +328,12 @@
     }
     /* "✕ AGOTADO HOY" y el precio "Agotado": el rojo pleno inline del JS
        se cambia por trazo de tiza roja (vence con important al inline) */
-    body.theme-classic .dish-badge[style*="E53E3E"] {
+    body.theme-classic .dish-badge.badge-soldout {
       background: rgba(229, 62, 62, 0.16) !important;
       color: #F2A0A0 !important;
       border: 1px solid rgba(229, 62, 62, 0.45);
     }
-    body.theme-classic .dish-price span[style*="E53E3E"] { color: #F2A0A0 !important; }
+    body.theme-classic .dish-price .price-soldout { color: #F2A0A0 !important; }
 
     /* ── Especiales del Chef: la "tablita" escrita aparte ──────── */
     body.theme-classic .chef-specials-section {
@@ -696,7 +696,7 @@
     }
     /* Contador "N en carrito": el render lo pinta inline con
        var(--chalk-gold) (maíz sobre tarjeta clara ≈ 2.3:1) → óxido. */
-    body.theme-taqueria .chef-special-card > div[style*="--chalk-gold"] {
+    body.theme-taqueria .chef-special-card > .in-cart-counter {
       color: var(--chalk-gold-ink) !important;
     }
     body.theme-taqueria .chef-special-footer { border-top-color: var(--border-chalk); }
@@ -2914,7 +2914,7 @@
       color: #14261A;
       border-color: rgba(20, 38, 26, 0.25);
     }
-    /* Buscador blanco dentro de la barra de controles blanca. */
+    /* Buscador blanco dentro de la barra de controles (vidrio verde). */
     body.theme-football.layout-classic .search-box {
       background: #FFFFFF;
       border: 1px solid rgba(20, 38, 26, 0.18);
@@ -2980,21 +2980,33 @@
       color: #15803D;
       font-weight: 700;
     }
-    /* Stickies blancos: controles y barra del carrito como franja de TV. */
+    /* Stickies como franja de TV: vidrio verde de la cancha en la misma
+       familia que el header (se mimetiza con el pasto y el cartel de
+       categoría; antes era una losa blanca opaca pegada sobre el césped).
+       El buscador y las pills quedan blancos flotando sobre el vidrio. */
     body.theme-football.layout-classic .controls-wrapper {
-      background: rgba(255, 255, 255, 0.97);
-      border-bottom: 3px solid #166534;
+      background: linear-gradient(180deg, rgba(27, 94, 58, 0.90), rgba(16, 66, 38, 0.94));
+      -webkit-backdrop-filter: blur(12px) saturate(1.3);
+      backdrop-filter: blur(12px) saturate(1.3);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 14px 26px -14px rgba(6, 32, 18, 0.65);
+    }
+    body.theme-football.layout-classic .controls-wrapper .st-ring-label {
+      color: #FFFFFF;
+      text-shadow: 0 1px 6px rgba(6, 32, 18, 0.65);
     }
     body.theme-football.layout-classic .cat-pill.active {
-      background: #166534;
-      border-color: #166534;
+      background: #C2410C;
+      border-color: #C2410C;
       color: #FFFFFF;
     }
     body.theme-football.layout-classic .floating-cart-bar {
-      background: #FFFFFF;
-      color: #14261A;
-      border-top: 3px solid #166534;
-      box-shadow: 0 -6px 20px rgba(6, 32, 18, 0.35);
+      background: linear-gradient(180deg, rgba(27, 94, 58, 0.94), rgba(16, 66, 38, 0.97));
+      -webkit-backdrop-filter: blur(12px) saturate(1.3);
+      backdrop-filter: blur(12px) saturate(1.3);
+      color: #FFFFFF;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 -10px 24px -12px rgba(6, 32, 18, 0.65);
     }
     body.theme-football.layout-classic #cartTotalBadge {
       background: #F97316;
@@ -3157,10 +3169,10 @@
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
     }
     body.theme-smash-urban .dish-name { color: #141414; font-weight: 500; }
-    body.theme-smash-urban .dish-desc { color: #8A94A6; }
+    body.theme-smash-urban .dish-desc { color: #5B6472; }
     body.theme-smash-urban .dish-price { color: #141414; }
     body.theme-smash-urban .dish-price s,
-    body.theme-smash-urban .dish-old-price { color: #C9CDD3; font-weight: 400; }
+    body.theme-smash-urban .dish-old-price { color: #5B6472; font-weight: 400; }
     body.theme-smash-urban .btn-add {
       background: #0E9AA0;
       color: #FFFFFF;
@@ -3666,7 +3678,7 @@
       --chalk-mint: #5FA98F;
       --chalk-white: #3D2C29;
       --chalk-muted: #7A5C50;
-      --chalk-dim: #97816F;
+      --chalk-dim: #7A5C50;
       --chalk-gold-ink: #B44A52;
       --border-chalk: rgba(61, 44, 41, 0.10);
       background-color: #FAF3E0;
@@ -4062,7 +4074,7 @@
       --chalk-fir: #2C5F2D;
       --chalk-white: #1A2E26;
       --chalk-muted: #5B7B8C;
-      --chalk-dim: #8FA9B8;
+      --chalk-dim: #5B7B8C;
       --chalk-gold-ink: #0F4C5C;
       --border-chalk: rgba(26, 46, 38, 0.10);
       background-color: #F8F9FA;
@@ -4153,7 +4165,7 @@
       --chalk-neon-amber: #FFFF00;
       --chalk-white: #F5F5F5;
       --chalk-muted: #B0B0B0;
-      --chalk-dim: #6B6B6B;
+      --chalk-dim: #9E9E9E;
       --chalk-gold-ink: #FF00FF;
       --border-chalk: rgba(255, 0, 255, 0.20);
       background-color: #0A0A0B;
@@ -4240,7 +4252,7 @@
       --chalk-gris: #37474F;
       --chalk-white: #37474F;
       --chalk-muted: #6E6355;
-      --chalk-dim: #8A7A6A;
+      --chalk-dim: #6E6355;
       --chalk-gold-ink: #D32F2F;
       --border-chalk: rgba(59, 42, 30, 0.10);
       background-color: #FFF3E0;
@@ -4287,21 +4299,23 @@
       --surface-card: #FFFFFF;
       --surface-card-hover: #F5F5F0;
       --chalk-gold: #D4A853;
+      --chalk-gold-ink: #8A6D2F;
       --chalk-gold-dim: rgba(212, 168, 83, 0.15);
       --border-gold: rgba(212, 168, 83, 0.35);
       --chalk-white: #101614;
-      --chalk-dim: #6B7A85;
+      --chalk-dim: #5F6F79;
+      --chalk-muted: #5F6F79;
       --border-chalk: rgba(0,0,0,0.08);
       --font-heading: 'Playfair Display', Georgia, serif;
     }
     body.theme-wedding .restaurant-title {
-      color: var(--chalk-white);
+      color: #101614;
       text-shadow: 0 2px 4px rgba(0,0,0,0.05);
     }
     body.theme-wedding .dish-name { color: #101614; }
     body.theme-wedding .dish-badge { --chalk-gold: #D4A853; }
     body.theme-wedding .cat-pill { border-color: rgba(0,0,0,0.08); }
-    body.theme-wedding .category-title { color: #D4A853; }
+    body.theme-wedding .category-title { color: var(--chalk-gold-ink); }
     body.theme-wedding .empty-state-card { border-color: rgba(0,0,0,0.1); }
     body.theme-wedding .empty-state-icon { color: #D4A853; }
     /* Sutilezas decorativas */
@@ -4576,19 +4590,22 @@
       --surface-card: #FFFFFF;
       --surface-card-hover: #F5E8F0;
       --chalk-gold: #D4A853;
+      --chalk-gold-ink: #8A6D2F;
       --chalk-gold-dim: rgba(212, 168, 83, 0.15);
       --border-gold: rgba(212, 168, 83, 0.35);
       --chalk-pink: #F4C2C2;
       --chalk-pink-dim: rgba(244, 194, 194, 0.15);
       --chalk-dim: #7D5A70;
+      --chalk-muted: #7D5A70;
+      --chalk-white: #5C4356;
       --border-chalk: rgba(244, 194, 194, 0.12);
       --font-heading: 'Playfair Display', Georgia, serif;
     }
-    body.theme-cumple15 .restaurant-title { color: var(--chalk-white); }
+    body.theme-cumple15 .restaurant-title { color: #5C4356; }
     body.theme-cumple15 .dish-name { color: #7D5A70; }
     body.theme-cumple15 .dish-badge { --chalk-gold: #D4A853; --chalk-pink: #F4C2C2; }
     body.theme-cumple15 .cat-pill { border-color: rgba(244, 194, 194, 0.12); }
-    body.theme-cumple15 .category-title { color: #D4A853; }
+    body.theme-cumple15 .category-title { color: var(--chalk-gold-ink); }
     body.theme-cumple15 .empty-state-card { border-color: rgba(244, 194, 194, 0.1); }
     body.theme-cumple15 .empty-state-icon { color: #D4A853; }
     /* Motivitos decorativos sutiles */
@@ -4608,19 +4625,22 @@
       --surface-card: #FFFFFF;
       --surface-card-hover: #F5F0EB;
       --chalk-gold: #C9A867;
+      --chalk-gold-ink: #846A36;
       --chalk-gold-dim: rgba(201, 168, 103, 0.15);
       --border-gold: rgba(201, 168, 103, 0.35);
       --chalk-mint: #A8D5C7;
       --chalk-mint-dim: rgba(168, 213, 199, 0.15);
-      --chalk-dim: #6B7A85;
+      --chalk-dim: #5F6F79;
+      --chalk-muted: #5F6F79;
+      --chalk-white: #46545F;
       --border-chalk: rgba(168, 213, 199, 0.12);
       --font-heading: 'Playfair Display', Georgia, serif;
     }
-    body.theme-birthday .restaurant-title { color: var(--chalk-white); }
-    body.theme-birthday .dish-name { color: #6B7A85; }
+    body.theme-birthday .restaurant-title { color: #46545F; }
+    body.theme-birthday .dish-name { color: #5F6F79; }
     body.theme-birthday .dish-badge { --chalk-gold: #C9A867; --chalk-mint: #A8D5C7; }
     body.theme-birthday .cat-pill { border-color: rgba(168, 213, 199, 0.12); }
-    body.theme-birthday .category-title { color: #C9A867; }
+    body.theme-birthday .category-title { color: var(--chalk-gold-ink); }
     body.theme-birthday .empty-state-card { border-color: rgba(168, 213, 199, 0.1); }
     body.theme-birthday .empty-state-icon { color: #C9A867; }
     body.theme-birthday::before {
@@ -4639,19 +4659,22 @@
       --surface-card: #FFFFFF;
       --surface-card-hover: #F2EEEA;
       --chalk-gold: #C49A4A;
+      --chalk-gold-ink: #87602C;
       --chalk-gold-dim: rgba(196, 154, 74, 0.15);
       --border-gold: rgba(196, 154, 74, 0.35);
       --chalk-umber: #A4753C;
       --chalk-umber-dim: rgba(164, 117, 60, 0.15);
       --chalk-dim: #5A4F46;
+      --chalk-muted: #5A4F46;
+      --chalk-white: #3E352E;
       --border-chalk: rgba(164, 117, 60, 0.10);
       --font-heading: 'Playfair Display', Georgia, serif;
     }
-    body.theme-catering .restaurant-title { color: var(--chalk-white); }
-    body.theme-catering .dish-name { color: #A4753C; }
+    body.theme-catering .restaurant-title { color: #3E352E; }
+    body.theme-catering .dish-name { color: #87602C; }
     body.theme-catering .dish-badge { --chalk-gold: #C49A4A; --chalk-umber: #A4753C; }
     body.theme-catering .cat-pill { border-color: rgba(164, 117, 60, 0.10); }
-    body.theme-catering .category-title { color: #C49A4A; }
+    body.theme-catering .category-title { color: var(--chalk-gold-ink); }
     body.theme-catering .empty-state-card { border-color: rgba(164, 117, 60, 0.08); }
     body.theme-catering .empty-state-icon { color: #C49A4A; }
     body.theme-catering::before {
@@ -4671,6 +4694,8 @@
     body:is(.theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) {
       color-scheme: light;
     }
+    /* Slogan/categoría de heladerías claras: ver región generada
+       [generated:theme-light-rules] más abajo (después de .search-box:focus). */
     body {
       background-color: var(--bg-chalkboard);
       background-image: 
@@ -4687,14 +4712,13 @@
 
     /* Chalkboard Frame & Header */
     .menu-header {
-      background: #101614;
-      /* El header es SIEMPRE oscuro. Re-scopeamos las tintas de texto a valores
-         claros para que sus controles (Información, estado, barra de meta) sean
-         legibles incluso en los temas claros, donde --chalk-white/--chalk-dim
-         se redefinen a tinta oscura sobre fondo marfil. */
-      --chalk-white: #FAFDFB;
-      --chalk-muted: #CBD5E0;
-      --chalk-dim: #B7A99E;
+      /* Fondo y tintas por variables del tema (--header-*): el default es el
+         header oscuro histórico; un tema claro define sus variables en su
+         bloque y no necesita regla .menu-header propia. */
+      background: var(--header-bg, #101614);
+      --chalk-white: var(--header-ink, #FAFDFB);
+      --chalk-muted: var(--header-muted, #CBD5E0);
+      --chalk-dim: var(--header-dim, #B7A99E);
       border-bottom: 2px solid var(--border-gold);
       padding: 18px 12px 16px 12px;
       text-align: center;
@@ -4712,16 +4736,17 @@
       background: #1C2723;
     }
     .restaurant-title {
-      font-family: var(--font-heading);
+      font-family: var(--title-font, var(--font-heading));
       font-size: clamp(1.4rem, 5vw, 2rem);
       color: var(--chalk-white);
       margin-bottom: 3px;
-      letter-spacing: -0.01em;
+      letter-spacing: var(--title-ls, -0.01em);
+      font-weight: var(--title-weight, bold);
     }
     .restaurant-slogan {
       font-family: var(--font-chalk);
       font-size: 1.1rem;
-      color: var(--chalk-gold);
+      color: var(--slogan-ink, var(--chalk-gold));
       margin-bottom: 10px;
     }
     .restaurant-meta-bar {
@@ -4734,9 +4759,10 @@
       color: var(--chalk-dim);
     }
     .meta-chip {
-      background: rgba(255,255,255,0.05);
-      border: 1px solid var(--border-chalk);
+      background: var(--meta-bg, rgba(255,255,255,0.05));
+      border: var(--meta-border, 1px solid var(--border-chalk));
       padding: 3px 8px;
+      padding-left: var(--meta-pl, 8px);
       border-radius: 16px;
       display: inline-flex;
       align-items: center;
@@ -4744,9 +4770,10 @@
       cursor: pointer;
       transition: border-color 0.2s, color 0.2s, background-color 0.2s;
       text-decoration: none;
-      color: inherit;
+      color: var(--meta-ink, inherit);
       font: inherit;
     }
+    .meta-emoji { opacity: var(--meta-emoji-opacity, 1); }
     .meta-chip:hover {
       border-color: var(--chalk-gold);
       color: var(--chalk-gold);
@@ -4872,9 +4899,10 @@
     .empty-state-card {
       text-align: center;
       padding: 48px 20px;
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px dashed var(--border-chalk);
-      border-radius: 16px;
+      background: var(--empty-bg, rgba(255, 255, 255, 0.02));
+      border: var(--empty-border, 1px dashed var(--border-chalk));
+      border-radius: var(--empty-radius, 16px);
+      box-shadow: var(--empty-shadow, none);
       margin: 20px 0;
     }
     .empty-state-icon {
@@ -4886,7 +4914,7 @@
     .empty-state-title {
       font-family: var(--font-heading);
       font-size: 1.25rem;
-      color: var(--chalk-gold);
+      color: var(--empty-title, var(--chalk-gold));
       margin-bottom: 8px;
       font-weight: 700;
     }
@@ -4898,13 +4926,13 @@
       line-height: 1.5;
     }
     .empty-state-btn {
-      background: transparent;
-      border: 1px solid var(--chalk-gold);
-      color: var(--chalk-gold);
+      background: var(--empty-btn-bg, transparent);
+      border: 1px solid var(--empty-btn-border, var(--chalk-gold));
+      color: var(--empty-btn-ink, var(--chalk-gold));
       font-size: 0.82rem;
       font-weight: 700;
       padding: 8px 18px;
-      border-radius: 8px;
+      border-radius: var(--empty-btn-radius, 8px);
       cursor: pointer;
       transition: background-color 0.2s, color 0.2s, border-color 0.2s;
     }
@@ -4919,32 +4947,91 @@
       max-width: 760px;
       margin: 0 auto;
       padding: 16px;
+      background: var(--container-bg, transparent);
+      box-shadow: var(--container-shadow, none);
     }
 
     /* Search & Filter Bar */
     .controls-wrapper {
       position: sticky;
       top: 0;
-      background: rgba(21, 29, 26, 0.96);
+      /* Fondo/borde/radio/sombra por variables del tema (--controls-*): el
+         default es la losa oscura histórica; un tema con firma define sus
+         variables en su bloque y no necesita regla propia (capa 3). */
+      background: var(--controls-bg, rgba(21, 29, 26, 0.96));
       backdrop-filter: blur(10px);
       z-index: 100;
       padding: 12px 0 10px 0;
+      border: var(--controls-border, none);
       border-bottom: 1px solid var(--border-chalk);
+      border-radius: var(--controls-radius, 0);
+      box-shadow: var(--controls-shadow, none);
       margin-bottom: 18px;
     }
     .search-box {
       width: 100%;
-      background: #0E1412;
+      background: var(--search-bg, #0E1412);
       border: 1px solid var(--border-chalk);
-      border-radius: 10px;
+      border-radius: var(--search-radius, 10px);
       padding: 10px 14px;
-      color: #fff;
+      color: var(--search-ink, #fff);
       font-size: 0.9rem;
       outline: none;
       margin-bottom: 10px;
       transition: border-color 0.2s;
     }
     .search-box:focus { border-color: var(--chalk-gold); }
+
+    /* [generated:theme-light-rules] — NO EDITAR A MANO. Fuente: api/utils/themeManifest.js (LIGHT_SURFACE_THEME_IDS). Regenerar: node scripts/regen-theme-controls-css.js · Paridad: tests/test-theme-manifest.js */
+    /* Pulido (contraste medido): en las heladerías CLARAS el slogan y los
+       títulos de categoría heredaban el --chalk-gold brillante (≈1.6–3.7:1 sobre
+       fondos casi blancos, texto deslavado). La tinta de acento oscurecida
+       (--chalk-gold-ink, 4.5–9:1) es el color correcto para texto sobre
+       superficie clara; las oscuras (cioccolato/mora/neon-sunset) quedan fuera. */
+    body:is(.theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s) .restaurant-slogan,
+    body:is(.theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s) .category-title {
+      color: var(--chalk-gold-ink);
+    }
+    /* Fruta-viva: su gold-ink llega a 3.6:1 y var(--chalk-muted) adentro del
+       header resuelve al rescoped claro (#CBD5E0, invisible): literal. */
+    body.theme-helado-fruta-viva .restaurant-slogan { color: #6B4A3A; }
+    body.theme-helado-fruta-viva .dish-price { color: #C94E0A; }
+
+    /* Pulido (visto en navegador): la losa sticky base es casi negra SIEMPRE
+       (rgba(21,29,26,.96)). En estos temas CLAROS sin rescope propio quedaba
+       un rectángulo negro sobre el fondo marfil y las etiquetas de historias
+       (--chalk-muted oscura) caían sobre negro, ilegibles. Patrón nordico/
+       burger/veggie/ticket: la barra va en la superficie del tema. Va después
+       de la base de controles y antes de los layouts: en neon/minimalist
+       manda el layout en el wrapper (empate de especificidad, gana el orden). */
+    body:is(.theme-classic-blanco, .theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s, .theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) .controls-wrapper {
+      background: color-mix(in srgb, var(--surface-card) 94%, transparent);
+    }
+    body:is(.theme-classic-blanco, .theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s, .theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) .controls-wrapper .search-box {
+      background: var(--surface-card);
+      color: var(--chalk-white);
+    }
+    body:is(.theme-classic-blanco, .theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s, .theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) .controls-wrapper .search-box::placeholder {
+      color: var(--chalk-dim);
+    }
+
+    /* Pulido (visto en navegador): los inputs del modal nacen oscuros
+       (#0E1412). Los temas tratados los rescopen uno por uno (nordico,
+       football: "el textarea quedaba negro verdoso sobre el modal"); faltaba
+       en estos temas claros, donde se veía un rectángulo negro sobre el
+       modal blanco. Misma lista clara de arriba. */
+    body:is(.theme-classic-blanco, .theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s, .theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) .modal-box .form-input,
+    body:is(.theme-classic-blanco, .theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s, .theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) .modal-box .form-select,
+    body:is(.theme-classic-blanco, .theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s, .theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) .modal-box .form-textarea {
+      background: var(--surface-card);
+      color: var(--chalk-white);
+      border-color: var(--border-chalk);
+    }
+    body:is(.theme-classic-blanco, .theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s, .theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) .modal-box .form-input::placeholder,
+    body:is(.theme-classic-blanco, .theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s, .theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) .modal-box .form-textarea::placeholder {
+      color: var(--chalk-dim);
+    }
+    /* [/generated:theme-light-rules] */
 
     .category-pills {
       display: flex;
@@ -4957,20 +5044,22 @@
     .cat-pill {
       background: var(--surface-card);
       border: 1px solid var(--border-chalk);
-      color: var(--chalk-muted);
+      color: var(--pill-ink, var(--chalk-muted));
       padding: 4px 10px;
-      border-radius: 20px;
+      border-radius: var(--pill-radius, 20px);
       font-size: 0.78rem;
-      font-weight: 600;
+      font-weight: var(--pill-weight, 600);
       white-space: nowrap;
       cursor: pointer;
       transition: background-color 0.2s, color 0.2s, border-color 0.2s;
     }
-    .cat-pill.active {
-      background: var(--chalk-gold);
-      color: #101614;
-      border-color: var(--chalk-gold);
-      font-weight: 700;
+    .cat-pill:hover { background: var(--pill-hover-bg, var(--surface-card)); }
+    .cat-pill.active,
+    .cat-pill[aria-pressed="true"] {
+      background: var(--pill-active-bg, var(--chalk-gold));
+      color: var(--pill-active-ink, #101614);
+      border-color: var(--pill-active-border-color, var(--chalk-gold));
+      font-weight: var(--pill-active-weight, 700);
     }
 
     /* Accessibility / Inclusive Notice */
@@ -5061,15 +5150,39 @@
       word-break: break-word;
     }
     .dish-badge {
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 4px;
+      background: var(--badge-bg, transparent);
+      border: var(--badge-border, none);
+      color: var(--badge-ink, inherit);
+      font-size: var(--badge-size, 0.7rem);
+      font-weight: var(--badge-weight, 700);
+      letter-spacing: var(--badge-ls, normal);
+      padding: var(--badge-padding, 2px 6px);
+      border-radius: var(--badge-radius, 4px);
       text-transform: uppercase;
     }
-    .badge-veggie { background: rgba(225, 169, 56, 0.16); color: var(--chalk-gold, #E1A938); border: 1px solid rgba(225, 169, 56, 0.4); }
-    .badge-celiac { background: rgba(236, 201, 75, 0.2); color: #F6E05E; border: 1px solid rgba(236, 201, 75, 0.4); }
-    .badge-star { background: rgba(229, 62, 62, 0.2); color: #FC8181; border: 1px solid rgba(229, 62, 62, 0.4); }
+    .badge-veggie { background: var(--badge-variant-bg, rgba(225, 169, 56, 0.16)); color: var(--badge-variant-ink, var(--chalk-gold, #E1A938)); border: var(--badge-variant-border, 1px solid rgba(225, 169, 56, 0.4)); }
+    .badge-celiac { background: var(--badge-variant-bg, rgba(236, 201, 75, 0.2)); color: var(--badge-variant-ink, #F6E05E); border: var(--badge-variant-border, 1px solid rgba(236, 201, 75, 0.4)); }
+    .badge-star { background: var(--badge-variant-bg, rgba(229, 62, 62, 0.2)); color: var(--badge-variant-ink, #FC8181); border: var(--badge-variant-border, 1px solid rgba(229, 62, 62, 0.4)); }
+    /* Variantes que el render antes pintaba inline (menuRender): ahora el
+       JS solo pone la clase y el color vive acá (los temas que rescopen el
+       agotado apuntan a .badge-soldout, no al estilo inline). */
+    .badge-soldout { background: var(--soldout-bg, #E53E3E); color: var(--soldout-ink, #fff); border-radius: var(--soldout-radius, 4px); padding: var(--soldout-padding, 2px 6px); }
+    .badge-schedule { background: var(--badge-variant-bg, rgba(237, 137, 54, 0.25)); color: var(--badge-variant-ink, #F6AD55); border: var(--badge-variant-border, 1px solid rgba(237, 137, 54, 0.5)); }
+    .badge-chef { background: var(--badge-variant-bg, rgba(236, 201, 75, 0.25)); color: var(--badge-variant-ink, var(--chalk-gold)); border: var(--badge-variant-border, 1px solid rgba(236, 201, 75, 0.6)); font-weight: var(--badge-weight, 700); }
+    .badge-sinlactosa { background: var(--badge-variant-bg, rgba(99, 179, 237, 0.2)); color: var(--badge-variant-ink, #63B3ED); border: var(--badge-variant-border, 1px solid rgba(99, 179, 237, 0.4)); }
+    .badge-picante { background: var(--badge-variant-bg, rgba(237, 137, 54, 0.2)); color: var(--badge-variant-ink, #ED8936); border: var(--badge-variant-border, 1px solid rgba(237, 137, 54, 0.4)); }
+    .badge-happyhour { background: var(--badge-variant-bg, rgba(225, 169, 56, 0.16)); color: var(--badge-variant-ink, var(--chalk-gold, #E1A938)); border: var(--badge-variant-border, 1px solid rgba(225, 169, 56, 0.4)); }
+    .badge-gold { background: var(--badge-variant-bg, rgba(236, 201, 75, 0.2)); color: var(--badge-variant-ink, var(--chalk-gold)); border: var(--badge-variant-border, 1px solid rgba(236, 201, 75, 0.5)); }
+    /* Precio tachado (oferta) y precio agotado: clases, no estilos inline. */
+    .price-original { text-decoration: line-through; opacity: 0.6; font-size: 0.85em; margin-right: 6px; color: var(--chalk-dim); font-weight: normal; }
+    .price-soldout { color: #E53E3E; font-size: 0.85rem; }
+    /* Agotado/no disponible: atenuación y tachado del nombre por clase. */
+    .dish-card.dish-sold { opacity: 0.6; filter: grayscale(0.5); }
+    .dish-name.is-sold { text-decoration: line-through; }
+    .chef-special-card.is-unavailable { opacity: 0.6; }
+    .btn-add.is-disabled { background: #4A5568; cursor: not-allowed; opacity: 0.6; }
+    .chef-special-card .btn-add { width: 34px; height: 34px; font-size: 1.1rem; }
+    .in-cart-counter { font-size: 0.7rem; color: var(--chalk-gold); font-weight: 700; margin-top: 4px; text-align: right; }
     /* F5 "Tendencia honesta": el chip sale SOLO con ventas reales de la semana.
        Usa el acento del tema para no pelear con ninguna paleta (mismo criterio
        que badge-veggie) y el texto va sin relleno brillante saturado. */
@@ -5106,29 +5219,32 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: var(--qty-gap, 6px);
     }
     .btn-add {
-      background: var(--chalk-gold);
-      color: #0E1412;
+      background: var(--add-bg, var(--chalk-gold));
+      color: var(--add-ink, #0E1412);
       border: none;
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
+      width: var(--add-size, 36px);
+      height: var(--add-size, 36px);
+      border-radius: var(--add-radius, 50%);
+      box-shadow: var(--add-shadow, none);
       font-size: 1.2rem;
-      font-weight: 700;
+      font-weight: var(--add-weight, 700);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       transition: transform 0.15s;
     }
+    .btn-add:hover { background: var(--add-hover-bg, var(--add-bg, var(--chalk-gold))); color: var(--add-hover-ink, var(--add-ink, #0E1412)); }
+    .btn-add.is-disabled:hover { background: #4A5568; color: var(--add-ink, #0E1412); }
     .btn-add:active { transform: scale(0.9); }
     .qty-counter {
       font-family: var(--font-mono);
       font-size: 0.8rem;
-      color: var(--chalk-gold);
-      font-weight: 700;
+      color: var(--qty-ink, var(--chalk-gold));
+      font-weight: var(--qty-weight, 700);
     }
 
     /* Bottom Floating Cart Bar */
@@ -5139,14 +5255,15 @@
       transform: translateX(-50%);
       width: calc(100% - 32px);
       max-width: 540px;
-      background: #25D366;
-      color: #0E1412;
-      border-radius: 30px;
+      background: var(--cartbar-bg, #25D366);
+      color: var(--cartbar-ink, #0E1412);
+      border: var(--cartbar-border, none);
+      border-radius: var(--cartbar-radius, 30px);
       padding: 12px 20px;
       display: none;
       align-items: center;
       justify-content: space-between;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      box-shadow: var(--cartbar-shadow, 0 10px 30px rgba(0,0,0,0.6));
       cursor: pointer;
       z-index: 200;
       font-weight: 700;
@@ -5154,6 +5271,11 @@
       animation: slideUp 0.3s ease;
     }
     .floating-cart-bar.active { display: flex; }
+    .floating-cart-bar #cartTotalBadge {
+      background: var(--cartbadge-bg, transparent);
+      color: var(--cartbadge-ink, inherit);
+      border-radius: var(--cartbadge-radius, 0);
+    }
 
     /* Waiter Call Floating Button */
     .waiter-fab {
@@ -5201,7 +5323,7 @@
       color: #1A1025;
     }
     .pickup-slot-pill:focus-visible {
-      outline: 2px solid #B794F4;
+      outline: var(--focus-outline, 2px solid #B794F4);
       outline-offset: 2px;
     }
     /* Mientras la barra de controles (sticky) cae en la zona del FAB al abrir
@@ -5264,7 +5386,7 @@
       box-shadow: 0 8px 28px rgba(236, 201, 75, 0.7);
     }
     .floating-loyalty-fab:focus-visible {
-      outline: 3px solid var(--chalk-gold);
+      outline: var(--focus-outline, 3px solid var(--chalk-gold));
       outline-offset: 2px;
     }
     /* Expanded state when customer is identified */
@@ -5302,8 +5424,11 @@
     }
     .chef-specials-title {
       font-family: var(--font-chalk);
-      font-size: 1.4rem;
-      color: var(--chalk-gold);
+      font-size: var(--chef-title-size, 1.4rem);
+      color: var(--chef-title-ink, var(--chalk-gold));
+      font-weight: var(--chef-title-weight, bold);
+      text-transform: var(--chef-title-transform, none);
+      letter-spacing: var(--chef-title-ls, normal);
       display: flex;
       align-items: center;
       gap: 6px;
@@ -5311,13 +5436,13 @@
       text-shadow: 0 1px 3px rgba(0,0,0,0.5);
     }
     .chef-badge-gold {
-      background: rgba(236, 201, 75, 0.2);
-      border: 1px solid rgba(236, 201, 75, 0.6);
-      color: var(--chalk-gold);
+      background: var(--chef-badge-bg, rgba(236, 201, 75, 0.2));
+      border: var(--chef-badge-border, 1px solid rgba(236, 201, 75, 0.6));
+      color: var(--chef-badge-ink, var(--chalk-gold));
       font-size: 0.72rem;
-      font-weight: 700;
+      font-weight: var(--chef-badge-weight, 700);
       padding: 3px 8px;
-      border-radius: 20px;
+      border-radius: var(--chef-badge-radius, 20px);
       letter-spacing: 0.5px;
       text-transform: uppercase;
     }
@@ -5341,27 +5466,27 @@
       min-width: 240px;
       max-width: 260px;
       flex-shrink: 0;
-      background: rgba(21, 29, 26, 0.9);
+      background: var(--chef-card-bg, rgba(21, 29, 26, 0.9));
       backdrop-filter: blur(8px);
-      border: 1px solid rgba(236, 201, 75, 0.35);
-      border-radius: 12px;
+      border: 1px solid var(--chef-card-border-color, rgba(236, 201, 75, 0.35));
+      border-radius: var(--chef-card-radius, 12px);
       padding: 12px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+      box-shadow: var(--chef-card-shadow, 0 4px 14px rgba(0,0,0,0.3));
       position: relative;
       transition: transform 0.2s, border-color 0.2s;
     }
     .chef-special-card:hover {
       transform: translateY(-2px);
-      border-color: var(--chalk-gold);
+      border-color: var(--chef-card-border-color, var(--chalk-gold));
     }
     .chef-special-thumb {
       width: 100%;
       height: 120px;
       object-fit: cover;
-      border-radius: 8px;
+      border-radius: var(--chef-thumb-radius, 8px);
       margin-bottom: 8px;
       border: 1px solid rgba(255,255,255,0.08);
     }
@@ -5370,7 +5495,8 @@
       top: 8px;
       left: 8px;
       background: rgba(236, 201, 75, 0.95);
-      color: #101614;
+      color: var(--chef-ribbon-ink, #101614);
+      border-color: var(--chef-ribbon-border, currentColor);
       font-size: 0.68rem;
       font-weight: 800;
       padding: 2px 7px;
@@ -5380,7 +5506,8 @@
     .chef-special-name {
       font-family: var(--font-chalk);
       font-size: 1.25rem;
-      color: var(--chalk-white);
+      color: var(--chef-name-ink, var(--chalk-white));
+      font-weight: var(--chef-name-weight, bold);
       margin-bottom: 4px;
       line-height: 1.2;
     }
@@ -5403,8 +5530,8 @@
       border-top: 1px dashed rgba(255,255,255,0.08);
     }
     .chef-special-price {
-      font-weight: 700;
-      color: var(--chalk-gold);
+      font-weight: var(--chef-price-weight, 700);
+      color: var(--chef-price-ink, var(--chalk-gold));
       font-size: 1rem;
     }
 
@@ -5454,8 +5581,8 @@
       flex-shrink: 0;
     }
     .btn-push-accept {
-      background: var(--chalk-gold);
-      color: #101614;
+      background: var(--push-bg, var(--chalk-gold));
+      color: var(--push-ink, #101614);
       border: none;
       font-size: 0.75rem;
       font-weight: 700;
@@ -5682,8 +5809,8 @@
       padding: 7px 16px;
       border-radius: 999px;
       border: 1px solid rgba(0, 0, 0, 0.25);
-      background: var(--chalk-gold);
-      color: #101614;
+      background: var(--push-bg, var(--chalk-gold));
+      color: var(--push-ink, #101614);
       font-family: inherit;
       font-size: 0.8rem;
       font-weight: 800;
@@ -5696,7 +5823,7 @@
     .i18n-demo-theme:hover { filter: brightness(1.07); transform: translateY(-1px); }
     .i18n-demo-theme:active { transform: translateY(0); }
     .i18n-demo-theme:focus-visible {
-      outline: 2px solid var(--chalk-white);
+      outline: var(--focus-outline, 2px solid var(--chalk-white));
       outline-offset: 2px;
     }
     /* Ticket térmico: su acento es rojo oscuro → texto claro encima. */
@@ -5792,7 +5919,7 @@
     }
     .demo-theme-pill:hover { background: rgba(255, 255, 255, 0.08); }
     .demo-theme-pill:active { transform: translateY(1px); }
-    .demo-theme-pill:focus-visible { outline: 2px solid #EAF2EC; outline-offset: 2px; }
+    .demo-theme-pill:focus-visible { outline: var(--focus-outline, 2px solid #EAF2EC); outline-offset: 2px; }
     .demo-theme-pill[aria-pressed="true"] {
       border-color: var(--border-gold, #D4A853);
       background: rgba(212, 168, 83, 0.2);
@@ -6079,7 +6206,7 @@
       position: fixed;
       top: 0; left: 0;
       width: 100%; height: 100%;
-      background: rgba(8, 12, 10, 0.85);
+      background: var(--overlay-bg, rgba(8, 12, 10, 0.85));
       backdrop-filter: blur(8px);
       z-index: 1000;
       display: none;
@@ -6099,8 +6226,10 @@
     #dishChoiceContainer { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 0 5px 4px 0; }
     .modal-box {
       background: var(--surface-card);
-      border: 1px solid var(--border-gold);
-      border-radius: 16px;
+      border: 1px solid var(--modal-border-color, var(--border-gold));
+      border-radius: var(--modal-radius, 16px);
+      color: var(--modal-ink, inherit);
+      box-shadow: var(--modal-shadow, none);
       width: 100%;
       max-width: 500px;
       padding: 24px;
@@ -6108,6 +6237,7 @@
       overflow-y: auto;
       position: relative;
     }
+    .modal-box h2, .modal-box h3 { color: var(--modal-ink, inherit); }
     .modal-close {
       position: absolute;
       top: 14px; right: 16px;
@@ -6208,7 +6338,7 @@
       cursor: pointer;
     }
     .dish-note-cancel { color: var(--chalk-muted); background: transparent; border: 1px solid var(--border-chalk); }
-    .dish-note-confirm { color: #101614; background: var(--chalk-gold); border: 1px solid var(--chalk-gold); }
+    .dish-note-confirm { color: var(--confirm-ink, #101614); background: var(--confirm-bg, var(--chalk-gold)); border: 1px solid var(--confirm-border, var(--chalk-gold)); }
     .dish-note-confirm:disabled { opacity: 0.45; cursor: not-allowed; }
 
     @media (max-width: 520px) {
@@ -6245,11 +6375,11 @@
     }
     .form-select, .form-input, .form-textarea {
       width: 100%;
-      background: #0E1412;
+      background: var(--modal-field-bg, #0E1412);
       border: 1px solid var(--border-chalk);
       border-radius: 8px;
       padding: 10px 12px;
-      color: #fff;
+      color: var(--modal-field-ink, #fff);
       font-family: var(--font-body);
       font-size: 0.9rem;
       margin-bottom: 12px;
@@ -6259,8 +6389,11 @@
       border-color: var(--chalk-gold);
     }
 
+    /* Inputs de modal en temas claros: ver región generada
+       [generated:theme-light-rules] (después de .search-box:focus). */
+
     .total-summary {
-      background: #111715;
+      background: var(--summary-box-bg, #111715);
       border: 1px solid var(--border-chalk);
       border-radius: 8px;
       padding: 12px 14px;
@@ -6270,18 +6403,18 @@
       display: flex;
       justify-content: space-between;
       font-size: 0.85rem;
-      color: var(--chalk-muted);
+      color: var(--summary-ink, var(--chalk-muted));
       margin-bottom: 4px;
     }
     .summary-row.total-row {
       font-size: 1.1rem;
       font-weight: 700;
-      color: #fff;
+      color: var(--summary-total-ink, #fff);
       border-top: 1px solid var(--border-chalk);
       padding-top: 8px;
       margin-top: 6px;
     }
-    .summary-row.total-row span.total-amount { color: var(--chalk-gold); font-family: var(--font-mono); }
+    .summary-row.total-row span.total-amount { color: var(--total-ink, var(--chalk-gold)); font-family: var(--font-mono); }
 
     .btn-wa-submit {
       width: 100%;
@@ -6289,8 +6422,9 @@
       color: #0E1412;
       border: none;
       padding: 14px;
-      border-radius: 10px;
-      font-weight: 800;
+      border-radius: var(--wa-radius, 10px);
+      box-shadow: var(--wa-shadow, none);
+      font-weight: var(--wa-weight, 800);
       font-size: 1rem;
       display: flex;
       align-items: center;
@@ -6473,9 +6607,18 @@
       align-items: center;
       gap: 5px;
     }
-    .status-pill.open { background: rgba(225, 169, 56, 0.18); color: #E1A938; border: 1px solid rgba(225, 169, 56, 0.4); }
-    .status-pill.closed { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
-    .status-pill.order-later { background: rgba(255, 255, 255, 0.08); color: var(--chalk-muted); border: 1px solid var(--border-chalk); }
+    .status-pill.open { background: var(--status-open-bg, rgba(225, 169, 56, 0.18)); color: var(--status-open-ink, #E1A938); border: 1px solid var(--status-open-border, rgba(225, 169, 56, 0.4)); }
+    .status-pill.closed { background: var(--status-closed-bg, rgba(239, 68, 68, 0.18)); color: var(--status-closed-ink, #f87171); border: 1px solid var(--status-closed-border, rgba(239, 68, 68, 0.4)); }
+    .status-pill.order-later { background: var(--status-later-bg, rgba(255, 255, 255, 0.08)); color: var(--status-later-ink, var(--chalk-muted)); border: 1px solid var(--status-later-border, var(--border-chalk)); }
+    /* Punto de estado: clase, no estilo inline del JS (menuHeader.js). */
+    .status-pill .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+    .status-pill.open .status-dot { background: #E1A938; box-shadow: 0 0 6px #E1A938; }
+    .status-pill.closed .status-dot { background: #E53E3E; }
+    /* Pills de propina del checkout: el estado activo es clase, no inline. */
+    .tip-pill { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border-chalk); background: var(--surface-card, #16201b); color: var(--chalk-muted, #fff); cursor: pointer; font-weight: 700; font-size: 0.78rem; font-family: inherit; }
+    .tip-pill.is-tip-active { background: var(--tip-active-bg, var(--chalk-gold, #D4A853)); color: var(--tip-active-ink, #101614); border-color: var(--tip-active-border, var(--tip-active-bg, var(--chalk-gold, #D4A853))); }
+    /* Mismo pill, otro toggle: las de modo de retiro se marcan con aria-pressed. */
+    .tip-pill[aria-pressed="true"] { background: var(--tip-active-bg, var(--chalk-gold, #D4A853)); color: var(--tip-active-ink, #101614); border-color: var(--tip-active-border, var(--tip-active-bg, var(--chalk-gold, #D4A853))); }
 
     /* 3. Category Navigation Bar (Pills + Quick Buttons) */
     .category-nav-wrapper {
@@ -6888,12 +7031,7 @@
       border-radius: 0 0 24px 24px;
       backdrop-filter: blur(16px) saturate(130%);
       -webkit-backdrop-filter: blur(16px) saturate(130%);
-      background: linear-gradient(
-        180deg,
-        rgba(0, 0, 0, 0.25) 0%,
-        rgba(0, 0, 0, 0.12) 45%,
-        transparent 100%
-      );
+      background: var(--header-bg-hero, linear-gradient(180deg, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.12) 45%, transparent 100%));
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-top: none;
       padding-top: 52px;
@@ -6928,6 +7066,21 @@
     body.theme-ticket.has-hero-banner .status-pill {
       background: rgba(250, 246, 238, 0.85) !important;
       color: #1C1917 !important;
+    }
+    /* Temas de evento: header papel sólido con o sin banner (patrón ticket/
+       nordico). Sin esto, el título (var(--chalk-white) rescoped claro en el
+       header) caía sobre el fondo marfil del tema: invisible (medido y
+       fotografiado en navegador en demo-evento). El slogan usa la tinta de
+       acento oscurecida, legible sobre papel. */
+    body:is(.theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) .menu-header {
+      background: var(--surface-card);
+    }
+    body:is(.theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) .restaurant-slogan {
+      color: var(--chalk-gold-ink);
+    }
+    body:is(.theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering).has-hero-banner .restaurant-title,
+    body:is(.theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering).has-hero-banner .restaurant-slogan {
+      text-shadow: none;
     }
     /* Responsive: en móviles el solapamiento es aún más moderado para no
        tapar controles críticos y el banner pierde algo de altura. */
@@ -9214,6 +9367,7 @@
     .st-ring {
       background: none;
       border: none;
+      border-color: var(--ring-border, currentColor);
       cursor: pointer;
       display: flex;
       flex-direction: column;
@@ -9222,6 +9376,7 @@
       padding: 2px;
       font-family: inherit;
     }
+    .st-ring.active { border-color: var(--ring-active-border, var(--ring-border, currentColor)); }
     .st-ring-face {
       width: 52px;
       height: 52px;
@@ -9251,7 +9406,7 @@
       text-overflow: ellipsis;
     }
     .st-ring:focus-visible {
-      outline: 3px solid var(--chalk-gold);
+      outline: var(--focus-outline, 3px solid var(--chalk-gold));
       outline-offset: 2px;
       border-radius: 12px;
     }
@@ -9659,6 +9814,103 @@
 /* ---- Paleta (todos los layouts) ---- */
 body.theme-nordico {
   --bg-chalkboard: #F8F8F6;
+  --header-bg: #F8F8F6;
+  --header-bg-hero: linear-gradient(180deg, rgba(248, 248, 246, 0.92) 0%, rgba(248, 248, 246, 0.96) 100%);
+  --header-ink: #121212;
+  --header-dim: #6E6E6E;
+  --controls-bg: rgba(255, 255, 255, 0.96);
+  --controls-border: 1px solid var(--border-chalk);
+  --controls-radius: var(--nordico-radius-card);
+  --controls-shadow: 0 1px 2px rgba(18, 18, 18, 0.04);
+  --search-bg: var(--surface-card);
+  --search-ink: var(--chalk-white);
+  --search-radius: 12px;
+  --pill-ink: var(--chalk-white);
+  --pill-radius: 999px;
+  --pill-hover-bg: #F1F1EE;
+  --pill-active-bg: #121212;
+  --pill-active-ink: #FFFFFF;
+  --pill-active-border-color: #121212;
+  --pill-active-weight: 600;
+  --overlay-bg: rgba(18, 18, 18, 0.34);
+  --modal-radius: var(--nordico-radius-card);
+  --modal-ink: var(--chalk-white);
+  --modal-field-bg: #F8F8F6;
+  --modal-field-ink: var(--chalk-white);
+  --focus-outline: 2px solid #121212;
+  --cartbar-bg: rgba(255, 255, 255, 0.97);
+  --cartbar-border: 1px solid var(--border-chalk);
+  --cartbar-ink: var(--chalk-white);
+  --cartbar-radius: 999px;
+  --cartbar-shadow: 0 4px 18px rgba(18, 18, 18, 0.10);
+  --cartbadge-bg: #121212;
+  --cartbadge-ink: #FFFFFF;
+  --cartbadge-radius: 999px;
+  --summary-ink: var(--chalk-dim);
+  --summary-total-ink: var(--chalk-white);
+  --total-ink: var(--chalk-white);
+  --confirm-bg: #121212;
+  --confirm-ink: #FFFFFF;
+  --wa-radius: 999px;
+  --wa-weight: 700;
+  --skip-ink: #F8F8F6;
+  --push-ink: #FFFFFF;
+  --status-open-bg: rgba(47, 125, 51, 0.08);
+  --status-open-border: rgba(47, 125, 51, 0.35);
+  --status-open-ink: #2F7D33;
+  --status-closed-ink: #C53030;
+  --status-later-ink: #C53030;
+  --tip-active-bg: #121212;
+  --tip-active-ink: #FFFFFF;
+  --meta-bg: none;
+  --meta-border: none;
+  --meta-ink: #6E6E6E;
+  --meta-pl: 0;
+  --meta-emoji-opacity: 0.75;
+  --ring-border: #D9D9DC;
+  --ring-active-border: #121212;
+  --container-bg: var(--bg-chalkboard);
+  --slogan-ink: var(--chalk-dim);
+  --badge-bg: none;
+  --badge-border: none;
+  --badge-ink: #6E6E6E;
+  --badge-weight: 500;
+  --badge-ls: 0.01em;
+  --badge-padding: 0;
+  --badge-variant-bg: var(--badge-bg);
+  --badge-variant-ink: var(--badge-ink);
+  --badge-variant-border: var(--badge-border);
+  --soldout-radius: 6px;
+  --soldout-padding: 2px 7px;
+  --add-ink: #FFFFFF;
+  --add-radius: 999px;
+  --add-size: 34px;
+  --add-weight: 600;
+  --add-hover-bg: #333336;
+  --qty-ink: #6E6E6E;
+  --qty-weight: 500;
+  --qty-gap: 8px;
+  --chef-title-ink: var(--chalk-white);
+  --chef-badge-bg: none;
+  --chef-badge-border: 1px solid var(--border-chalk);
+  --chef-badge-ink: #6E6E6E;
+  --chef-badge-weight: 600;
+  --chef-badge-radius: 999px;
+  --chef-card-bg: var(--surface-card);
+  --chef-card-border-color: var(--border-chalk);
+  --chef-card-radius: var(--nordico-radius-card);
+  --chef-card-shadow: none;
+  --chef-ribbon-ink: #121212;
+  --chef-ribbon-border: #E9E9EA;
+  --chef-price-ink: #121212;
+  --empty-bg: var(--surface-card);
+  --empty-border: 1px solid var(--border-chalk);
+  --summary-box-bg: var(--surface-card);
+  --empty-radius: var(--nordico-radius-card);
+  --empty-title: var(--chalk-white);
+  --empty-btn-bg: var(--chalk-gold);
+  --empty-btn-ink: #FFFFFF;
+  --empty-btn-radius: 999px;
   --surface-card: #FFFFFF;
   --surface-card-hover: #FDFDFB;
   --chalk-white: #121212;              /* la tinta ES el texto del tema claro */
@@ -9676,49 +9928,15 @@ body.theme-nordico {
   font-family: 'Plus Jakarta Sans', 'Montserrat', system-ui, sans-serif;
 }
 /* El men�-container deja ver el off-white del body (transparente!) */
-body.theme-nordico .menu-container { background: #F8F8F6; box-shadow: none; }
-/* El header base asume fondo oscuro; el claro re-scopes a tinta */
-body.theme-nordico .menu-header { --chalk-white: #121212; --chalk-dim: #6E6E6E; }
-
+/* Contenedor, titulo y slogan via variables del bloque del tema (la base las consume). */
+/* Header vía variables --header-* del bloque del tema (base las consume). */
 /* ---- Cabecera de tienda: nombre grande, slogan en tinta suave ---- */
-body.theme-nordico .restaurant-title { color: #121212; }
-body.theme-nordico .restaurant-slogan { color: #6E6E6E; }
-body.theme-nordico .menu-header { background: #F8F8F6; }
-/* Con portada: scrim claro para que la tinta se mantenga legible */
-body.theme-nordico.has-hero-banner .menu-header {
-  background: linear-gradient(180deg, rgba(248, 248, 246, 0.92) 0%, rgba(248, 248, 246, 0.96) 100%);
-}
 
 /* ---- Barra sticky de controles: card blanca con hairline ---- */
-body.theme-nordico .controls-wrapper {
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid #E9E9EA;
-  border-radius: var(--nordico-radius-card);
-  box-shadow: 0 1px 2px rgba(18, 18, 18, 0.04);
-}
-body.theme-nordico .controls-wrapper .search-box {
-  background: #FFFFFF;
-  border: 1px solid #E9E9EA;
-  color: #121212;
-  border-radius: 12px;
-}
+/* Controles, buscador y pills via variables del bloque del tema (la base las consume). */
 body.theme-nordico .controls-wrapper .search-box::placeholder { color: #9A9A9E; }
 
 /* Pills (categor�as + dietas): texto plano, activa en tinta plena */
-body.theme-nordico .cat-pill {
-  background: #FFFFFF;
-  border: 1px solid #E9E9EA;
-  color: #121212;
-  border-radius: 999px;
-  font-weight: 600;
-}
-body.theme-nordico .cat-pill:hover { background: #F1F1EE; }
-body.theme-nordico .cat-pill.active,
-body.theme-nordico .cat-pill[aria-pressed="true"] {
-  background: #121212;
-  color: #FFFFFF;
-  border-color: #121212;
-}
 body.theme-nordico .pill-emoji { opacity: 0.9; }
 
 /* ---- Cabecera de categor�a: fila editorial sin joyas ni tizas ---- */
@@ -9793,183 +10011,35 @@ body.theme-nordico.layout-classic .dish-action {
   align-self: end;
 }
 /* Badges: texto m�nimo, sin chips de color chill�n (kicker n�rdico) */
-body.theme-nordico .dish-badge {
-  background: none !important;
-  border: none !important;
-  color: #6E6E6E !important;
-  font-weight: 500;
-  font-size: 0.7rem;
-  letter-spacing: 0.01em;
-  padding: 0;
-}
+/* Badges y boton agregar via variables del bloque del tema (la base las consume). */
 /* El badge AGOTADO conserva su gravedad roja (informaci�n, no adorno) */
-body.theme-nordico .dish-badge[style*="background:#E53E3E"] {
-  background: #E53E3E !important;
-  color: #FFFFFF !important;
-  border-radius: 6px !important;
-  padding: 2px 7px !important;
-}
 /* Bot�n +: c�rculo de tinta (el �nico punto negro de la fila) */
-body.theme-nordico .btn-add {
-  background: #121212;
-  color: #FFFFFF;
-  border: none;
-  border-radius: 999px;
-  box-shadow: none;
-  width: 34px;
-  height: 34px;
-  font-weight: 600;
-}
-body.theme-nordico .btn-add:hover { background: #333336; }
-body.theme-nordico .qty-counter { color: #6E6E6E; font-weight: 500; }
-body.theme-nordico .dish-qty-controls {
-  border: none;
-  background: none;
-  padding: 0;
-  gap: 8px;
-}
 
 /* ---- Chef specials: mismas tarjetas fila (combo offers JOE) ---- */
-body.theme-nordico .chef-specials-title { color: #121212; font-weight: 700; }
-body.theme-nordico .chef-badge-gold {
-  background: none;
-  border: 1px solid #E9E9EA;
-  color: #6E6E6E;
-  border-radius: 999px;
-  font-weight: 600;
-}
-body.theme-nordico.layout-classic .chef-special-card {
-  background: #FFFFFF;
-  border: 1px solid #E9E9EA;
-  border-radius: var(--nordico-radius-card);
-  box-shadow: none;
-}
-body.theme-nordico .chef-special-thumb {
-  border-radius: var(--nordico-radius-thumb);
-}
-body.theme-nordico .chef-special-tag-ribbon {
-  color: #121212;
-  border-color: #E9E9EA;
-}
-body.theme-nordico .chef-special-name { color: #121212; font-weight: 700; }
-body.theme-nordico .chef-special-desc { color: #6E6E6E; }
-body.theme-nordico .chef-special-price { color: #121212; font-weight: 700; }
+/* Chef specials via variables del bloque del tema (la base las consume). */
 
 /* ---- Carrito flotante: barra blanca hairline (basket JOE) ---- */
-body.theme-nordico #floatingCart {
-  background: rgba(255, 255, 255, 0.97);
-  border: 1px solid #E9E9EA;
-  color: #121212;
-  border-radius: 999px;
-  box-shadow: 0 4px 18px rgba(18, 18, 18, 0.10);
-}
-body.theme-nordico #floatingCart .cart-total,
-body.theme-nordico #cartTotalBadge {
-  color: #121212;
-}
-body.theme-nordico #cartTotalBadge {
-  background: #121212;
-  color: #FFFFFF;
-  border-radius: 999px;
-}
+/* Carrito flotante, resumen y confirmacion via variables del bloque del tema (la base las consume). */
 
 /* ---- Checkout y resumen: tarjetas blancas hairline ---- */
-body.theme-nordico .total-summary,
-body.theme-nordico [class*="checkout"],
-body.theme-nordico .checkout-summary-box {
-  background: #FFFFFF;
-  border-color: #E9E9EA;
-}
-body.theme-nordico .summary-row { color: #6E6E6E; }
-body.theme-nordico .summary-row.total-row {
-  color: #121212;
-  border-color: #E9E9EA;
-}
-body.theme-nordico .summary-row.total-row span.total-amount { color: #121212; }
-body.theme-nordico .total-amount { color: #121212; }
 /* Pill activa de propina: el JS pinta fondo --chalk-gold (tinta en nordico
    con texto literal #101614) → inversa por presencia del estilo inline */
-body.theme-nordico button[data-tip-pill][style*="chalk-gold"] {
-  background: #121212 !important;
-  color: #FFFFFF !important;
-  border-color: #121212 !important;
-}
 /* CTA del modal de nota (mismo patrón: bg --chalk-gold + texto literal) */
-body.theme-nordico .dish-note-confirm {
-  background: #121212;
-  color: #FFFFFF;
-}
 
 /* ---- CTA principal: pill con radio, sin sombra dura ---- */
-body.theme-nordico .btn-wa-submit {
-  border-radius: 999px;
-  box-shadow: none;
-  font-weight: 700;
-}
 
 /* ---- Modales: superficie blanca radio 20, overlays suaves ---- */
-body.theme-nordico .modal-overlay { background: rgba(18, 18, 18, 0.34); }
-body.theme-nordico .modal-box,
-body.theme-nordico .modal-content,
-body.theme-nordico .modal {
-  background: #FFFFFF;
-  border-radius: var(--nordico-radius-card);
-  color: #121212;
-  box-shadow: none;
-}
-body.theme-nordico .modal-box h2,
-body.theme-nordico .modal-box h3,
-body.theme-nordico .modal h2 { color: #121212; }
-body.theme-nordico .modal-box input,
-body.theme-nordico .modal-box textarea,
-body.theme-nordico .modal-box select {
-  background: #F8F8F6;
-  border: 1px solid #E9E9EA;
-  color: #121212;
-}
+/* Overlay y modal via variables del bloque del tema (la base las consume). */
 
 /* ---- Chips de meta (horario/tel�fono/zona): texto plano dim ---- */
-body.theme-nordico .meta-chip,
-body.theme-nordico .dish-meta {
-  background: none;
-  border: none;
-  color: #6E6E6E;
-  padding-left: 0;
-}
-body.theme-nordico .meta-emoji { opacity: 0.75; }
+/* Meta, anillos y estado vacio via variables del bloque del tema (la base las consume). */
 
 /* ---- Anillos de historias: hairline neutro, activa en tinta ---- */
-body.theme-nordico .st-ring {
-  border-color: #D9D9DC;
-}
-body.theme-nordico .st-ring.active { border-color: #121212; }
 
 /* ---- Estado vac�o: misma tarjeta hairline ---- */
-body.theme-nordico .empty-state-card {
-  background: #FFFFFF;
-  border: 1px solid #E9E9EA;
-  border-radius: var(--nordico-radius-card);
-  box-shadow: none;
-}
-body.theme-nordico .empty-state-title { color: #121212; }
-body.theme-nordico .empty-state-desc { color: #6E6E6E; }
-body.theme-nordico .empty-state-btn {
-  background: #121212;
-  color: #FFFFFF;
-  border-radius: 999px;
-}
 
 /* ---- Foco visible: tinta sobre papeler�a clara ---- */
-body.theme-nordico :focus-visible {
-  outline: 2px solid #121212;
-  outline-offset: 2px;
-}
-body.theme-nordico .btn-wa-submit:focus-visible,
-body.theme-nordico .btn-add:focus-visible,
-body.theme-nordico .cat-pill:focus-visible {
-  outline: 2px solid #121212;
-  outline-offset: 2px;
-}
+/* Foco, skip-link, estado y push via variables del bloque del tema (la base las consume). */
 
 /* Movimiento honesto: hover estado (transici�n) bajo reduced-motion */
 @media (prefers-reduced-motion: reduce) {
@@ -9980,18 +10050,8 @@ body.theme-nordico .cat-pill:focus-visible {
 
 /* Superficies de la APP que asumen header/superficie oscura � el nordico
    es claro: re-scope expl�cito (patr�n �52 de tintas en papel). */
-body.theme-nordico .skip-link { background: #121212; color: #F8F8F6; }
 /* badge de estado abierto/cerrado: color inline desde JS → gana !important
    (patrón layout-minimalist/brutalist) */
-body.theme-nordico .status-pill.open {
-  background: rgba(47, 125, 51, 0.08) !important;
-  border-color: rgba(47, 125, 51, 0.35) !important;
-  color: #2F7D33 !important;
-}
-body.theme-nordico .status-pill.closed,
-body.theme-nordico .status-pill.order-later { color: #C53030 !important; }
-body.theme-nordico .i18n-demo-theme,
-body.theme-nordico .btn-push-accept { background: #121212; color: #FFFFFF; }
 
 /* ============================================================
    PERFUMERÍA — SOCLES DE FRAGANCIA (oct-2026)
@@ -10014,6 +10074,109 @@ body.theme-nordico .btn-push-accept { background: #121212; color: #FFFFFF; }
    ------------------------------------------------------------ */
 body.theme-perfu-farmacia {
   --bg-chalkboard: #F4F7F6;
+  --header-bg: #F4F7F6;
+  --header-bg-hero: linear-gradient(180deg, rgba(244, 247, 246, 0.93) 0%, rgba(244, 247, 246, 0.97) 100%);
+  --header-ink: #1E2D2A;
+  --header-dim: #5C6B67;
+  --controls-bg: rgba(255, 255, 255, 0.96);
+  --controls-border: 1px solid var(--border-chalk);
+  --controls-radius: var(--perfu-radius-card);
+  --controls-shadow: 0 1px 2px rgba(30, 45, 42, 0.04);
+  --search-bg: var(--surface-card);
+  --search-ink: var(--chalk-white);
+  --pill-ink: var(--chalk-white);
+  --pill-radius: 999px;
+  --pill-hover-bg: #EEF4F2;
+  --pill-active-bg: #3D7C68;
+  --pill-active-ink: #FFFFFF;
+  --pill-active-border-color: #3D7C68;
+  --pill-active-weight: 600;
+  --overlay-bg: rgba(30, 45, 42, 0.34);
+  --modal-radius: var(--perfu-radius-card);
+  --modal-ink: var(--chalk-white);
+  --modal-field-bg: #F4F7F6;
+  --modal-field-ink: var(--chalk-white);
+  --focus-outline: 2px solid #2F6353;
+  --cartbar-bg: rgba(255, 255, 255, 0.97);
+  --cartbar-border: 1px solid var(--border-chalk);
+  --cartbar-ink: var(--chalk-white);
+  --cartbar-radius: 999px;
+  --cartbar-shadow: 0 4px 18px rgba(30, 45, 42, 0.10);
+  --cartbadge-bg: #3D7C68;
+  --cartbadge-ink: #FFFFFF;
+  --cartbadge-radius: 999px;
+  --summary-ink: var(--chalk-dim);
+  --summary-total-ink: var(--chalk-white);
+  --total-ink: var(--chalk-white);
+  --confirm-bg: #3D7C68;
+  --confirm-ink: #FFFFFF;
+  --wa-radius: 999px;
+  --wa-weight: 700;
+  --skip-bg: #1E2D2A;
+  --skip-ink: #F4F7F6;
+  --push-bg: #1E2D2A;
+  --push-ink: #FFFFFF;
+  --status-open-bg: rgba(61, 124, 104, 0.08);
+  --status-open-border: rgba(61, 124, 104, 0.35);
+  --status-open-ink: #2F6353;
+  --status-closed-ink: #C53030;
+  --status-later-ink: #C53030;
+  --tip-active-bg: #3D7C68;
+  --tip-active-ink: #FFFFFF;
+  --meta-bg: none;
+  --meta-border: none;
+  --meta-ink: #5C6B67;
+  --meta-pl: 0;
+  --meta-emoji-opacity: 0.75;
+  --ring-border: #C4D4CF;
+  --ring-active-border: #3D7C68;
+  --container-bg: var(--bg-chalkboard);
+  --title-font: 'Playfair Display', serif;
+  --title-ls: 0.01em;
+  --slogan-ink: var(--chalk-dim);
+  --badge-bg: none;
+  --badge-border: none;
+  --badge-ink: #5C6B67;
+  --badge-weight: 500;
+  --badge-padding: 0;
+  --badge-variant-bg: var(--badge-bg);
+  --badge-variant-ink: var(--badge-ink);
+  --badge-variant-border: var(--badge-border);
+  --soldout-radius: 6px;
+  --soldout-padding: 2px 7px;
+  --add-ink: #FFFFFF;
+  --add-radius: 999px;
+  --add-size: 34px;
+  --add-weight: 600;
+  --add-hover-bg: #2F6353;
+  --qty-ink: #5C6B67;
+  --qty-weight: 500;
+  --qty-gap: 8px;
+  --chef-title-ink: var(--chalk-white);
+  --chef-title-transform: uppercase;
+  --chef-title-ls: 0.08em;
+  --chef-title-size: 0.9rem;
+  --chef-badge-bg: none;
+  --chef-badge-border: 1px solid var(--border-chalk);
+  --chef-badge-ink: #5C6B67;
+  --chef-badge-weight: 600;
+  --chef-badge-radius: 999px;
+  --chef-card-bg: var(--surface-card);
+  --chef-card-border-color: var(--border-chalk);
+  --chef-card-radius: var(--perfu-radius-card);
+  --chef-card-shadow: none;
+  --chef-thumb-radius: var(--perfu-radius-thumb);
+  --chef-ribbon-ink: #1E2D2A;
+  --chef-ribbon-border: #E2E8E5;
+  --chef-price-ink: #2F6353;
+  --empty-bg: var(--surface-card);
+  --empty-border: 1px solid var(--border-chalk);
+  --summary-box-bg: var(--surface-card);
+  --empty-radius: var(--perfu-radius-card);
+  --empty-title: var(--chalk-white);
+  --empty-btn-bg: var(--chalk-gold);
+  --empty-btn-ink: #FFFFFF;
+  --empty-btn-radius: 999px;
   --surface-card: #FFFFFF;
   --surface-card-hover: #FBFDFC;
   --chalk-white: #1E2D2A;              /* tinta sapoverde ≈ 13:1 s/ porcelana */
@@ -10030,50 +10193,12 @@ body.theme-perfu-farmacia {
   color: #1E2D2A;
   font-family: 'Plus Jakarta Sans', 'Montserrat', system-ui, sans-serif;
 }
-body.theme-perfu-farmacia .menu-container { background: #F4F7F6; box-shadow: none; }
-/* El header base asume fondo oscuro; el claro re-scopea a tinta */
-body.theme-perfu-farmacia .menu-header { --chalk-white: #1E2D2A; --chalk-dim: #5C6B67; }
+/* Contenedor, titulo y slogan via variables del bloque del tema (la base las consume). */
+/* Header vía variables --header-* del bloque del tema (base las consume). */
 
-body.theme-perfu-farmacia .restaurant-title {
-  color: #1E2D2A;
-  font-family: 'Playfair Display', serif;   /* etiqueta de botica */
-  letter-spacing: 0.01em;
-}
-body.theme-perfu-farmacia .restaurant-slogan { color: #5C6B67; }
-body.theme-perfu-farmacia .menu-header { background: #F4F7F6; }
-/* Con portada: scrim porcelana para mantener legible la tinta */
-body.theme-perfu-farmacia.has-hero-banner .menu-header {
-  background: linear-gradient(180deg, rgba(244, 247, 246, 0.93) 0%, rgba(244, 247, 246, 0.97) 100%);
-}
-
-body.theme-perfu-farmacia .controls-wrapper {
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid #E2E8E5;
-  border-radius: var(--perfu-radius-card);
-  box-shadow: 0 1px 2px rgba(30, 45, 42, 0.04);
-}
-body.theme-perfu-farmacia .controls-wrapper .search-box {
-  background: #FFFFFF;
-  border: 1px solid #E2E8E5;
-  color: #1E2D2A;
-  border-radius: 10px;
-}
+/* Controles, buscador y pills via variables del bloque del tema (la base las consume). */
 body.theme-perfu-farmacia .controls-wrapper .search-box::placeholder { color: #8FA0A0; }
 
-body.theme-perfu-farmacia .cat-pill {
-  background: #FFFFFF;
-  border: 1px solid #E2E8E5;
-  color: #1E2D2A;
-  border-radius: 999px;
-  font-weight: 600;
-}
-body.theme-perfu-farmacia .cat-pill:hover { background: #EEF4F2; }
-body.theme-perfu-farmacia .cat-pill.active,
-body.theme-perfu-farmacia .cat-pill[aria-pressed="true"] {
-  background: #3D7C68;
-  color: #FFFFFF;
-  border-color: #3D7C68;
-}
 
 /* Firma de la botica: cabecera de categoría como ALBARELO —
    uppercase micro-label + doble filete fino (libro de contabilidad) */
@@ -10143,137 +10268,29 @@ body.theme-perfu-farmacia.layout-classic .dish-price {
 }
 body.theme-perfu-farmacia.layout-classic .dish-action { grid-column: 3; grid-row: 1; align-self: end; }
 
-body.theme-perfu-farmacia .dish-badge {
-  background: none !important;
-  border: none !important;
-  color: #5C6B67 !important;
-  font-weight: 500;
-  font-size: 0.7rem;
-  padding: 0;
-}
+/* Badges y boton agregar via variables del bloque del tema (la base las consume). */
 /* El AGOTADO conserva su gravedad roja (información, no adorno) */
-body.theme-perfu-farmacia .dish-badge[style*="background:#E53E3E"] {
-  background: #E53E3E !important;
-  color: #FFFFFF !important;
-  border-radius: 6px !important;
-  padding: 2px 7px !important;
-}
 
-body.theme-perfu-farmacia .btn-add {
-  background: #3D7C68;
-  color: #FFFFFF;
-  border: none;
-  border-radius: 999px;
-  box-shadow: none;
-  width: 34px;
-  height: 34px;
-  font-weight: 600;
-}
-body.theme-perfu-farmacia .btn-add:hover { background: #2F6353; }
-body.theme-perfu-farmacia .qty-counter { color: #5C6B67; font-weight: 500; }
-body.theme-perfu-farmacia .dish-qty-controls { border: none; background: none; padding: 0; gap: 8px; }
 
-body.theme-perfu-farmacia .chef-specials-title { color: #1E2D2A; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.9rem; }
-body.theme-perfu-farmacia .chef-badge-gold {
-  background: none;
-  border: 1px solid #E2E8E5;
-  color: #5C6B67;
-  border-radius: 999px;
-  font-weight: 600;
-}
-body.theme-perfu-farmacia.layout-classic .chef-special-card {
-  background: #FFFFFF;
-  border: 1px solid #E2E8E5;
-  border-radius: var(--perfu-radius-card);
-  box-shadow: none;
-}
-body.theme-perfu-farmacia .chef-special-thumb { border-radius: var(--perfu-radius-thumb); }
-body.theme-perfu-farmacia .chef-special-tag-ribbon { color: #1E2D2A; border-color: #E2E8E5; }
-body.theme-perfu-farmacia .chef-special-name { color: #1E2D2A; font-weight: 700; }
-body.theme-perfu-farmacia .chef-special-desc { color: #5C6B67; }
-body.theme-perfu-farmacia .chef-special-price { color: #2F6353; font-weight: 700; }
+/* Chef specials via variables del bloque del tema (la base las consume). */
 
-body.theme-perfu-farmacia #floatingCart {
-  background: rgba(255, 255, 255, 0.97);
-  border: 1px solid #E2E8E5;
-  color: #1E2D2A;
-  border-radius: 999px;
-  box-shadow: 0 4px 18px rgba(30, 45, 42, 0.10);
-}
-body.theme-perfu-farmacia #floatingCart .cart-total,
-body.theme-perfu-farmacia #cartTotalBadge { color: #1E2D2A; }
-body.theme-perfu-farmacia #cartTotalBadge {
-  background: #3D7C68;
-  color: #FFFFFF;
-  border-radius: 999px;
-}
+/* Carrito flotante, resumen y confirmacion via variables del bloque del tema (la base las consume). */
 
-body.theme-perfu-farmacia .total-summary,
-body.theme-perfu-farmacia [class*="checkout"],
-body.theme-perfu-farmacia .checkout-summary-box {
-  background: #FFFFFF;
-  border-color: #E2E8E5;
-}
-body.theme-perfu-farmacia .summary-row { color: #5C6B67; }
-body.theme-perfu-farmacia .summary-row.total-row { color: #1E2D2A; border-color: #E2E8E5; }
-body.theme-perfu-farmacia .summary-row.total-row span.total-amount { color: #1E2D2A; }
-body.theme-perfu-farmacia .total-amount { color: #1E2D2A; }
 /* Pill activa de propina: el JS pinta bg var(--chalk-gold) + texto literal;
    en la botica (eucalipto) la inversa correcta es texto blanco */
-body.theme-perfu-farmacia button[data-tip-pill][style*="chalk-gold"] {
-  background: #3D7C68 !important;
-  color: #FFFFFF !important;
-  border-color: #3D7C68 !important;
-}
-body.theme-perfu-farmacia .dish-note-confirm { background: #3D7C68; color: #FFFFFF; }
 
-body.theme-perfu-farmacia .btn-wa-submit { border-radius: 999px; box-shadow: none; font-weight: 700; }
 
-body.theme-perfu-farmacia .modal-overlay { background: rgba(30, 45, 42, 0.34); }
-body.theme-perfu-farmacia .modal-box,
-body.theme-perfu-farmacia .modal-content,
-body.theme-perfu-farmacia .modal {
-  background: #FFFFFF;
-  border-radius: var(--perfu-radius-card);
-  color: #1E2D2A;
-  box-shadow: none;
-}
-body.theme-perfu-farmacia .modal-box h2,
-body.theme-perfu-farmacia .modal-box h3,
-body.theme-perfu-farmacia .modal h2 { color: #1E2D2A; }
-body.theme-perfu-farmacia .modal-box input,
-body.theme-perfu-farmacia .modal-box textarea,
-body.theme-perfu-farmacia .modal-box select {
-  background: #F4F7F6;
-  border: 1px solid #E2E8E5;
-  color: #1E2D2A;
-}
+/* Overlay y modal via variables del bloque del tema (la base las consume). */
 
-body.theme-perfu-farmacia .meta-chip,
-body.theme-perfu-farmacia .dish-meta { background: none; border: none; color: #5C6B67; padding-left: 0; }
-body.theme-perfu-farmacia .meta-emoji { opacity: 0.75; }
+/* Meta, anillos y estado vacio via variables del bloque del tema (la base las consume). */
 
-body.theme-perfu-farmacia .st-ring { border-color: #C4D4CF; }
-body.theme-perfu-farmacia .st-ring.active { border-color: #3D7C68; }
 
-body.theme-perfu-farmacia .empty-state-card {
-  background: #FFFFFF;
-  border: 1px solid #E2E8E5;
-  border-radius: var(--perfu-radius-card);
-  box-shadow: none;
-}
-body.theme-perfu-farmacia .empty-state-title { color: #1E2D2A; }
-body.theme-perfu-farmacia .empty-state-desc { color: #5C6B67; }
-body.theme-perfu-farmacia .empty-state-btn { background: #3D7C68; color: #FFFFFF; border-radius: 999px; }
 
 /* Barra especial de perfumería (Modo Perfumería): hairline de botica */
 body.theme-perfu-farmacia #specialActionsBar { background: #FFFFFF; border: 1px solid #E2E8E5; border-radius: var(--perfu-radius-card); }
 body.theme-perfu-farmacia #btnTogglePerfumeryMode { background: #EEF4F2; color: #2F6353; border: 1px solid #CBDAD5; }
 
-body.theme-perfu-farmacia :focus-visible { outline: 2px solid #2F6353; outline-offset: 2px; }
-body.theme-perfu-farmacia .btn-wa-submit:focus-visible,
-body.theme-perfu-farmacia .btn-add:focus-visible,
-body.theme-perfu-farmacia .cat-pill:focus-visible { outline: 2px solid #2F6353; outline-offset: 2px; }
+/* Foco, skip-link, estado y push via variables del bloque del tema (la base las consume). */
 
 @media (prefers-reduced-motion: reduce) {
   body.theme-perfu-farmacia .dish-card,
@@ -10283,16 +10300,6 @@ body.theme-perfu-farmacia .cat-pill:focus-visible { outline: 2px solid #2F6353; 
 
 /* Superficies de la APP que asumen header/superficie oscura — la botica
    es clara: re-scope explícito (patrón §52 de tintas en papel). */
-body.theme-perfu-farmacia .skip-link { background: #1E2D2A; color: #F4F7F6; }
-body.theme-perfu-farmacia .status-pill.open {
-  background: rgba(61, 124, 104, 0.08) !important;
-  border-color: rgba(61, 124, 104, 0.35) !important;
-  color: #2F6353 !important;
-}
-body.theme-perfu-farmacia .status-pill.closed,
-body.theme-perfu-farmacia .status-pill.order-later { color: #C53030 !important; }
-body.theme-perfu-farmacia .i18n-demo-theme,
-body.theme-perfu-farmacia .btn-push-accept { background: #1E2D2A; color: #FFFFFF; }
 
 /* ------------------------------------------------------------
    2) theme-perfu-noir — PARFUM NOIR (oscuro)
@@ -10402,7 +10409,7 @@ body.theme-perfu-noir .dish-badge {
   border-radius: 6px !important;
 }
 /* El AGOTADO conserva su gravedad roja (información, no adorno) */
-body.theme-perfu-noir .dish-badge[style*="background:#E53E3E"] {
+body.theme-perfu-noir .dish-badge.badge-soldout {
   background: #E53E3E !important;
   color: #FFFFFF !important;
 }
@@ -10469,7 +10476,7 @@ body.theme-perfu-noir .summary-row.total-row { color: #F3E9F0; border-color: var
 body.theme-perfu-noir .summary-row.total-row span.total-amount { color: #E2A9BB; }
 body.theme-perfu-noir .total-amount { color: #E2A9BB; }
 /* Pill activa de propina: JS pinta bg var(--chalk-gold) = blush con tinta */
-body.theme-perfu-noir button[data-tip-pill][style*="chalk-gold"] {
+body.theme-perfu-noir button[data-tip-pill].is-tip-active {
   background: #E2A9BB !important;
   color: #180E1A !important;
   border-color: #E2A9BB !important;
@@ -10628,7 +10635,7 @@ body.theme-perfu-oud .dish-badge {
   color: #C5A059 !important;
   font-weight: 500; font-size: 0.7rem; padding: 2px 7px !important; border-radius: 6px !important;
 }
-body.theme-perfu-oud .dish-badge[style*="background:#E53E3E"] {
+body.theme-perfu-oud .dish-badge.badge-soldout {
   background: #E53E3E !important; color: #FFFFFF !important;
 }
 
@@ -10668,7 +10675,7 @@ body.theme-perfu-oud .summary-row.total-row { color: #F3E9F0; border-color: var(
 body.theme-perfu-oud .summary-row.total-row span.total-amount { color: #C5A059; }
 body.theme-perfu-oud .total-amount { color: #C5A059; }
 
-body.theme-perfu-oud button[data-tip-pill][style*="chalk-gold"] {
+body.theme-perfu-oud button[data-tip-pill].is-tip-active {
   background: #C5A059 !important; color: #180E1A !important; border-color: #C5A059 !important;
 }
 body.theme-perfu-oud .dish-note-confirm { background: #C5A059; color: #180E1A; }
@@ -10865,7 +10872,7 @@ body.theme-fuego .dish-badge {
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
-body.theme-fuego .dish-badge[style*="background:#E53E3E"] {
+body.theme-fuego .dish-badge.badge-soldout {
   background: #E53E3E !important;
   color: #FFFFFF !important;
 }
@@ -10932,7 +10939,7 @@ body.theme-fuego .summary-row.total-row { color: #F5EBDD; border-color: var(--bo
 body.theme-fuego .summary-row.total-row span.total-amount { color: #E8853B; }
 body.theme-fuego .total-amount { color: #E8853B; }
 /* Pill activa de propina: JS pinta bg var(--chalk-gold) = ember con tinta */
-body.theme-fuego button[data-tip-pill][style*="chalk-gold"] {
+body.theme-fuego button[data-tip-pill].is-tip-active {
   background: #E8853B !important;
   color: #201812 !important;
   border-color: #E8853B !important;
@@ -11011,6 +11018,115 @@ body.theme-fuego .status-pill.order-later { color: #F2A3A3 !important; }
    ------------------------------------------------------------ */
 body.theme-burger {
   --bg-chalkboard: #F3ECE0;
+  --header-bg: #F3ECE0;
+  --header-bg-hero: linear-gradient(180deg, rgba(243, 236, 224, 0.92) 0%, rgba(243, 236, 224, 0.97) 100%);
+  --header-ink: #241D15;
+  --header-dim: #6E6355;
+  --controls-bg: rgba(255, 255, 255, 0.97);
+  --controls-border: 1px solid var(--border-chalk);
+  --controls-radius: var(--burger-radius);
+  --controls-shadow: 0 1px 2px rgba(36, 29, 21, 0.04);
+  --search-bg: var(--surface-card);
+  --search-ink: var(--chalk-white);
+  --pill-ink: var(--chalk-white);
+  --pill-radius: 999px;
+  --pill-weight: 700;
+  --pill-hover-bg: #FBF6EC;
+  --pill-active-bg: #E3A81F;
+  --pill-active-ink: #241D15;
+  --pill-active-border-color: #E3A81F;
+  --overlay-bg: rgba(36, 29, 21, 0.45);
+  --modal-radius: 14px;
+  --modal-ink: var(--chalk-white);
+  --modal-border-color: var(--border-chalk);
+  --modal-shadow: 0 18px 48px rgba(36, 29, 21, 0.22);
+  --modal-field-bg: #FAF5EB;
+  --modal-field-ink: var(--chalk-white);
+  --focus-outline: 2px solid #C0392B;
+  --cartbar-bg: #241D15;
+  --cartbar-border: 1px solid #241D15;
+  --cartbar-ink: #F3ECE0;
+  --cartbar-radius: 999px;
+  --cartbar-shadow: 0 6px 20px rgba(36, 29, 21, 0.35);
+  --cartbadge-bg: #E3A81F;
+  --cartbadge-ink: #241D15;
+  --cartbadge-radius: 999px;
+  --summary-ink: var(--chalk-dim);
+  --summary-total-ink: var(--chalk-white);
+  --total-ink: var(--chalk-white);
+  --confirm-bg: #241D15;
+  --confirm-ink: #E3A81F;
+  --wa-radius: 999px;
+  --wa-weight: 700;
+  --skip-bg: #241D15;
+  --skip-ink: #F3ECE0;
+  --push-bg: #241D15;
+  --push-ink: #F3ECE0;
+  --status-open-bg: rgba(47, 107, 52, 0.08);
+  --status-open-border: rgba(47, 107, 52, 0.35);
+  --status-open-ink: #2F6B34;
+  --status-closed-bg: rgba(192, 57, 43, 0.08);
+  --status-closed-border: rgba(192, 57, 43, 0.35);
+  --status-closed-ink: #C0392B;
+  --status-later-ink: #8A5600;
+  --tip-active-bg: #E3A81F;
+  --tip-active-ink: #241D15;
+  --meta-bg: var(--surface-card);
+  --meta-border: 1px solid var(--border-chalk);
+  --meta-ink: var(--chalk-muted);
+  --meta-emoji-opacity: 0.8;
+  --ring-border: rgba(227, 168, 31, 0.6);
+  --ring-active-border: #E3A81F;
+  --container-bg: var(--bg-chalkboard);
+  --title-weight: 900;
+  --slogan-ink: var(--chalk-dim);
+  --badge-bg: none;
+  --badge-border: none;
+  --badge-ink: #8A5600;
+  --badge-size: 0.66rem;
+  --badge-ls: 0.08em;
+  --badge-padding: 0;
+  --badge-variant-bg: var(--badge-bg);
+  --badge-variant-ink: var(--badge-ink);
+  --badge-variant-border: var(--badge-border);
+  --soldout-bg: #C0392B;
+  --soldout-radius: 6px;
+  --soldout-padding: 2px 7px;
+  --add-bg: #241D15;
+  --add-ink: #E3A81F;
+  --add-radius: 999px;
+  --add-size: 34px;
+  --add-weight: 800;
+  --add-hover-bg: #C0392B;
+  --add-hover-ink: #FFFFFF;
+  --qty-ink: #241D15;
+  --qty-gap: 8px;
+  --chef-title-ink: var(--chalk-white);
+  --chef-title-weight: 800;
+  --chef-title-transform: uppercase;
+  --chef-title-ls: 0.14em;
+  --chef-title-size: 0.78rem;
+  --chef-badge-bg: rgba(227, 168, 31, 0.16);
+  --chef-badge-border: 1px solid rgba(227, 168, 31, 0.5);
+  --chef-badge-ink: #8A5600;
+  --chef-badge-radius: 999px;
+  --chef-card-bg: var(--surface-card);
+  --chef-card-border-color: var(--border-chalk);
+  --chef-card-radius: var(--burger-radius);
+  --chef-card-shadow: none;
+  --chef-ribbon-ink: #C0392B;
+  --chef-ribbon-border: rgba(192, 57, 43, 0.4);
+  --chef-name-weight: 800;
+  --chef-price-ink: #241D15;
+  --chef-price-weight: 800;
+  --empty-bg: var(--surface-card);
+  --empty-border: 1px solid var(--border-chalk);
+  --summary-box-bg: var(--surface-card);
+  --empty-radius: var(--burger-radius);
+  --empty-title: var(--chalk-white);
+  --empty-btn-bg: var(--chalk-gold);
+  --empty-btn-ink: #241D15;
+  --empty-btn-radius: 999px;
   --surface-card: #FFFFFF;
   --surface-card-hover: #FBF6EC;
   --chalk-white: #241D15;
@@ -11026,46 +11142,12 @@ body.theme-burger {
   color: #241D15;
   font-family: 'Montserrat', system-ui, sans-serif;
 }
-body.theme-burger .menu-container { background: #F3ECE0; box-shadow: none; }
-/* El header base asume fondo oscuro; el papel kraft re-scopea a tinta */
-body.theme-burger .menu-header { --chalk-white: #241D15; --chalk-dim: #6E6355; }
+/* Contenedor, titulo y slogan via variables del bloque del tema (la base las consume). */
+/* Header vía variables --header-* del bloque del tema (base las consume). */
 
-body.theme-burger .restaurant-title { color: #241D15; font-weight: 900; letter-spacing: -0.01em; }
-body.theme-burger .restaurant-slogan { color: #6E6355; }
-body.theme-burger .menu-header { background: #F3ECE0; }
-/* Con portada: scrim kraft para sostener la tinta */
-body.theme-burger.has-hero-banner .menu-header {
-  background: linear-gradient(180deg, rgba(243, 236, 224, 0.92) 0%, rgba(243, 236, 224, 0.97) 100%);
-}
-
-body.theme-burger .controls-wrapper {
-  background: rgba(255, 255, 255, 0.97);
-  border: 1px solid #E6DAC6;
-  border-radius: var(--burger-radius);
-  box-shadow: 0 1px 2px rgba(36, 29, 21, 0.04);
-}
-body.theme-burger .controls-wrapper .search-box {
-  background: #FFFFFF;
-  border: 1px solid #E6DAC6;
-  color: #241D15;
-  border-radius: 10px;
-}
+/* Controles, buscador y pills via variables del bloque del tema (la base las consume). */
 body.theme-burger .controls-wrapper .search-box::placeholder { color: #6E6355; }
 
-body.theme-burger .cat-pill {
-  background: #FFFFFF;
-  border: 1px solid #E6DAC6;
-  color: #241D15;
-  border-radius: 999px;
-  font-weight: 700;
-}
-body.theme-burger .cat-pill:hover { background: #FBF6EC; }
-body.theme-burger .cat-pill.active,
-body.theme-burger .cat-pill[aria-pressed="true"] {
-  background: #E3A81F;
-  color: #241D15;
-  border-color: #E3A81F;
-}
 
 /* Firma de la hamburguesería: franja de CUADROS (ketchup y
    mostaza, manteles de kiosco) bajo el título de categoría */
@@ -11127,132 +11209,23 @@ body.theme-burger.layout-classic .dish-price {
 body.theme-burger.layout-classic .dish-action { grid-column: 3; grid-row: 1; align-self: end; }
 
 /* Badges: texto mínimo en mostaza oscura (tinta de sello) */
-body.theme-burger .dish-badge {
-  background: none !important;
-  border: none !important;
-  color: #8A5600 !important;
-  font-weight: 700;
-  font-size: 0.66rem;
-  padding: 0 !important;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
+/* Badges y boton agregar via variables del bloque del tema (la base las consume). */
 /* El AGOTADO pide su gravedad: chip ketchup con blanco (5.4:1) */
-body.theme-burger .dish-badge[style*="background:#E53E3E"] {
-  background: #C0392B !important;
-  border: none !important;
-  color: #FFFFFF !important;
-  padding: 2px 7px !important;
-  border-radius: 6px !important;
-}
 
 /* El botón + es el SILLÓN de tinta con mostaza, hover ketchup */
-body.theme-burger .btn-add {
-  background: #241D15;
-  color: #E3A81F;
-  border: none;
-  border-radius: 999px;
-  box-shadow: none;
-  width: 34px;
-  height: 34px;
-  font-weight: 800;
-}
-body.theme-burger .btn-add:hover { background: #C0392B; color: #FFFFFF; }
-body.theme-burger .qty-counter { color: #241D15; font-weight: 700; }
-body.theme-burger .dish-qty-controls { border: none; background: none; padding: 0; gap: 8px; }
 
-body.theme-burger .chef-specials-title { color: #241D15; font-weight: 800; text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.78rem; }
-body.theme-burger .chef-badge-gold {
-  background: rgba(227, 168, 31, 0.16);
-  border: 1px solid rgba(227, 168, 31, 0.5);
-  color: #8A5600;
-  border-radius: 999px;
-  font-weight: 700;
-}
-body.theme-burger.layout-classic .chef-special-card {
-  background: #FFFFFF;
-  border: 1px solid #E6DAC6;
-  border-radius: var(--burger-radius);
-  box-shadow: none;
-}
-body.theme-burger .chef-special-thumb { border-radius: 8px; }
-body.theme-burger .chef-special-tag-ribbon { color: #C0392B; border-color: rgba(192, 57, 43, 0.4); }
-body.theme-burger .chef-special-name { color: #241D15; font-weight: 800; }
-body.theme-burger .chef-special-desc { color: #6E6355; }
-body.theme-burger .chef-special-price { color: #241D15; font-weight: 800; }
+/* Chef specials via variables del bloque del tema (la base las consume). */
 
-body.theme-burger #floatingCart {
-  background: #241D15;
-  border: 1px solid #241D15;
-  color: #F3ECE0;
-  border-radius: 999px;
-  box-shadow: 0 6px 20px rgba(36, 29, 21, 0.35);
-}
-body.theme-burger #floatingCart .cart-total,
-body.theme-burger #cartTotalBadge { color: #F3ECE0; }
-body.theme-burger #cartTotalBadge {
-  background: #E3A81F;
-  color: #241D15;
-  border-radius: 999px;
-}
+/* Carrito flotante, resumen y confirmacion via variables del bloque del tema (la base las consume). */
 
-body.theme-burger .total-summary,
-body.theme-burger [class*="checkout"],
-body.theme-burger .checkout-summary-box {
-  background: #FFFFFF;
-  border-color: #E6DAC6;
-}
-body.theme-burger .summary-row { color: #6E6355; }
-body.theme-burger .summary-row.total-row { color: #241D15; border-color: #E6DAC6; }
-body.theme-burger .summary-row.total-row span.total-amount { color: #241D15; }
-body.theme-burger .total-amount { color: #241D15; }
 /* Pill activa de propina: JS pinta bg var(--chalk-gold) = mostaza con tinta */
-body.theme-burger button[data-tip-pill][style*="chalk-gold"] {
-  background: #E3A81F !important;
-  color: #241D15 !important;
-  border-color: #E3A81F !important;
-}
-body.theme-burger .dish-note-confirm { background: #241D15; color: #E3A81F; }
 
-body.theme-burger .btn-wa-submit { border-radius: 999px; box-shadow: none; font-weight: 700; }
 
-body.theme-burger .modal-overlay { background: rgba(36, 29, 21, 0.45); }
-body.theme-burger .modal-box,
-body.theme-burger .modal-content,
-body.theme-burger .modal {
-  background: #FFFFFF;
-  border: 1px solid #E6DAC6;
-  border-radius: 14px;
-  color: #241D15;
-  box-shadow: 0 18px 48px rgba(36, 29, 21, 0.22);
-}
-body.theme-burger .modal-box h2,
-body.theme-burger .modal-box h3,
-body.theme-burger .modal h2 { color: #241D15; }
-body.theme-burger .modal-box input,
-body.theme-burger .modal-box textarea,
-body.theme-burger .modal-box select {
-  background: #FAF5EB;
-  border: 1px solid #E6DAC6;
-  color: #241D15;
-}
+/* Overlay y modal via variables del bloque del tema (la base las consume). */
 
-body.theme-burger .meta-chip,
-body.theme-burger .dish-meta { background: #FFFFFF; border: 1px solid #E6DAC6; color: #4A4136; }
-body.theme-burger .meta-emoji { opacity: 0.8; }
+/* Meta, anillos y estado vacio via variables del bloque del tema (la base las consume). */
 
-body.theme-burger .st-ring { border-color: rgba(227, 168, 31, 0.6); }
-body.theme-burger .st-ring.active { border-color: #E3A81F; }
 
-body.theme-burger .empty-state-card {
-  background: #FFFFFF;
-  border: 1px solid #E6DAC6;
-  border-radius: var(--burger-radius);
-  box-shadow: none;
-}
-body.theme-burger .empty-state-title { color: #241D15; }
-body.theme-burger .empty-state-desc { color: #6E6355; }
-body.theme-burger .empty-state-btn { background: #E3A81F; color: #241D15; border-radius: 999px; }
 
 /* ── Footer viral (F4) ──────────────────────────────────────────────────────
    "Esta carta corre con ScanGo" → /?ref=<slug>. Vive DENTRO del footer legal y
@@ -11296,10 +11269,7 @@ body.theme-burger .empty-state-btn { background: #E3A81F; color: #241D15; border
 body.theme-burger #specialActionsBar { background: #FFFFFF; border: 1px solid #E6DAC6; border-radius: var(--burger-radius); }
 body.theme-burger #btnTogglePerfumeryMode { background: rgba(227, 168, 31, 0.14); color: #8A5600; border: 1px solid rgba(227, 168, 31, 0.5); }
 
-body.theme-burger :focus-visible { outline: 2px solid #C0392B; outline-offset: 2px; }
-body.theme-burger .btn-wa-submit:focus-visible,
-body.theme-burger .btn-add:focus-visible,
-body.theme-burger .cat-pill:focus-visible { outline: 2px solid #C0392B; outline-offset: 2px; }
+/* Foco, skip-link, estado y push via variables del bloque del tema (la base las consume). */
 
 @media (prefers-reduced-motion: reduce) {
   body.theme-burger .dish-card,
@@ -11307,20 +11277,6 @@ body.theme-burger .cat-pill:focus-visible { outline: 2px solid #C0392B; outline-
   body.theme-burger .cat-pill { transition: none; }
 }
 
-body.theme-burger .skip-link { background: #241D15; color: #F3ECE0; }
-body.theme-burger .i18n-demo-theme,
-body.theme-burger .btn-push-accept { background: #241D15; color: #F3ECE0; }
-body.theme-burger .status-pill.open {
-  background: rgba(47, 107, 52, 0.08) !important;
-  border-color: rgba(47, 107, 52, 0.35) !important;
-  color: #2F6B34 !important;
-}
-body.theme-burger .status-pill.closed {
-  background: rgba(192, 57, 43, 0.08) !important;
-  border-color: rgba(192, 57, 43, 0.35) !important;
-  color: #C0392B !important;
-}
-body.theme-burger .status-pill.order-later { color: #8A5600 !important; }
 
 /* ------------------------------------------------------------
    THEME-VEGGIE — HUERTA FRESCA (claro, oct-2026 batch 2)
@@ -11331,6 +11287,111 @@ body.theme-burger .status-pill.order-later { color: #8A5600 !important; }
    ------------------------------------------------------------ */
 body.theme-veggie {
   --bg-chalkboard: #F7F5EC;
+  --header-bg: #F7F5EC;
+  --header-bg-hero: linear-gradient(180deg, rgba(247, 245, 236, 0.93) 0%, rgba(247, 245, 236, 0.97) 100%);
+  --header-ink: #26332B;
+  --header-dim: #5F6F60;
+  --controls-bg: rgba(255, 255, 255, 0.97);
+  --controls-border: 1px solid var(--border-chalk);
+  --controls-radius: var(--veggie-radius);
+  --controls-shadow: 0 1px 2px rgba(38, 51, 43, 0.04);
+  --search-bg: var(--surface-card);
+  --search-ink: var(--chalk-white);
+  --search-radius: 12px;
+  --pill-ink: var(--chalk-white);
+  --pill-radius: 999px;
+  --pill-hover-bg: #F2F6EE;
+  --pill-active-bg: #3F6B34;
+  --pill-active-ink: #FFFFFF;
+  --pill-active-border-color: #3F6B34;
+  --pill-active-weight: 600;
+  --overlay-bg: rgba(38, 51, 43, 0.42);
+  --modal-radius: var(--veggie-radius);
+  --modal-ink: var(--chalk-white);
+  --modal-border-color: var(--border-chalk);
+  --modal-shadow: 0 18px 48px rgba(38, 51, 43, 0.18);
+  --modal-field-bg: #F7F5EC;
+  --modal-field-ink: var(--chalk-white);
+  --focus-outline: 2px solid #3F6B34;
+  --cartbar-bg: #FFFFFF;
+  --cartbar-border: 1px solid var(--border-chalk);
+  --cartbar-ink: var(--chalk-white);
+  --cartbar-radius: 999px;
+  --cartbar-shadow: 0 6px 20px rgba(38, 51, 43, 0.14);
+  --cartbadge-bg: #3F6B34;
+  --cartbadge-ink: #FFFFFF;
+  --cartbadge-radius: 999px;
+  --summary-ink: var(--chalk-dim);
+  --summary-total-ink: var(--chalk-white);
+  --total-ink: #3F6B34;
+  --confirm-bg: #3F6B34;
+  --confirm-ink: #FFFFFF;
+  --wa-radius: 999px;
+  --wa-weight: 700;
+  --skip-bg: #26332B;
+  --skip-ink: #F7F5EC;
+  --push-bg: #26332B;
+  --push-ink: #FFFFFF;
+  --status-open-bg: rgba(63, 107, 52, 0.08);
+  --status-open-border: rgba(63, 107, 52, 0.35);
+  --status-open-ink: #3F6B34;
+  --status-closed-bg: rgba(194, 78, 58, 0.08);
+  --status-closed-border: rgba(194, 78, 58, 0.35);
+  --status-closed-ink: #C24E3A;
+  --status-later-ink: #8A5600;
+  --tip-active-bg: #3F6B34;
+  --tip-active-ink: #FFFFFF;
+  --meta-bg: var(--surface-card);
+  --meta-ink: var(--chalk-muted);
+  --meta-emoji-opacity: 0.8;
+  --ring-border: rgba(63, 107, 52, 0.3);
+  --ring-active-border: #3F6B34;
+  --container-bg: var(--bg-chalkboard);
+  --title-ls: -0.2px;
+  --slogan-ink: var(--chalk-dim);
+  --badge-bg: none;
+  --badge-border: none;
+  --badge-ink: #3F6B34;
+  --badge-size: 0.66rem;
+  --badge-ls: 0.07em;
+  --badge-padding: 0;
+  --badge-variant-bg: var(--badge-bg);
+  --badge-variant-ink: var(--badge-ink);
+  --badge-variant-border: var(--badge-border);
+  --soldout-bg: #C24E3A;
+  --soldout-radius: 6px;
+  --soldout-padding: 2px 7px;
+  --add-ink: #FFFFFF;
+  --add-radius: 999px;
+  --add-size: 34px;
+  --add-hover-bg: #35572B;
+  --qty-ink: #5F6F60;
+  --qty-weight: 600;
+  --qty-gap: 8px;
+  --chef-title-ink: var(--chalk-white);
+  --chef-title-transform: uppercase;
+  --chef-title-ls: 0.12em;
+  --chef-title-size: 0.78rem;
+  --chef-badge-bg: rgba(63, 107, 52, 0.1);
+  --chef-badge-border: 1px solid rgba(63, 107, 52, 0.35);
+  --chef-badge-ink: #3F6B34;
+  --chef-badge-weight: 600;
+  --chef-badge-radius: 999px;
+  --chef-card-bg: var(--surface-card);
+  --chef-card-border-color: var(--border-chalk);
+  --chef-card-radius: var(--veggie-radius);
+  --chef-card-shadow: none;
+  --chef-thumb-radius: 10px;
+  --chef-ribbon-ink: #3F6B34;
+  --chef-ribbon-border: rgba(63, 107, 52, 0.4);
+  --empty-bg: var(--surface-card);
+  --empty-border: 1px solid var(--border-chalk);
+  --summary-box-bg: var(--surface-card);
+  --empty-radius: var(--veggie-radius);
+  --empty-title: var(--chalk-white);
+  --empty-btn-bg: var(--chalk-gold);
+  --empty-btn-ink: #FFFFFF;
+  --empty-btn-radius: 999px;
   --surface-card: #FFFFFF;
   --surface-card-hover: #F2F6EE;
   --chalk-white: #26332B;
@@ -11346,46 +11407,12 @@ body.theme-veggie {
   color: #26332B;
   font-family: 'Plus Jakarta Sans', 'Montserrat', system-ui, sans-serif;
 }
-body.theme-veggie .menu-container { background: #F7F5EC; box-shadow: none; }
-/* El header base asume fondo oscuro; la huerta re-scopea a tinta */
-body.theme-veggie .menu-header { --chalk-white: #26332B; --chalk-dim: #5F6F60; }
+/* Contenedor, titulo y slogan via variables del bloque del tema (la base las consume). */
+/* Header vía variables --header-* del bloque del tema (base las consume). */
 
-body.theme-veggie .restaurant-title { color: #26332B; font-weight: 700; letter-spacing: -0.2px; }
-body.theme-veggie .restaurant-slogan { color: #5F6F60; }
-body.theme-veggie .menu-header { background: #F7F5EC; }
-/* Con portada: scrim avena para sostener la tinta */
-body.theme-veggie.has-hero-banner .menu-header {
-  background: linear-gradient(180deg, rgba(247, 245, 236, 0.93) 0%, rgba(247, 245, 236, 0.97) 100%);
-}
-
-body.theme-veggie .controls-wrapper {
-  background: rgba(255, 255, 255, 0.97);
-  border: 1px solid #E4E8DD;
-  border-radius: var(--veggie-radius);
-  box-shadow: 0 1px 2px rgba(38, 51, 43, 0.04);
-}
-body.theme-veggie .controls-wrapper .search-box {
-  background: #FFFFFF;
-  border: 1px solid #E4E8DD;
-  color: #26332B;
-  border-radius: 12px;
-}
+/* Controles, buscador y pills via variables del bloque del tema (la base las consume). */
 body.theme-veggie .controls-wrapper .search-box::placeholder { color: #5F6F60; }
 
-body.theme-veggie .cat-pill {
-  background: #FFFFFF;
-  border: 1px solid #E4E8DD;
-  color: #26332B;
-  border-radius: 999px;
-  font-weight: 600;
-}
-body.theme-veggie .cat-pill:hover { background: #F2F6EE; }
-body.theme-veggie .cat-pill.active,
-body.theme-veggie .cat-pill[aria-pressed="true"] {
-  background: #3F6B34;
-  color: #FFFFFF;
-  border-color: #3F6B34;
-}
 
 /* Firma de la huerta: brote de tallo (teardrop CSS rotado -45°)
    al costado del título de categoría — la cosquilla del brote */
@@ -11448,140 +11475,28 @@ body.theme-veggie.layout-classic .dish-price {
 body.theme-veggie.layout-classic .dish-action { grid-column: 3; grid-row: 1; align-self: end; }
 
 /* Badges: texto mínimo en hoja oscura */
-body.theme-veggie .dish-badge {
-  background: none !important;
-  border: none !important;
-  color: #3F6B34 !important;
-  font-weight: 700;
-  font-size: 0.66rem;
-  padding: 0 !important;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-}
+/* Badges y boton agregar via variables del bloque del tema (la base las consume). */
 /* El AGOTADO conserva su gravedad: chip tomate con blanco (4.7:1) */
-body.theme-veggie .dish-badge[style*="background:#E53E3E"] {
-  background: #C24E3A !important;
-  border: none !important;
-  color: #FFFFFF !important;
-  padding: 2px 7px !important;
-  border-radius: 6px !important;
-}
 
 /* El botón + es el BROTE: hoja redonda con blanco */
-body.theme-veggie .btn-add {
-  background: #3F6B34;
-  color: #FFFFFF;
-  border: none;
-  border-radius: 999px;
-  box-shadow: none;
-  width: 34px;
-  height: 34px;
-  font-weight: 700;
-}
-body.theme-veggie .btn-add:hover { background: #35572B; color: #FFFFFF; }
-body.theme-veggie .qty-counter { color: #5F6F60; font-weight: 600; }
-body.theme-veggie .dish-qty-controls { border: none; background: none; padding: 0; gap: 8px; }
 
-body.theme-veggie .chef-specials-title { color: #26332B; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.78rem; }
-body.theme-veggie .chef-badge-gold {
-  background: rgba(63, 107, 52, 0.1);
-  border: 1px solid rgba(63, 107, 52, 0.35);
-  color: #3F6B34;
-  border-radius: 999px;
-  font-weight: 600;
-}
-body.theme-veggie.layout-classic .chef-special-card {
-  background: #FFFFFF;
-  border: 1px solid #E4E8DD;
-  border-radius: var(--veggie-radius);
-  box-shadow: none;
-}
-body.theme-veggie .chef-special-thumb { border-radius: 10px; }
-body.theme-veggie .chef-special-tag-ribbon { color: #3F6B34; border-color: rgba(63, 107, 52, 0.4); }
-body.theme-veggie .chef-special-name { color: #26332B; font-weight: 700; }
-body.theme-veggie .chef-special-desc { color: #5F6F60; }
-body.theme-veggie .chef-special-price { color: #3F6B34; font-weight: 700; }
+/* Chef specials via variables del bloque del tema (la base las consume). */
 
-body.theme-veggie #floatingCart {
-  background: #FFFFFF;
-  border: 1px solid #E4E8DD;
-  color: #26332B;
-  border-radius: 999px;
-  box-shadow: 0 6px 20px rgba(38, 51, 43, 0.14);
-}
-body.theme-veggie #floatingCart .cart-total,
-body.theme-veggie #cartTotalBadge { color: #3F6B34; }
-body.theme-veggie #cartTotalBadge {
-  background: #3F6B34;
-  color: #FFFFFF;
-  border-radius: 999px;
-}
+/* Carrito flotante, resumen y confirmacion via variables del bloque del tema (la base las consume). */
 
-body.theme-veggie .total-summary,
-body.theme-veggie [class*="checkout"],
-body.theme-veggie .checkout-summary-box {
-  background: #FFFFFF;
-  border-color: #E4E8DD;
-}
-body.theme-veggie .summary-row { color: #5F6F60; }
-body.theme-veggie .summary-row.total-row { color: #26332B; border-color: #E4E8DD; }
-body.theme-veggie .summary-row.total-row span.total-amount { color: #3F6B34; }
-body.theme-veggie .total-amount { color: #3F6B34; }
 /* Pill activa de propina: JS pinta bg var(--chalk-gold) = hoja con blanco */
-body.theme-veggie button[data-tip-pill][style*="chalk-gold"] {
-  background: #3F6B34 !important;
-  color: #FFFFFF !important;
-  border-color: #3F6B34 !important;
-}
-body.theme-veggie .dish-note-confirm { background: #3F6B34; color: #FFFFFF; }
 
-body.theme-veggie .btn-wa-submit { border-radius: 999px; box-shadow: none; font-weight: 700; }
 
-body.theme-veggie .modal-overlay { background: rgba(38, 51, 43, 0.42); }
-body.theme-veggie .modal-box,
-body.theme-veggie .modal-content,
-body.theme-veggie .modal {
-  background: #FFFFFF;
-  border: 1px solid #E4E8DD;
-  border-radius: var(--veggie-radius);
-  color: #26332B;
-  box-shadow: 0 18px 48px rgba(38, 51, 43, 0.18);
-}
-body.theme-veggie .modal-box h2,
-body.theme-veggie .modal-box h3,
-body.theme-veggie .modal h2 { color: #26332B; }
-body.theme-veggie .modal-box input,
-body.theme-veggie .modal-box textarea,
-body.theme-veggie .modal-box select {
-  background: #F7F5EC;
-  border: 1px solid #E4E8DD;
-  color: #26332B;
-}
+/* Overlay y modal via variables del bloque del tema (la base las consume). */
 
-body.theme-veggie .meta-chip,
-body.theme-veggie .dish-meta { background: #FFFFFF; border: 1px solid #E4E8DD; color: #46554A; }
-body.theme-veggie .meta-emoji { opacity: 0.8; }
+/* Meta, anillos y estado vacio via variables del bloque del tema (la base las consume). */
 
-body.theme-veggie .st-ring { border-color: rgba(63, 107, 52, 0.3); }
-body.theme-veggie .st-ring.active { border-color: #3F6B34; }
 
-body.theme-veggie .empty-state-card {
-  background: #FFFFFF;
-  border: 1px solid #E4E8DD;
-  border-radius: var(--veggie-radius);
-  box-shadow: none;
-}
-body.theme-veggie .empty-state-title { color: #26332B; }
-body.theme-veggie .empty-state-desc { color: #5F6F60; }
-body.theme-veggie .empty-state-btn { background: #3F6B34; color: #FFFFFF; border-radius: 999px; }
 
 body.theme-veggie #specialActionsBar { background: #FFFFFF; border: 1px solid #E4E8DD; border-radius: var(--veggie-radius); }
 body.theme-veggie #btnTogglePerfumeryMode { background: rgba(63, 107, 52, 0.1); color: #3F6B34; border: 1px solid rgba(63, 107, 52, 0.35); }
 
-body.theme-veggie :focus-visible { outline: 2px solid #3F6B34; outline-offset: 2px; }
-body.theme-veggie .btn-wa-submit:focus-visible,
-body.theme-veggie .btn-add:focus-visible,
-body.theme-veggie .cat-pill:focus-visible { outline: 2px solid #3F6B34; outline-offset: 2px; }
+/* Foco, skip-link, estado y push via variables del bloque del tema (la base las consume). */
 
 @media (prefers-reduced-motion: reduce) {
   body.theme-veggie .dish-card,
@@ -11589,20 +11504,6 @@ body.theme-veggie .cat-pill:focus-visible { outline: 2px solid #3F6B34; outline-
   body.theme-veggie .cat-pill { transition: none; }
 }
 
-body.theme-veggie .skip-link { background: #26332B; color: #F7F5EC; }
-body.theme-veggie .i18n-demo-theme,
-body.theme-veggie .btn-push-accept { background: #26332B; color: #FFFFFF; }
-body.theme-veggie .status-pill.open {
-  background: rgba(63, 107, 52, 0.08) !important;
-  border-color: rgba(63, 107, 52, 0.35) !important;
-  color: #3F6B34 !important;
-}
-body.theme-veggie .status-pill.closed {
-  background: rgba(194, 78, 58, 0.08) !important;
-  border-color: rgba(194, 78, 58, 0.35) !important;
-  color: #C24E3A !important;
-}
-body.theme-veggie .status-pill.order-later { color: #8A5600 !important; }
 
 /* ============================================================
    NUEVOS TEMAS CLÁSICOS (oct-2026) — Variantes de color sobre
@@ -11621,7 +11522,7 @@ body.theme-classic-blanco {
   --border-gold: rgba(184, 134, 11, 0.30);
   --chalk-white: #1A1A1A;
   --chalk-muted: #6E6E6E;
-  --chalk-dim: #9E9E9E;
+  --chalk-dim: #767676;
   --chalk-gold-ink: #1A1A1A;
   --border-chalk: rgba(26, 26, 26, 0.08);
   background-color: #FFFFFF;
@@ -11630,7 +11531,8 @@ body.theme-classic-blanco {
 body.theme-classic-blanco .restaurant-title { color: #1A1A1A; font-family: 'Playfair Display', Georgia, serif; }
 body.theme-classic-blanco .dish-name { color: #1A1A1A; font-weight: 700; }
 body.theme-classic-blanco .dish-badge { --chalk-gold: #B8860B; }
-body.theme-classic-blanco .category-title { color: #B8860B; font-family: 'Playfair Display', Georgia, serif; text-transform: uppercase; letter-spacing: 0.1em; }
+body.theme-classic-blanco .category-title { color: #8A6508; font-family: 'Playfair Display', Georgia, serif; text-transform: uppercase; letter-spacing: 0.1em; }
+body.theme-classic-blanco .restaurant-slogan { color: #8A6508; }
 body.theme-classic-blanco .cat-pill { border-color: rgba(26, 26, 26, 0.10); }
 body.theme-classic-blanco .dish-card { border-radius: 12px; border: 1px solid var(--border-chalk); }
 body.theme-classic-blanco .btn-add { background: #B8860B; color: #FFFFFF; border-radius: 999px; box-shadow: none; width: 34px; height: 34px; font-weight: 700; }
@@ -11667,6 +11569,10 @@ body.theme-mar-acero .dish-card { border-radius: 14px; border: 1px solid var(--b
 body.theme-mar-acero .btn-add { background: #FF6B6B; color: #0F3D53; border-radius: 999px; box-shadow: none; width: 34px; height: 34px; font-weight: 700; }
 body.theme-mar-acero .btn-add:hover { background: #EE5A5A; }
 body.theme-mar-acero .skip-link { background: #FF6B6B; color: #0F3D53; }
+/* Pulido: el precio base usa --chalk-gold-ink (acá = el fondo #0F3D53) y
+   quedaba camuflado sobre la tarjeta (1.2:1 medido). Acento aclarado. */
+body.theme-mar-acero .dish-price { color: color-mix(in srgb, var(--chalk-gold) 65%, #FFFFFF); }
+body.theme-mar-acero .restaurant-slogan { color: color-mix(in srgb, var(--chalk-gold) 78%, #FFFFFF); }
 
 /* SELVA-OSCURA — Vegetariana / orgánica.
    Verde bosque, hoja, avena. Vegetariana, vegana, orgánica. */
@@ -11698,6 +11604,9 @@ body.theme-selva-oscura .dish-card { border-radius: 16px; border: 1px solid var(
 body.theme-selva-oscura .btn-add { background: #7FB069; color: #1B4332; border-radius: 999px; box-shadow: none; width: 34px; height: 34px; font-weight: 700; }
 body.theme-selva-oscura .btn-add:hover { background: #6E9658; }
 body.theme-selva-oscura .skip-link { background: #7FB069; color: #1B4332; }
+/* Pulido: mismo camuflaje del precio (gold-ink = fondo #1B4332, 1.3:1). */
+body.theme-selva-oscura .dish-price { color: color-mix(in srgb, var(--chalk-gold) 72%, #FFFFFF); }
+body.theme-selva-oscura .restaurant-slogan { color: color-mix(in srgb, var(--chalk-gold) 78%, #FFFFFF); }
 
 /* NEON-TOKYO — Ramen / comida japonesa nocturna.
    Negro, neón rosa, cian. Ramen, izakaya, comida nocturna. */
@@ -11729,5 +11638,7 @@ body.theme-neon-tokyo .dish-card { border-radius: 8px; border: 1px solid var(--b
 body.theme-neon-tokyo .btn-add { background: #FF00FF; color: #0A0A0A; border-radius: 999px; box-shadow: none; width: 34px; height: 34px; font-weight: 800; }
 body.theme-neon-tokyo .btn-add:hover { background: #E600E6; box-shadow: 0 0 12px rgba(255, 0, 255, 0.6); }
 body.theme-neon-tokyo .skip-link { background: #FF00FF; color: #0A0A0A; }
+/* Pulido: mismo camuflaje del precio (gold-ink = fondo #0A0A0A, 1.1:1). */
+body.theme-neon-tokyo .dish-price { color: var(--chalk-gold); }
 
 
