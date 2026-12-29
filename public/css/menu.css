@@ -4949,20 +4949,26 @@
     .controls-wrapper {
       position: sticky;
       top: 0;
-      background: rgba(21, 29, 26, 0.96);
+      /* Fondo/borde/radio/sombra por variables del tema (--controls-*): el
+         default es la losa oscura histórica; un tema con firma define sus
+         variables en su bloque y no necesita regla propia (capa 3). */
+      background: var(--controls-bg, rgba(21, 29, 26, 0.96));
       backdrop-filter: blur(10px);
       z-index: 100;
       padding: 12px 0 10px 0;
+      border: var(--controls-border, none);
       border-bottom: 1px solid var(--border-chalk);
+      border-radius: var(--controls-radius, 0);
+      box-shadow: var(--controls-shadow, none);
       margin-bottom: 18px;
     }
     .search-box {
       width: 100%;
-      background: #0E1412;
+      background: var(--search-bg, #0E1412);
       border: 1px solid var(--border-chalk);
-      border-radius: 10px;
+      border-radius: var(--search-radius, 10px);
       padding: 10px 14px;
-      color: #fff;
+      color: var(--search-ink, #fff);
       font-size: 0.9rem;
       outline: none;
       margin-bottom: 10px;
@@ -5032,20 +5038,22 @@
     .cat-pill {
       background: var(--surface-card);
       border: 1px solid var(--border-chalk);
-      color: var(--chalk-muted);
+      color: var(--pill-ink, var(--chalk-muted));
       padding: 4px 10px;
-      border-radius: 20px;
+      border-radius: var(--pill-radius, 20px);
       font-size: 0.78rem;
-      font-weight: 600;
+      font-weight: var(--pill-weight, 600);
       white-space: nowrap;
       cursor: pointer;
       transition: background-color 0.2s, color 0.2s, border-color 0.2s;
     }
-    .cat-pill.active {
-      background: var(--chalk-gold);
-      color: #101614;
-      border-color: var(--chalk-gold);
-      font-weight: 700;
+    .cat-pill:hover { background: var(--pill-hover-bg, var(--surface-card)); }
+    .cat-pill.active,
+    .cat-pill[aria-pressed="true"] {
+      background: var(--pill-active-bg, var(--chalk-gold));
+      color: var(--pill-active-ink, #101614);
+      border-color: var(--pill-active-border-color, var(--chalk-gold));
+      font-weight: var(--pill-active-weight, 700);
     }
 
     /* Accessibility / Inclusive Notice */
@@ -6174,7 +6182,7 @@
       position: fixed;
       top: 0; left: 0;
       width: 100%; height: 100%;
-      background: rgba(8, 12, 10, 0.85);
+      background: var(--overlay-bg, rgba(8, 12, 10, 0.85));
       backdrop-filter: blur(8px);
       z-index: 1000;
       display: none;
@@ -6194,8 +6202,10 @@
     #dishChoiceContainer { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 0 5px 4px 0; }
     .modal-box {
       background: var(--surface-card);
-      border: 1px solid var(--border-gold);
-      border-radius: 16px;
+      border: 1px solid var(--modal-border-color, var(--border-gold));
+      border-radius: var(--modal-radius, 16px);
+      color: var(--modal-ink, inherit);
+      box-shadow: var(--modal-shadow, none);
       width: 100%;
       max-width: 500px;
       padding: 24px;
@@ -6203,6 +6213,7 @@
       overflow-y: auto;
       position: relative;
     }
+    .modal-box h2, .modal-box h3 { color: var(--modal-ink, inherit); }
     .modal-close {
       position: absolute;
       top: 14px; right: 16px;
@@ -6340,11 +6351,11 @@
     }
     .form-select, .form-input, .form-textarea {
       width: 100%;
-      background: #0E1412;
+      background: var(--modal-field-bg, #0E1412);
       border: 1px solid var(--border-chalk);
       border-radius: 8px;
       padding: 10px 12px;
-      color: #fff;
+      color: var(--modal-field-ink, #fff);
       font-family: var(--font-body);
       font-size: 0.9rem;
       margin-bottom: 12px;
@@ -9780,6 +9791,25 @@ body.theme-nordico {
   --header-bg-hero: linear-gradient(180deg, rgba(248, 248, 246, 0.92) 0%, rgba(248, 248, 246, 0.96) 100%);
   --header-ink: #121212;
   --header-dim: #6E6E6E;
+  --controls-bg: rgba(255, 255, 255, 0.96);
+  --controls-border: 1px solid var(--border-chalk);
+  --controls-radius: var(--nordico-radius-card);
+  --controls-shadow: 0 1px 2px rgba(18, 18, 18, 0.04);
+  --search-bg: var(--surface-card);
+  --search-ink: var(--chalk-white);
+  --search-radius: 12px;
+  --pill-ink: var(--chalk-white);
+  --pill-radius: 999px;
+  --pill-hover-bg: #F1F1EE;
+  --pill-active-bg: #121212;
+  --pill-active-ink: #FFFFFF;
+  --pill-active-border-color: #121212;
+  --pill-active-weight: 600;
+  --overlay-bg: rgba(18, 18, 18, 0.34);
+  --modal-radius: var(--nordico-radius-card);
+  --modal-ink: var(--chalk-white);
+  --modal-field-bg: #F8F8F6;
+  --modal-field-ink: var(--chalk-white);
   --surface-card: #FFFFFF;
   --surface-card-hover: #FDFDFB;
   --chalk-white: #121212;              /* la tinta ES el texto del tema claro */
@@ -9804,35 +9834,10 @@ body.theme-nordico .restaurant-title { color: #121212; }
 body.theme-nordico .restaurant-slogan { color: #6E6E6E; }
 
 /* ---- Barra sticky de controles: card blanca con hairline ---- */
-body.theme-nordico .controls-wrapper {
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid #E9E9EA;
-  border-radius: var(--nordico-radius-card);
-  box-shadow: 0 1px 2px rgba(18, 18, 18, 0.04);
-}
-body.theme-nordico .controls-wrapper .search-box {
-  background: #FFFFFF;
-  border: 1px solid #E9E9EA;
-  color: #121212;
-  border-radius: 12px;
-}
+/* Controles, buscador y pills via variables del bloque del tema (la base las consume). */
 body.theme-nordico .controls-wrapper .search-box::placeholder { color: #9A9A9E; }
 
 /* Pills (categor�as + dietas): texto plano, activa en tinta plena */
-body.theme-nordico .cat-pill {
-  background: #FFFFFF;
-  border: 1px solid #E9E9EA;
-  color: #121212;
-  border-radius: 999px;
-  font-weight: 600;
-}
-body.theme-nordico .cat-pill:hover { background: #F1F1EE; }
-body.theme-nordico .cat-pill.active,
-body.theme-nordico .cat-pill[aria-pressed="true"] {
-  background: #121212;
-  color: #FFFFFF;
-  border-color: #121212;
-}
 body.theme-nordico .pill-emoji { opacity: 0.9; }
 
 /* ---- Cabecera de categor�a: fila editorial sin joyas ni tizas ---- */
@@ -10022,25 +10027,7 @@ body.theme-nordico .btn-wa-submit {
 }
 
 /* ---- Modales: superficie blanca radio 20, overlays suaves ---- */
-body.theme-nordico .modal-overlay { background: rgba(18, 18, 18, 0.34); }
-body.theme-nordico .modal-box,
-body.theme-nordico .modal-content,
-body.theme-nordico .modal {
-  background: #FFFFFF;
-  border-radius: var(--nordico-radius-card);
-  color: #121212;
-  box-shadow: none;
-}
-body.theme-nordico .modal-box h2,
-body.theme-nordico .modal-box h3,
-body.theme-nordico .modal h2 { color: #121212; }
-body.theme-nordico .modal-box input,
-body.theme-nordico .modal-box textarea,
-body.theme-nordico .modal-box select {
-  background: #F8F8F6;
-  border: 1px solid #E9E9EA;
-  color: #121212;
-}
+/* Overlay y modal via variables del bloque del tema (la base las consume). */
 
 /* ---- Chips de meta (horario/tel�fono/zona): texto plano dim ---- */
 body.theme-nordico .meta-chip,
@@ -10132,6 +10119,24 @@ body.theme-perfu-farmacia {
   --header-bg-hero: linear-gradient(180deg, rgba(244, 247, 246, 0.93) 0%, rgba(244, 247, 246, 0.97) 100%);
   --header-ink: #1E2D2A;
   --header-dim: #5C6B67;
+  --controls-bg: rgba(255, 255, 255, 0.96);
+  --controls-border: 1px solid var(--border-chalk);
+  --controls-radius: var(--perfu-radius-card);
+  --controls-shadow: 0 1px 2px rgba(30, 45, 42, 0.04);
+  --search-bg: var(--surface-card);
+  --search-ink: var(--chalk-white);
+  --pill-ink: var(--chalk-white);
+  --pill-radius: 999px;
+  --pill-hover-bg: #EEF4F2;
+  --pill-active-bg: #3D7C68;
+  --pill-active-ink: #FFFFFF;
+  --pill-active-border-color: #3D7C68;
+  --pill-active-weight: 600;
+  --overlay-bg: rgba(30, 45, 42, 0.34);
+  --modal-radius: var(--perfu-radius-card);
+  --modal-ink: var(--chalk-white);
+  --modal-field-bg: #F4F7F6;
+  --modal-field-ink: var(--chalk-white);
   --surface-card: #FFFFFF;
   --surface-card-hover: #FBFDFC;
   --chalk-white: #1E2D2A;              /* tinta sapoverde ≈ 13:1 s/ porcelana */
@@ -10157,34 +10162,9 @@ body.theme-perfu-farmacia .restaurant-title {
 }
 body.theme-perfu-farmacia .restaurant-slogan { color: #5C6B67; }
 
-body.theme-perfu-farmacia .controls-wrapper {
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid #E2E8E5;
-  border-radius: var(--perfu-radius-card);
-  box-shadow: 0 1px 2px rgba(30, 45, 42, 0.04);
-}
-body.theme-perfu-farmacia .controls-wrapper .search-box {
-  background: #FFFFFF;
-  border: 1px solid #E2E8E5;
-  color: #1E2D2A;
-  border-radius: 10px;
-}
+/* Controles, buscador y pills via variables del bloque del tema (la base las consume). */
 body.theme-perfu-farmacia .controls-wrapper .search-box::placeholder { color: #8FA0A0; }
 
-body.theme-perfu-farmacia .cat-pill {
-  background: #FFFFFF;
-  border: 1px solid #E2E8E5;
-  color: #1E2D2A;
-  border-radius: 999px;
-  font-weight: 600;
-}
-body.theme-perfu-farmacia .cat-pill:hover { background: #EEF4F2; }
-body.theme-perfu-farmacia .cat-pill.active,
-body.theme-perfu-farmacia .cat-pill[aria-pressed="true"] {
-  background: #3D7C68;
-  color: #FFFFFF;
-  border-color: #3D7C68;
-}
 
 /* Firma de la botica: cabecera de categoría como ALBARELO —
    uppercase micro-label + doble filete fino (libro de contabilidad) */
@@ -10340,25 +10320,7 @@ body.theme-perfu-farmacia .dish-note-confirm { background: #3D7C68; color: #FFFF
 
 body.theme-perfu-farmacia .btn-wa-submit { border-radius: 999px; box-shadow: none; font-weight: 700; }
 
-body.theme-perfu-farmacia .modal-overlay { background: rgba(30, 45, 42, 0.34); }
-body.theme-perfu-farmacia .modal-box,
-body.theme-perfu-farmacia .modal-content,
-body.theme-perfu-farmacia .modal {
-  background: #FFFFFF;
-  border-radius: var(--perfu-radius-card);
-  color: #1E2D2A;
-  box-shadow: none;
-}
-body.theme-perfu-farmacia .modal-box h2,
-body.theme-perfu-farmacia .modal-box h3,
-body.theme-perfu-farmacia .modal h2 { color: #1E2D2A; }
-body.theme-perfu-farmacia .modal-box input,
-body.theme-perfu-farmacia .modal-box textarea,
-body.theme-perfu-farmacia .modal-box select {
-  background: #F4F7F6;
-  border: 1px solid #E2E8E5;
-  color: #1E2D2A;
-}
+/* Overlay y modal via variables del bloque del tema (la base las consume). */
 
 body.theme-perfu-farmacia .meta-chip,
 body.theme-perfu-farmacia .dish-meta { background: none; border: none; color: #5C6B67; padding-left: 0; }
@@ -11126,6 +11088,26 @@ body.theme-burger {
   --header-bg-hero: linear-gradient(180deg, rgba(243, 236, 224, 0.92) 0%, rgba(243, 236, 224, 0.97) 100%);
   --header-ink: #241D15;
   --header-dim: #6E6355;
+  --controls-bg: rgba(255, 255, 255, 0.97);
+  --controls-border: 1px solid var(--border-chalk);
+  --controls-radius: var(--burger-radius);
+  --controls-shadow: 0 1px 2px rgba(36, 29, 21, 0.04);
+  --search-bg: var(--surface-card);
+  --search-ink: var(--chalk-white);
+  --pill-ink: var(--chalk-white);
+  --pill-radius: 999px;
+  --pill-weight: 700;
+  --pill-hover-bg: #FBF6EC;
+  --pill-active-bg: #E3A81F;
+  --pill-active-ink: #241D15;
+  --pill-active-border-color: #E3A81F;
+  --overlay-bg: rgba(36, 29, 21, 0.45);
+  --modal-radius: 14px;
+  --modal-ink: var(--chalk-white);
+  --modal-border-color: var(--border-chalk);
+  --modal-shadow: 0 18px 48px rgba(36, 29, 21, 0.22);
+  --modal-field-bg: #FAF5EB;
+  --modal-field-ink: var(--chalk-white);
   --surface-card: #FFFFFF;
   --surface-card-hover: #FBF6EC;
   --chalk-white: #241D15;
@@ -11146,34 +11128,9 @@ body.theme-burger .menu-container { background: #F3ECE0; box-shadow: none; }
 body.theme-burger .restaurant-title { color: #241D15; font-weight: 900; letter-spacing: -0.01em; }
 body.theme-burger .restaurant-slogan { color: #6E6355; }
 
-body.theme-burger .controls-wrapper {
-  background: rgba(255, 255, 255, 0.97);
-  border: 1px solid #E6DAC6;
-  border-radius: var(--burger-radius);
-  box-shadow: 0 1px 2px rgba(36, 29, 21, 0.04);
-}
-body.theme-burger .controls-wrapper .search-box {
-  background: #FFFFFF;
-  border: 1px solid #E6DAC6;
-  color: #241D15;
-  border-radius: 10px;
-}
+/* Controles, buscador y pills via variables del bloque del tema (la base las consume). */
 body.theme-burger .controls-wrapper .search-box::placeholder { color: #6E6355; }
 
-body.theme-burger .cat-pill {
-  background: #FFFFFF;
-  border: 1px solid #E6DAC6;
-  color: #241D15;
-  border-radius: 999px;
-  font-weight: 700;
-}
-body.theme-burger .cat-pill:hover { background: #FBF6EC; }
-body.theme-burger .cat-pill.active,
-body.theme-burger .cat-pill[aria-pressed="true"] {
-  background: #E3A81F;
-  color: #241D15;
-  border-color: #E3A81F;
-}
 
 /* Firma de la hamburguesería: franja de CUADROS (ketchup y
    mostaza, manteles de kiosco) bajo el título de categoría */
@@ -11324,26 +11281,7 @@ body.theme-burger .dish-note-confirm { background: #241D15; color: #E3A81F; }
 
 body.theme-burger .btn-wa-submit { border-radius: 999px; box-shadow: none; font-weight: 700; }
 
-body.theme-burger .modal-overlay { background: rgba(36, 29, 21, 0.45); }
-body.theme-burger .modal-box,
-body.theme-burger .modal-content,
-body.theme-burger .modal {
-  background: #FFFFFF;
-  border: 1px solid #E6DAC6;
-  border-radius: 14px;
-  color: #241D15;
-  box-shadow: 0 18px 48px rgba(36, 29, 21, 0.22);
-}
-body.theme-burger .modal-box h2,
-body.theme-burger .modal-box h3,
-body.theme-burger .modal h2 { color: #241D15; }
-body.theme-burger .modal-box input,
-body.theme-burger .modal-box textarea,
-body.theme-burger .modal-box select {
-  background: #FAF5EB;
-  border: 1px solid #E6DAC6;
-  color: #241D15;
-}
+/* Overlay y modal via variables del bloque del tema (la base las consume). */
 
 body.theme-burger .meta-chip,
 body.theme-burger .dish-meta { background: #FFFFFF; border: 1px solid #E6DAC6; color: #4A4136; }
@@ -11443,6 +11381,27 @@ body.theme-veggie {
   --header-bg-hero: linear-gradient(180deg, rgba(247, 245, 236, 0.93) 0%, rgba(247, 245, 236, 0.97) 100%);
   --header-ink: #26332B;
   --header-dim: #5F6F60;
+  --controls-bg: rgba(255, 255, 255, 0.97);
+  --controls-border: 1px solid var(--border-chalk);
+  --controls-radius: var(--veggie-radius);
+  --controls-shadow: 0 1px 2px rgba(38, 51, 43, 0.04);
+  --search-bg: var(--surface-card);
+  --search-ink: var(--chalk-white);
+  --search-radius: 12px;
+  --pill-ink: var(--chalk-white);
+  --pill-radius: 999px;
+  --pill-hover-bg: #F2F6EE;
+  --pill-active-bg: #3F6B34;
+  --pill-active-ink: #FFFFFF;
+  --pill-active-border-color: #3F6B34;
+  --pill-active-weight: 600;
+  --overlay-bg: rgba(38, 51, 43, 0.42);
+  --modal-radius: var(--veggie-radius);
+  --modal-ink: var(--chalk-white);
+  --modal-border-color: var(--border-chalk);
+  --modal-shadow: 0 18px 48px rgba(38, 51, 43, 0.18);
+  --modal-field-bg: #F7F5EC;
+  --modal-field-ink: var(--chalk-white);
   --surface-card: #FFFFFF;
   --surface-card-hover: #F2F6EE;
   --chalk-white: #26332B;
@@ -11463,34 +11422,9 @@ body.theme-veggie .menu-container { background: #F7F5EC; box-shadow: none; }
 body.theme-veggie .restaurant-title { color: #26332B; font-weight: 700; letter-spacing: -0.2px; }
 body.theme-veggie .restaurant-slogan { color: #5F6F60; }
 
-body.theme-veggie .controls-wrapper {
-  background: rgba(255, 255, 255, 0.97);
-  border: 1px solid #E4E8DD;
-  border-radius: var(--veggie-radius);
-  box-shadow: 0 1px 2px rgba(38, 51, 43, 0.04);
-}
-body.theme-veggie .controls-wrapper .search-box {
-  background: #FFFFFF;
-  border: 1px solid #E4E8DD;
-  color: #26332B;
-  border-radius: 12px;
-}
+/* Controles, buscador y pills via variables del bloque del tema (la base las consume). */
 body.theme-veggie .controls-wrapper .search-box::placeholder { color: #5F6F60; }
 
-body.theme-veggie .cat-pill {
-  background: #FFFFFF;
-  border: 1px solid #E4E8DD;
-  color: #26332B;
-  border-radius: 999px;
-  font-weight: 600;
-}
-body.theme-veggie .cat-pill:hover { background: #F2F6EE; }
-body.theme-veggie .cat-pill.active,
-body.theme-veggie .cat-pill[aria-pressed="true"] {
-  background: #3F6B34;
-  color: #FFFFFF;
-  border-color: #3F6B34;
-}
 
 /* Firma de la huerta: brote de tallo (teardrop CSS rotado -45°)
    al costado del título de categoría — la cosquilla del brote */
@@ -11642,26 +11576,7 @@ body.theme-veggie .dish-note-confirm { background: #3F6B34; color: #FFFFFF; }
 
 body.theme-veggie .btn-wa-submit { border-radius: 999px; box-shadow: none; font-weight: 700; }
 
-body.theme-veggie .modal-overlay { background: rgba(38, 51, 43, 0.42); }
-body.theme-veggie .modal-box,
-body.theme-veggie .modal-content,
-body.theme-veggie .modal {
-  background: #FFFFFF;
-  border: 1px solid #E4E8DD;
-  border-radius: var(--veggie-radius);
-  color: #26332B;
-  box-shadow: 0 18px 48px rgba(38, 51, 43, 0.18);
-}
-body.theme-veggie .modal-box h2,
-body.theme-veggie .modal-box h3,
-body.theme-veggie .modal h2 { color: #26332B; }
-body.theme-veggie .modal-box input,
-body.theme-veggie .modal-box textarea,
-body.theme-veggie .modal-box select {
-  background: #F7F5EC;
-  border: 1px solid #E4E8DD;
-  color: #26332B;
-}
+/* Overlay y modal via variables del bloque del tema (la base las consume). */
 
 body.theme-veggie .meta-chip,
 body.theme-veggie .dish-meta { background: #FFFFFF; border: 1px solid #E4E8DD; color: #46554A; }
