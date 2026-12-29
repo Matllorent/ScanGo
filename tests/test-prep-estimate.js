@@ -366,11 +366,9 @@ async function runTests() {
   assert.ok(/id="inputShowPrepEstimate"[^>]*aria-label=/.test(studioHtml), 'el toggle tiene nombre accesible');
 
   const studioJs = read('public/js/studio.js');
-  assert.ok(studioJs.includes("el('inputShowPrepEstimate')"), 'el Studio lee el toggle');
-  assert.ok(studioJs.includes('restaurant.showPrepEstimate = prepEstimateCheck.checked !== false'),
-    'al guardar, default ON (apagado explícito se respeta)');
-  assert.ok(studioJs.includes('prepLoad.checked = restaurant.showPrepEstimate !== false'),
-    'al cargar, default ON');
+  assert.ok(studioJs.includes("prepEstimate: { id: 'inputShowPrepEstimate', key: 'showPrepEstimate', kind: 'toggle', loadMode: 'notFalse'"), 'el Studio lee/escribe el toggle vía la tabla SF (fieldTable)');
+  assert.ok(studioJs.includes('SF.prepEstimate') && studioJs.includes('collectFields(SF_LATE_C') && studioJs.includes('loadFields(SF_LATE_C'),
+    'default ON al guardar (collect escribe el booleano) y al cargar (loadMode notFalse)');
 
   const sanitizeSrc = read('api/utils/sanitizeRestaurant.js');
   assert.ok(sanitizeSrc.includes('clean.showPrepEstimate = clean.showPrepEstimate !== false'),
