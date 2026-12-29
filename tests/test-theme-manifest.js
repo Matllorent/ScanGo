@@ -155,7 +155,10 @@ async function runTests() {
   assert.ok(markStartIdx >= 0 && markEndIdx > markStartIdx, 'región [generated:theme-light-rules] presente en menu.css');
   const regionStart = menuCssLight.indexOf('\n', markStartIdx) + 1;
   const regionEnd = menuCssLight.lastIndexOf('\n', markEndIdx) + 1;
-  assert.strictEqual(menuCssLight.slice(regionStart, regionEnd), buildLightBlock(), 'región de temas claros == generada desde el manifest (regenerar: node scripts/regen-theme-controls-css.js)');
+  // CRLF→LF antes de comparar: el blob es LF pero un checkout con
+  // core.autocrlf=true (Windows) materializa CRLF y la paridad de CONTENIDO
+  // es la que importa (mismo criterio que los hashes CSP).
+  assert.strictEqual(menuCssLight.slice(regionStart, regionEnd).replace(/\r\n/g, '\n'), buildLightBlock().replace(/\r\n/g, '\n'), 'región de temas claros == generada desde el manifest (regenerar: node scripts/regen-theme-controls-css.js)');
   console.log('✓ Listas de temas claros generadas sin drift (manifest → región CSS byte a byte)');
 
   // ── 4) Sanitizer: allowlists del manifest + campos nuevos ─────────────────
