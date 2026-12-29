@@ -2914,7 +2914,7 @@
       color: #14261A;
       border-color: rgba(20, 38, 26, 0.25);
     }
-    /* Buscador blanco dentro de la barra de controles blanca. */
+    /* Buscador blanco dentro de la barra de controles (vidrio verde). */
     body.theme-football.layout-classic .search-box {
       background: #FFFFFF;
       border: 1px solid rgba(20, 38, 26, 0.18);
@@ -2980,21 +2980,33 @@
       color: #15803D;
       font-weight: 700;
     }
-    /* Stickies blancos: controles y barra del carrito como franja de TV. */
+    /* Stickies como franja de TV: vidrio verde de la cancha en la misma
+       familia que el header (se mimetiza con el pasto y el cartel de
+       categoría; antes era una losa blanca opaca pegada sobre el césped).
+       El buscador y las pills quedan blancos flotando sobre el vidrio. */
     body.theme-football.layout-classic .controls-wrapper {
-      background: rgba(255, 255, 255, 0.97);
-      border-bottom: 3px solid #166534;
+      background: linear-gradient(180deg, rgba(27, 94, 58, 0.90), rgba(16, 66, 38, 0.94));
+      -webkit-backdrop-filter: blur(12px) saturate(1.3);
+      backdrop-filter: blur(12px) saturate(1.3);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 14px 26px -14px rgba(6, 32, 18, 0.65);
+    }
+    body.theme-football.layout-classic .controls-wrapper .st-ring-label {
+      color: #FFFFFF;
+      text-shadow: 0 1px 6px rgba(6, 32, 18, 0.65);
     }
     body.theme-football.layout-classic .cat-pill.active {
-      background: #166534;
-      border-color: #166534;
+      background: #C2410C;
+      border-color: #C2410C;
       color: #FFFFFF;
     }
     body.theme-football.layout-classic .floating-cart-bar {
-      background: #FFFFFF;
-      color: #14261A;
-      border-top: 3px solid #166534;
-      box-shadow: 0 -6px 20px rgba(6, 32, 18, 0.35);
+      background: linear-gradient(180deg, rgba(27, 94, 58, 0.94), rgba(16, 66, 38, 0.97));
+      -webkit-backdrop-filter: blur(12px) saturate(1.3);
+      backdrop-filter: blur(12px) saturate(1.3);
+      color: #FFFFFF;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 -10px 24px -12px rgba(6, 32, 18, 0.65);
     }
     body.theme-football.layout-classic #cartTotalBadge {
       background: #F97316;
@@ -3157,10 +3169,10 @@
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
     }
     body.theme-smash-urban .dish-name { color: #141414; font-weight: 500; }
-    body.theme-smash-urban .dish-desc { color: #8A94A6; }
+    body.theme-smash-urban .dish-desc { color: #5B6472; }
     body.theme-smash-urban .dish-price { color: #141414; }
     body.theme-smash-urban .dish-price s,
-    body.theme-smash-urban .dish-old-price { color: #C9CDD3; font-weight: 400; }
+    body.theme-smash-urban .dish-old-price { color: #5B6472; font-weight: 400; }
     body.theme-smash-urban .btn-add {
       background: #0E9AA0;
       color: #FFFFFF;
@@ -3666,7 +3678,7 @@
       --chalk-mint: #5FA98F;
       --chalk-white: #3D2C29;
       --chalk-muted: #7A5C50;
-      --chalk-dim: #97816F;
+      --chalk-dim: #7A5C50;
       --chalk-gold-ink: #B44A52;
       --border-chalk: rgba(61, 44, 41, 0.10);
       background-color: #FAF3E0;
@@ -4062,7 +4074,7 @@
       --chalk-fir: #2C5F2D;
       --chalk-white: #1A2E26;
       --chalk-muted: #5B7B8C;
-      --chalk-dim: #8FA9B8;
+      --chalk-dim: #5B7B8C;
       --chalk-gold-ink: #0F4C5C;
       --border-chalk: rgba(26, 46, 38, 0.10);
       background-color: #F8F9FA;
@@ -4153,7 +4165,7 @@
       --chalk-neon-amber: #FFFF00;
       --chalk-white: #F5F5F5;
       --chalk-muted: #B0B0B0;
-      --chalk-dim: #6B6B6B;
+      --chalk-dim: #9E9E9E;
       --chalk-gold-ink: #FF00FF;
       --border-chalk: rgba(255, 0, 255, 0.20);
       background-color: #0A0A0B;
@@ -4240,7 +4252,7 @@
       --chalk-gris: #37474F;
       --chalk-white: #37474F;
       --chalk-muted: #6E6355;
-      --chalk-dim: #8A7A6A;
+      --chalk-dim: #6E6355;
       --chalk-gold-ink: #D32F2F;
       --border-chalk: rgba(59, 42, 30, 0.10);
       background-color: #FFF3E0;
@@ -4287,21 +4299,23 @@
       --surface-card: #FFFFFF;
       --surface-card-hover: #F5F5F0;
       --chalk-gold: #D4A853;
+      --chalk-gold-ink: #8A6D2F;
       --chalk-gold-dim: rgba(212, 168, 83, 0.15);
       --border-gold: rgba(212, 168, 83, 0.35);
       --chalk-white: #101614;
-      --chalk-dim: #6B7A85;
+      --chalk-dim: #5F6F79;
+      --chalk-muted: #5F6F79;
       --border-chalk: rgba(0,0,0,0.08);
       --font-heading: 'Playfair Display', Georgia, serif;
     }
     body.theme-wedding .restaurant-title {
-      color: var(--chalk-white);
+      color: #101614;
       text-shadow: 0 2px 4px rgba(0,0,0,0.05);
     }
     body.theme-wedding .dish-name { color: #101614; }
     body.theme-wedding .dish-badge { --chalk-gold: #D4A853; }
     body.theme-wedding .cat-pill { border-color: rgba(0,0,0,0.08); }
-    body.theme-wedding .category-title { color: #D4A853; }
+    body.theme-wedding .category-title { color: var(--chalk-gold-ink); }
     body.theme-wedding .empty-state-card { border-color: rgba(0,0,0,0.1); }
     body.theme-wedding .empty-state-icon { color: #D4A853; }
     /* Sutilezas decorativas */
@@ -4576,19 +4590,22 @@
       --surface-card: #FFFFFF;
       --surface-card-hover: #F5E8F0;
       --chalk-gold: #D4A853;
+      --chalk-gold-ink: #8A6D2F;
       --chalk-gold-dim: rgba(212, 168, 83, 0.15);
       --border-gold: rgba(212, 168, 83, 0.35);
       --chalk-pink: #F4C2C2;
       --chalk-pink-dim: rgba(244, 194, 194, 0.15);
       --chalk-dim: #7D5A70;
+      --chalk-muted: #7D5A70;
+      --chalk-white: #5C4356;
       --border-chalk: rgba(244, 194, 194, 0.12);
       --font-heading: 'Playfair Display', Georgia, serif;
     }
-    body.theme-cumple15 .restaurant-title { color: var(--chalk-white); }
+    body.theme-cumple15 .restaurant-title { color: #5C4356; }
     body.theme-cumple15 .dish-name { color: #7D5A70; }
     body.theme-cumple15 .dish-badge { --chalk-gold: #D4A853; --chalk-pink: #F4C2C2; }
     body.theme-cumple15 .cat-pill { border-color: rgba(244, 194, 194, 0.12); }
-    body.theme-cumple15 .category-title { color: #D4A853; }
+    body.theme-cumple15 .category-title { color: var(--chalk-gold-ink); }
     body.theme-cumple15 .empty-state-card { border-color: rgba(244, 194, 194, 0.1); }
     body.theme-cumple15 .empty-state-icon { color: #D4A853; }
     /* Motivitos decorativos sutiles */
@@ -4608,19 +4625,22 @@
       --surface-card: #FFFFFF;
       --surface-card-hover: #F5F0EB;
       --chalk-gold: #C9A867;
+      --chalk-gold-ink: #846A36;
       --chalk-gold-dim: rgba(201, 168, 103, 0.15);
       --border-gold: rgba(201, 168, 103, 0.35);
       --chalk-mint: #A8D5C7;
       --chalk-mint-dim: rgba(168, 213, 199, 0.15);
-      --chalk-dim: #6B7A85;
+      --chalk-dim: #5F6F79;
+      --chalk-muted: #5F6F79;
+      --chalk-white: #46545F;
       --border-chalk: rgba(168, 213, 199, 0.12);
       --font-heading: 'Playfair Display', Georgia, serif;
     }
-    body.theme-birthday .restaurant-title { color: var(--chalk-white); }
-    body.theme-birthday .dish-name { color: #6B7A85; }
+    body.theme-birthday .restaurant-title { color: #46545F; }
+    body.theme-birthday .dish-name { color: #5F6F79; }
     body.theme-birthday .dish-badge { --chalk-gold: #C9A867; --chalk-mint: #A8D5C7; }
     body.theme-birthday .cat-pill { border-color: rgba(168, 213, 199, 0.12); }
-    body.theme-birthday .category-title { color: #C9A867; }
+    body.theme-birthday .category-title { color: var(--chalk-gold-ink); }
     body.theme-birthday .empty-state-card { border-color: rgba(168, 213, 199, 0.1); }
     body.theme-birthday .empty-state-icon { color: #C9A867; }
     body.theme-birthday::before {
@@ -4639,19 +4659,22 @@
       --surface-card: #FFFFFF;
       --surface-card-hover: #F2EEEA;
       --chalk-gold: #C49A4A;
+      --chalk-gold-ink: #87602C;
       --chalk-gold-dim: rgba(196, 154, 74, 0.15);
       --border-gold: rgba(196, 154, 74, 0.35);
       --chalk-umber: #A4753C;
       --chalk-umber-dim: rgba(164, 117, 60, 0.15);
       --chalk-dim: #5A4F46;
+      --chalk-muted: #5A4F46;
+      --chalk-white: #3E352E;
       --border-chalk: rgba(164, 117, 60, 0.10);
       --font-heading: 'Playfair Display', Georgia, serif;
     }
-    body.theme-catering .restaurant-title { color: var(--chalk-white); }
-    body.theme-catering .dish-name { color: #A4753C; }
+    body.theme-catering .restaurant-title { color: #3E352E; }
+    body.theme-catering .dish-name { color: #87602C; }
     body.theme-catering .dish-badge { --chalk-gold: #C49A4A; --chalk-umber: #A4753C; }
     body.theme-catering .cat-pill { border-color: rgba(164, 117, 60, 0.10); }
-    body.theme-catering .category-title { color: #C49A4A; }
+    body.theme-catering .category-title { color: var(--chalk-gold-ink); }
     body.theme-catering .empty-state-card { border-color: rgba(164, 117, 60, 0.08); }
     body.theme-catering .empty-state-icon { color: #C49A4A; }
     body.theme-catering::before {
@@ -4671,6 +4694,20 @@
     body:is(.theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) {
       color-scheme: light;
     }
+    /* Pulido (contraste medido en navegador): en las heladerías CLARAS el
+       slogan y los títulos de categoría heredaban el --chalk-gold brillante
+       (≈1.6–3.7:1 sobre fondos casi blancos, texto deslavado). La tinta de
+       acento oscurecida --chalk-gold-ink (4.5–9:1) es el color de texto
+       correcto sobre superficie clara; las oscuras (cioccolato/mora/
+       neon-sunset) quedan fuera a propósito. */
+    body:is(.theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s) .restaurant-slogan,
+    body:is(.theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s) .category-title {
+      color: var(--chalk-gold-ink);
+    }
+    /* Fruta-viva: su gold-ink llega a 3.6:1 y var(--chalk-muted) adentro del
+       header resuelve al rescoped claro (#CBD5E0, invisible): literal. */
+    body.theme-helado-fruta-viva .restaurant-slogan { color: #6B4A3A; }
+    body.theme-helado-fruta-viva .dish-price { color: #C94E0A; }
     body {
       background-color: var(--bg-chalkboard);
       background-image: 
@@ -4945,6 +4982,24 @@
       transition: border-color 0.2s;
     }
     .search-box:focus { border-color: var(--chalk-gold); }
+
+    /* Pulido (visto en navegador): la losa sticky base es casi negra SIEMPRE
+       (rgba(21,29,26,.96)). En los temas CLAROS sin rescope propio
+       (classic-blanco, heladerías claras, eventos) quedaba un rectángulo
+       negro sobre el fondo marfil y las etiquetas de historias
+       (--chalk-muted oscura) caían sobre negro, ilegibles. Patrón nordico/
+       burger/veggie/ticket: la barra va en la superficie del tema. Va DESPUÉS
+       de la base y ANTES de los layouts: en neon/minimalist manda el layout. */
+    body:is(.theme-classic-blanco, .theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s, .theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) .controls-wrapper {
+      background: color-mix(in srgb, var(--surface-card) 94%, transparent);
+    }
+    body:is(.theme-classic-blanco, .theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s, .theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) .controls-wrapper .search-box {
+      background: var(--surface-card);
+      color: var(--chalk-white);
+    }
+    body:is(.theme-classic-blanco, .theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s, .theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) .controls-wrapper .search-box::placeholder {
+      color: var(--chalk-dim);
+    }
 
     .category-pills {
       display: flex;
@@ -6259,6 +6314,23 @@
       border-color: var(--chalk-gold);
     }
 
+    /* Pulido (visto en navegador): los inputs del modal nacen oscuros
+       (#0E1412). Los temas tratados los rescopen uno por uno (nordico,
+       football: "el textarea quedaba negro verdoso sobre el modal"); faltaba
+       en classic-blanco, heladerías claras y eventos, donde se veía un
+       rectángulo negro sobre el modal blanco. Misma lista clara de arriba. */
+    body:is(.theme-classic-blanco, .theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s, .theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) .modal-box .form-input,
+    body:is(.theme-classic-blanco, .theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s, .theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) .modal-box .form-select,
+    body:is(.theme-classic-blanco, .theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s, .theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) .modal-box .form-textarea {
+      background: var(--surface-card);
+      color: var(--chalk-white);
+      border-color: var(--border-chalk);
+    }
+    body:is(.theme-classic-blanco, .theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s, .theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) .modal-box .form-input::placeholder,
+    body:is(.theme-classic-blanco, .theme-helado-fiesta, .theme-helado-menta, .theme-helado-tropical, .theme-helado-pastel, .theme-gelateria, .theme-helado-fresa, .theme-helado-dulce, .theme-helado-pistacho, .theme-helado-cielo, .theme-helado-crema, .theme-helado-alpino, .theme-helado-cono-waffle, .theme-helado-fruta-viva, .theme-helado-retro-50s, .theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) .modal-box .form-textarea::placeholder {
+      color: var(--chalk-dim);
+    }
+
     .total-summary {
       background: #111715;
       border: 1px solid var(--border-chalk);
@@ -6928,6 +7000,21 @@
     body.theme-ticket.has-hero-banner .status-pill {
       background: rgba(250, 246, 238, 0.85) !important;
       color: #1C1917 !important;
+    }
+    /* Temas de evento: header papel sólido con o sin banner (patrón ticket/
+       nordico). Sin esto, el título (var(--chalk-white) rescoped claro en el
+       header) caía sobre el fondo marfil del tema: invisible (medido y
+       fotografiado en navegador en demo-evento). El slogan usa la tinta de
+       acento oscurecida, legible sobre papel. */
+    body:is(.theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) .menu-header {
+      background: var(--surface-card);
+    }
+    body:is(.theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering) .restaurant-slogan {
+      color: var(--chalk-gold-ink);
+    }
+    body:is(.theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering).has-hero-banner .restaurant-title,
+    body:is(.theme-wedding, .theme-cumple15, .theme-birthday, .theme-catering).has-hero-banner .restaurant-slogan {
+      text-shadow: none;
     }
     /* Responsive: en móviles el solapamiento es aún más moderado para no
        tapar controles críticos y el banner pierde algo de altura. */
@@ -11621,7 +11708,7 @@ body.theme-classic-blanco {
   --border-gold: rgba(184, 134, 11, 0.30);
   --chalk-white: #1A1A1A;
   --chalk-muted: #6E6E6E;
-  --chalk-dim: #9E9E9E;
+  --chalk-dim: #767676;
   --chalk-gold-ink: #1A1A1A;
   --border-chalk: rgba(26, 26, 26, 0.08);
   background-color: #FFFFFF;
@@ -11630,7 +11717,8 @@ body.theme-classic-blanco {
 body.theme-classic-blanco .restaurant-title { color: #1A1A1A; font-family: 'Playfair Display', Georgia, serif; }
 body.theme-classic-blanco .dish-name { color: #1A1A1A; font-weight: 700; }
 body.theme-classic-blanco .dish-badge { --chalk-gold: #B8860B; }
-body.theme-classic-blanco .category-title { color: #B8860B; font-family: 'Playfair Display', Georgia, serif; text-transform: uppercase; letter-spacing: 0.1em; }
+body.theme-classic-blanco .category-title { color: #8A6508; font-family: 'Playfair Display', Georgia, serif; text-transform: uppercase; letter-spacing: 0.1em; }
+body.theme-classic-blanco .restaurant-slogan { color: #8A6508; }
 body.theme-classic-blanco .cat-pill { border-color: rgba(26, 26, 26, 0.10); }
 body.theme-classic-blanco .dish-card { border-radius: 12px; border: 1px solid var(--border-chalk); }
 body.theme-classic-blanco .btn-add { background: #B8860B; color: #FFFFFF; border-radius: 999px; box-shadow: none; width: 34px; height: 34px; font-weight: 700; }
@@ -11667,6 +11755,10 @@ body.theme-mar-acero .dish-card { border-radius: 14px; border: 1px solid var(--b
 body.theme-mar-acero .btn-add { background: #FF6B6B; color: #0F3D53; border-radius: 999px; box-shadow: none; width: 34px; height: 34px; font-weight: 700; }
 body.theme-mar-acero .btn-add:hover { background: #EE5A5A; }
 body.theme-mar-acero .skip-link { background: #FF6B6B; color: #0F3D53; }
+/* Pulido: el precio base usa --chalk-gold-ink (acá = el fondo #0F3D53) y
+   quedaba camuflado sobre la tarjeta (1.2:1 medido). Acento aclarado. */
+body.theme-mar-acero .dish-price { color: color-mix(in srgb, var(--chalk-gold) 65%, #FFFFFF); }
+body.theme-mar-acero .restaurant-slogan { color: color-mix(in srgb, var(--chalk-gold) 78%, #FFFFFF); }
 
 /* SELVA-OSCURA — Vegetariana / orgánica.
    Verde bosque, hoja, avena. Vegetariana, vegana, orgánica. */
@@ -11698,6 +11790,9 @@ body.theme-selva-oscura .dish-card { border-radius: 16px; border: 1px solid var(
 body.theme-selva-oscura .btn-add { background: #7FB069; color: #1B4332; border-radius: 999px; box-shadow: none; width: 34px; height: 34px; font-weight: 700; }
 body.theme-selva-oscura .btn-add:hover { background: #6E9658; }
 body.theme-selva-oscura .skip-link { background: #7FB069; color: #1B4332; }
+/* Pulido: mismo camuflaje del precio (gold-ink = fondo #1B4332, 1.3:1). */
+body.theme-selva-oscura .dish-price { color: color-mix(in srgb, var(--chalk-gold) 72%, #FFFFFF); }
+body.theme-selva-oscura .restaurant-slogan { color: color-mix(in srgb, var(--chalk-gold) 78%, #FFFFFF); }
 
 /* NEON-TOKYO — Ramen / comida japonesa nocturna.
    Negro, neón rosa, cian. Ramen, izakaya, comida nocturna. */
@@ -11729,5 +11824,7 @@ body.theme-neon-tokyo .dish-card { border-radius: 8px; border: 1px solid var(--b
 body.theme-neon-tokyo .btn-add { background: #FF00FF; color: #0A0A0A; border-radius: 999px; box-shadow: none; width: 34px; height: 34px; font-weight: 800; }
 body.theme-neon-tokyo .btn-add:hover { background: #E600E6; box-shadow: 0 0 12px rgba(255, 0, 255, 0.6); }
 body.theme-neon-tokyo .skip-link { background: #FF00FF; color: #0A0A0A; }
+/* Pulido: mismo camuflaje del precio (gold-ink = fondo #0A0A0A, 1.1:1). */
+body.theme-neon-tokyo .dish-price { color: var(--chalk-gold); }
 
 

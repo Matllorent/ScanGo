@@ -202,6 +202,11 @@ import { LAYOUTS, LAYOUT_IDS, IMAGE_MODES, CLASSIC_THEME_IDS, HELADERIA_THEME_ID
       // === EVENT VISUAL THEMES: Aplicar tema visual cuando businessType='events' o ?event= parámetro
       const eventThemeClass = resolveEventTheme(ctx.getRestaurantData(), window.location.search);
       if (eventThemeClass) {
+        // El tema de evento REEMPLAZA al tema del local (no se suma): las reglas
+        // con firma del tema guardado (p.ej. el fondo de tarjeta hardcodeado de
+        // emerald en layout-classic) filtraban sobre la paleta clara del evento
+        // y dejaban nombres/descripciones ilegibles (medido en navegador).
+        document.body.classList.remove(themeClass);
         document.body.classList.add(eventThemeClass);
       }
 

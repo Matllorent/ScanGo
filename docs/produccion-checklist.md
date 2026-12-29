@@ -9,7 +9,7 @@
 
 | Área | Estado |
 |---|---|
-| Suite de tests (74) | ✅ 74/74 en verde en CI (Node 22+24, sin cloud) y local con cloud |
+| Suite de tests (75) | ✅ 75/75 en verde en CI (Node 22+24, sin cloud) y local con cloud |
 | Semgrep | ✅ 0 hallazgos |
 | OSV-Scanner | ✅ re-auditado 2026-10-12: solo `braces@3.0.3` (dev-only, sin fix publicado, riesgo aceptado documentado) |
 | Supabase cloud | ✅ esquema completo, migraciones 001–013 aplicadas y verificadas en runtime |
@@ -273,7 +273,7 @@ Implementado en el repo y verificado por tests; resta solo lo que depende del de
 | 8 | PII en logs de email | `maskEmail`/`maskEmailList` en `api/services/email.js`: logs `To:` redactados (`j***@x.com`) | ✔ |
 | 9 | Monitoreo $0 | `.github/workflows/uptime-check.yml` (cron 6h → `curl /api/healthz` → issue `[CAIDO]`) + checklist UptimeRobot/Sentry arriba | ⬅ **Crear UptimeRobot + `SENTRY_DSN`** |
 
-Correr localmente: `npm test` (74 suites) y los individuales `npm run test:account-erasure`, `npm run test:billing`, `npm run test:analytics`, `npm run test:contract`.
+Correr localmente: `npm test` (75 suites) y los individuales `npm run test:account-erasure`, `npm run test:billing`, `npm run test:analytics`, `npm run test:contract`.
 
 ## Notas de riesgo
 
