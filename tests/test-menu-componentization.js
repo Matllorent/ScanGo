@@ -169,18 +169,30 @@ async function runMenuComponentizationTests() {
   assert.ok(reservationMsg.includes('*Comensales:* 4'));
   console.log('✓ Módulo de eventos, resolución de temas y reservas WhatsApp validado');
 
-  // 7. Test barrel export menu/index.js
-  const menuIndexModule = await import('../public/js/menu/index.js');
-  assert.ok(typeof menuIndexModule.openSmartReviewModal === 'function', 'index.js debe re-exportar openSmartReviewModal');
-  assert.ok(typeof menuIndexModule.analyzeCartContextForUpsell === 'function', 'index.js debe re-exportar analyzeCartContextForUpsell');
-  assert.ok(typeof menuIndexModule.calculateSplitPerPerson === 'function', 'index.js debe re-exportar calculateSplitPerPerson');
-  assert.ok(typeof menuIndexModule.getCartUnitPrice === 'function', 'index.js debe re-exportar getCartUnitPrice');
-  assert.ok(typeof menuIndexModule.openWifiModal === 'function', 'index.js debe re-exportar openWifiModal');
-  assert.ok(typeof menuIndexModule.resolveEventTheme === 'function', 'index.js debe re-exportar resolveEventTheme');
-  assert.ok(typeof menuIndexModule.buildCustomFlavors === 'function', 'index.js debe re-exportar buildCustomFlavors (sabores de heladería)');
-  assert.ok(typeof menuIndexModule.buildPerfumeryCatalog === 'function', 'index.js debe re-exportar buildPerfumeryCatalog (catálogo de perfumería)');
-  assert.ok(typeof menuIndexModule.computeTipAmount === 'function', 'index.js debe re-exportar computeTipAmount (propina del comensal)');
-  console.log('✓ Barrel export public/js/menu/index.js verificado y unificado');
+  // 7. Imports directos por módulo (el barrel menu/index.js murió en el
+  // refactor del snapshot: cada consumidor importa de su archivo fuente).
+  const directMods = {
+    smartReviews: await import('../public/js/menu/smartReviews.js'),
+    cartUpsell: await import('../public/js/menu/cartUpsell.js'),
+    orderCheckout: await import('../public/js/menu/orderCheckout.js'),
+    cartOperations: await import('../public/js/menu/cartOperations.js'),
+    menuModals: await import('../public/js/menu/menuModals.js'),
+    eventGuestMode: await import('../public/js/menu/eventGuestMode.js'),
+    iceCreamHeuristics: await import('../public/js/menu/iceCreamHeuristics.js'),
+    perfumeryHeuristics: await import('../public/js/menu/perfumeryHeuristics.js'),
+    tipCalculator: await import('../public/js/menu/tipCalculator.js'),
+  };
+  assert.ok(typeof directMods.smartReviews.openSmartReviewModal === 'function', 'smartReviews.js exporta openSmartReviewModal');
+  assert.ok(typeof directMods.cartUpsell.analyzeCartContextForUpsell === 'function', 'cartUpsell.js exporta analyzeCartContextForUpsell');
+  assert.ok(typeof directMods.orderCheckout.calculateSplitPerPerson === 'function', 'orderCheckout.js exporta calculateSplitPerPerson');
+  assert.ok(typeof directMods.cartOperations.getCartUnitPrice === 'function', 'cartOperations.js exporta getCartUnitPrice');
+  assert.ok(typeof directMods.menuModals.openWifiModal === 'function', 'menuModals.js exporta openWifiModal');
+  assert.ok(typeof directMods.eventGuestMode.resolveEventTheme === 'function', 'eventGuestMode.js exporta resolveEventTheme');
+  assert.ok(typeof directMods.iceCreamHeuristics.buildCustomFlavors === 'function', 'iceCreamHeuristics.js exporta buildCustomFlavors (sabores de heladería)');
+  assert.ok(typeof directMods.perfumeryHeuristics.buildPerfumeryCatalog === 'function', 'perfumeryHeuristics.js exporta buildPerfumeryCatalog (catálogo de perfumería)');
+  assert.ok(typeof directMods.tipCalculator.computeTipAmount === 'function', 'tipCalculator.js exporta computeTipAmount (propina del comensal)');
+  assert.ok(!fs.existsSync(path.join(__dirname, '../public/js/menu/index.js')), 'el barrel menu/index.js ya no existe (imports directos)');
+  console.log('✓ Imports directos por módulo verificados (sin barrel)');
 
   // 8. Test menu-modules.js integration
   const menuModulesSrc = fs.readFileSync(path.join(__dirname, '../public/js/menu-modules.js'), 'utf8');
@@ -193,7 +205,7 @@ async function runMenuComponentizationTests() {
   assert.ok(menuModulesSrc.includes('/js/menu/eventGuestMode.js'), 'menu-modules.js debe importar eventGuestMode.js');
   assert.ok(menuModulesSrc.includes('/js/menu/iceCreamHeuristics.js'), 'menu-modules.js debe importar iceCreamHeuristics.js (sabores reales, no demo)');
   assert.ok(menuModulesSrc.includes('/js/menu/perfumeryHeuristics.js'), 'menu-modules.js debe importar perfumeryHeuristics.js (catálogo real, no demo)');
-  assert.ok(menuModulesSrc.includes('/js/menu/index.js'), 'menu-modules.js debe importar index.js');
+  assert.ok(!menuModulesSrc.includes('/js/menu/index.js') && !menuModulesSrc.includes('window.menuBundle'), 'menu-modules.js sin barrel (imports directos; window.menuBundle murió sin consumidores)');
   assert.ok(menuModulesSrc.includes('window.togglePerfumeryMode = function()'), 'menu-modules.js debe registrar el interruptor de perfumería en window');
   assert.ok(menuModulesSrc.includes('window.toggleGroupConsolidatedView = function()'), 'menu-modules.js debe registrar la vista consolidada grupal en window');
   assert.ok(!/^[\t ]*togglePerfumeryMode,$/m.test(menuMainSrc), 'menu.js no debe exponer como local una función registrada solo en window');
@@ -232,17 +244,43 @@ async function runMenuComponentizationTests() {
   );
   console.log(`✓ ${exposed.size} funciones expuestas en window: handlers inline de menu.html y menu.js 100% resueltos`);
 
-  // 9b. Barrel link-check: todo lo que menu.js importa del barrel debe
-  // existir (un import roto tumba TODO menu.js en el navegador: cazado en
-  // el refactor de orderTracking con selectTrackedOrder).
-  const barrelImport = menuMainSrc.match(/import\s*\{([\s\S]*?)\}\s*from\s*['"]\.\/menu\/index\.js['"]/);
-  assert.ok(barrelImport, 'menu.js debe importar del barrel menu/index.js');
-  const needed = [...barrelImport[1].matchAll(/(\w+)\s+as\s+(\w+)/g)].map(m => m[1]);
-  assert.ok(needed.length > 10, 'el barrel se usa de verdad (decenas de imports)');
-  const barrel = await import('../public/js/menu/index.js');
-  const missingExports = needed.filter(n => barrel[n] === undefined);
-  assert.deepStrictEqual(missingExports, [], `Exports faltantes en el barrel (rompen menu.js): ${missingExports.join(', ')}`);
-  console.log(`✓ Barrel link-check: ${needed.length} imports de menu.js resuelven en menu/index.js`);
+  // 9b. Link-check directo: todo lo que menu.js importa de ./menu/* debe
+  // existir en su módulo fuente (un import roto tumba TODO menu.js en el
+  // navegador: cazado en el refactor de orderTracking con
+  // selectTrackedOrder). El barrel menu/index.js murió: sin re-exports.
+  assert.ok(!/from\s*['"]\.\/menu\/index\.js['"]/.test(menuMainSrc), 'menu.js no debe importar del barrel muerto menu/index.js');
+  const directImports = [...menuMainSrc.matchAll(/import\s*\{([^{}]*)\}\s*from\s*'(\.\/menu\/[^']+)'/g)];
+  assert.ok(directImports.length > 10, 'menu.js importa directo de decenas de módulos ./menu/*');
+  // Resolución ESTÁTICA de exports (sin importar: menuRender.js toca DOM
+  // al evaluarse y reventaría en Node; el link-check es de nombres).
+  const staticExportsOf = (spec) => {
+    const src = fs.readFileSync(path.join(__dirname, '../public/js', spec.slice(2)), 'utf8');
+    const names = new Set();
+    for (const re of [/export\s+(?:async\s+)?function\*?\s*([A-Za-z_$][\w$]*)/g, /export\s+class\s+([A-Za-z_$][\w$]*)/g, /export\s+(?:const|let|var)\s+([A-Za-z_$][\w$]*)/g]) {
+      for (const m of src.matchAll(re)) names.add(m[1]);
+    }
+    for (const m of src.matchAll(/export\s*\{([^}]*)\}/g)) {
+      for (const part of m[1].split(',')) {
+        const original = part.trim().split(/\s+as\s+/)[0].trim();
+        if (/^[A-Za-z_$][\w$]*$/.test(original)) names.add(original);
+      }
+    }
+    return names;
+  };
+  let directChecked = 0;
+  const missingExports = [];
+  for (const imp of directImports) {
+    const spec = imp[2];
+    const exported = staticExportsOf(spec);
+    for (const part of imp[1].split(',')) {
+      const original = part.trim().split(/\s+as\s+/)[0].trim();
+      if (!original) continue;
+      directChecked++;
+      if (!exported.has(original)) missingExports.push(`${spec} :: ${original}`);
+    }
+  }
+  assert.deepStrictEqual(missingExports, [], `Exports faltantes en módulos directos (rompen menu.js): ${missingExports.join(', ')}`);
+  console.log(`✓ Link-check directo: ${directChecked} imports de menu.js resuelven en su módulo fuente`);
 
   // 10. Puente window ↔ estado del módulo: menu-modules.js lee window.restaurantData
   //     (GroupCartManager, wizards, i18n) y escribe window.cart; deben apuntar al estado real.
@@ -546,11 +584,10 @@ async function runMenuComponentizationTests() {
   assert.ok(!xssHtml.includes('<script>'), 'El título del momento se escapa (XSS)');
   assert.strictEqual(wedModule.renderWeddingItineraryHTML({ enabled: false, items: [{ time: '1', title: 'X' }] }), '', 'Apagado → HTML vacío');
   assert.strictEqual(wedModule.renderWeddingItineraryHTML({ enabled: true, items: [] }), '', 'Sin momentos → HTML vacío');
-  // Cableado: barrel + menú + sección + estilos + Studio + backend
-  const barrelSrc = fs.readFileSync(path.join(__dirname, '../public/js/menu/index.js'), 'utf8');
-  assert.ok(barrelSrc.includes("export * from './weddingItinerary.js'"), 'El barrel debe exportar weddingItinerary');
-  assert.ok(barrelSrc.includes("export * from './menuPresentation.js'"), 'El barrel debe exportar menuPresentation');
+  // Cableado: menú (import directo, sin barrel) + sección + estilos + Studio + backend
   const menuSrc = fs.readFileSync(path.join(__dirname, '../public/js/menu.js'), 'utf8');
+  assert.ok(menuSrc.includes("from './menu/weddingItinerary.js'"), 'menu.js debe importar weddingItinerary directo (sin barrel)');
+  assert.ok(menuSrc.includes("from './menu/menuPresentation.js'"), 'menu.js debe importar menuPresentation directo (sin barrel)');
   assert.ok(menuSrc.includes('renderWeddingItineraryHTMLMod'), 'menu.js debe importar el render del itinerario');
   assert.ok(menuSrc.includes('function renderWeddingItinerary()'), 'menu.js debe definir renderWeddingItinerary()');
   assert.ok(menuHtmlSrc.includes('id="weddingItinerarySection"'), 'menu.html debe tener el contenedor de la sección');
@@ -1006,8 +1043,8 @@ async function runMenuComponentizationTests() {
   assert.ok(waUrl && waUrl.startsWith('https://wa.me/59899123456?text='), 'wa.me con texto codificado');
   assert.strictEqual(inviteModule.buildGuestInviteUrl('123', inviteMsg), null, 'Teléfono inválido → null (no abre chat roto)');
   assert.strictEqual(inviteModule.buildGuestInviteUrl('59899123456', '  '), null, 'Sin mensaje → null');
-  // Barrel + Studio + backend (teléfono del invitado).
-  assert.ok(barrelSrc.includes("export * from './eventInvitations.js'"), 'El barrel debe exportar eventInvitations');
+  // Sin barrel: cada consumidor importa eventInvitations directo (Studio, arriba).
+  assert.ok(!menuSrc.includes("from './menu/index.js'"), 'menu.js sin barrel (imports directos por módulo)');
   assert.ok(studioHtmlSrc.includes('id="eventGuestsSection"'), 'Studio: sección de invitados (solo eventos)');
   assert.ok(studioHtmlSrc.includes('data-js-click="addEventGuest"'), 'Studio: botón agregar invitado sin on*=');
   assert.ok(studioSrc.includes('data-js-click="sendGuestInvite|'), 'Studio: botón invitar por invitado');

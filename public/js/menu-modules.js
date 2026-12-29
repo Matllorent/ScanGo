@@ -14,7 +14,8 @@ import * as weddingItinerary from '/js/menu/weddingItinerary.js';
 import * as menuPresentation from '/js/menu/menuPresentation.js';
 import { buildCustomFlavors } from '/js/menu/iceCreamHeuristics.js';
 import { buildPerfumeryCatalog } from '/js/menu/perfumeryHeuristics.js';
-import * as menuBundle from '/js/menu/index.js';
+// Sin barrel (menu/index.js eliminado en el refactor del snapshot): cada
+// submódulo se importa directo de su archivo (arriba) o desde menu.js.
 
 // Expose classes and modules on window
 window.IceCreamWizard = IceCreamWizard;
@@ -31,7 +32,6 @@ window.menuModalsModule = menuModals;
 window.eventGuestModeModule = eventGuestMode;
 window.weddingItineraryModule = weddingItinerary;
 window.menuPresentationModule = menuPresentation;
-window.menuBundle = menuBundle;
 
     // Initialize i18n & Currency Manager
     window.i18nManager = new I18nCurrencyManager({

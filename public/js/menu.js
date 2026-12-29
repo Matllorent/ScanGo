@@ -8,9 +8,13 @@ import {
   handleGoogleReviewClick as handleGoogleReviewClickMod,
   submitPrivateFeedback as submitPrivateFeedbackMod,
   initStarHover as initStarHoverMod,
+} from './menu/smartReviews.js';
+import {
   isMozoVirtualEnabled as isMozoVirtualEnabledMod,
   handleMozoVirtualToggle as handleMozoVirtualToggleMod,
-  handleOrderPaymentChange as handleOrderPaymentChangeMod,
+} from './menu/virtualWaiterHeuristics.js';
+import { handleOrderPaymentChange as handleOrderPaymentChangeMod } from './menu/orderCheckout.js';
+import {
   openWifiModal as openWifiModalMod,
   closeWifiModal as closeWifiModalMod,
   copyWifiPassword as copyWifiPasswordMod,
@@ -24,24 +28,30 @@ import {
   openRestaurantInfoModal as openRestaurantInfoModalMod,
   closeRestaurantInfoModal as closeRestaurantInfoModalMod,
   shareRestaurantUrl as shareRestaurantUrlMod,
+  initGlobalModalDismiss as initGlobalModalDismissMod,
+} from './menu/menuModals.js';
+import {
   resolveEventTheme,
   parseGuestContext,
-  initGlobalModalDismiss as initGlobalModalDismissMod,
   openReservationModal as openReservationModalMod,
   closeReservationModal as closeReservationModalMod,
   submitReservation as submitReservationMod,
-  computeTipAmount as computeTipAmountMod,
-  renderWeddingItineraryHTML as renderWeddingItineraryHTMLMod,
+} from './menu/eventGuestMode.js';
+import { computeTipAmount as computeTipAmountMod } from './menu/tipCalculator.js';
+import { renderWeddingItineraryHTML as renderWeddingItineraryHTMLMod } from './menu/weddingItinerary.js';
+import {
   isFreePrice as isFreePriceMod,
   getDishNoteCopy as getDishNoteCopyMod,
   resolveNeonAccent as resolveNeonAccentMod,
   normalizeNeonHex as normalizeNeonHexMod,
   neonHexToRgb as neonHexToRgbMod,
   resolveIceCreamButtonStyle as resolveIceCreamButtonStyleMod,
+} from './menu/menuPresentation.js';
+import {
   isRestaurantOpenNow as isRestaurantOpenNowMod,
   computeOpenStatus as computeOpenStatusMod,
-  maybeAutoEnterStories as maybeAutoEnterStoriesMod,
-  toggleStoriesMode as toggleStoriesModeMod,
+} from './menu/openStatus.js';
+import {
   saveOrderTracking as saveOrderTrackingMod,
   showOrderTrackingFab as showOrderTrackingFabMod,
   initOrderTracking as initOrderTrackingMod,
@@ -56,12 +66,18 @@ import {
   maybeOpenDishDeepLink as maybeOpenDishDeepLinkMod,
   maybeOpenReviewFromLink as maybeOpenReviewFromLinkMod,
   flashDishCard as flashDishCardMod,
+  resolvePrepEstimateForMode as resolvePrepEstimateForModeMod,
+} from './menu/orderTracking.js';
+import {
+  maybeAutoEnterStories as maybeAutoEnterStoriesMod,
+  toggleStoriesMode as toggleStoriesModeMod,
+} from './menu/storiesLayout.js';
+import {
   buildReorderPlan as buildReorderPlanMod,
   describeReorderPlan as describeReorderPlanMod,
   getReorderForSlug as getReorderForSlugMod,
   saveReorderForSlug as saveReorderForSlugMod,
-  resolvePrepEstimateForMode as resolvePrepEstimateForModeMod
-} from './menu/index.js';
+} from './menu/reorder.js';
 import { LAYOUT_IDS, CLASSIC_THEME_IDS, HELADERIA_THEME_IDS, PERFUMERY_THEME_IDS, THEME_PAIRINGS } from './menu/themeManifest.js';
 import { initModalA11y } from './modalA11y.js';
 import { applyViralFooter } from './utils/viralFooter.js';
